@@ -78,6 +78,7 @@ class CategoryController extends Controller
                 'slug' => $request->validated('slug'),
                 'description' => $request->validated('description'),
                 'icon' => $this->storeIcon($request),
+                'icon_class' => $request->validated('icon_class') ?: null,
                 'is_active' => $request->boolean('is_active'),
                 'created_by' => Auth::id(),
             ]);
@@ -106,6 +107,7 @@ class CategoryController extends Controller
                 'name' => $request->validated('name'),
                 'slug' => $request->validated('slug'),
                 'description' => $request->validated('description'),
+                'icon_class' => $request->validated('icon_class') ?: null,
                 'is_active' => $request->boolean('is_active'),
             ]);
 

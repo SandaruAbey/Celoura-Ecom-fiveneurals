@@ -147,6 +147,7 @@
         @endif
     </section>
 @endforeach
+{{ $deliveryZones->links('pagination::bootstrap-5') }}
 
 @if ($canCreate)
     @php $newZone = $errors->getBag('newZone'); @endphp

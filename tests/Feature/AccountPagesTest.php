@@ -145,8 +145,8 @@ class AccountPagesTest extends TestCase
         foreach (['/login', '/register', '/forgot-password', '/reset-password/token?email=a@b.c'] as $page) {
             $this->get($page)
                 ->assertOk()
-                ->assertSee('sf-auth-page', false)
-                ->assertSee('sfNav', false)
+                ->assertSee('celoura-auth-card', false)
+                ->assertSee('celouraMainNav', false)
                 ->assertDontSee('ic_logo.png', false)
                 ->assertDontSee('assets/vendor', false)
                 ->assertDontSee('recaptcha/api.js', false);

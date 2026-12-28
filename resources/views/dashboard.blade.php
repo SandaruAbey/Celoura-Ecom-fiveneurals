@@ -225,6 +225,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        {{ $recentOrders->links('pagination::bootstrap-5') }}
                     @else
                         <div class="ad-empty">
                             <i class="bx bx-receipt" aria-hidden="true"></i>
@@ -308,6 +309,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        {{ $topProducts->links('pagination::bootstrap-5') }}
                     @else
                         <div class="ad-empty">
                             <i class="bx bx-package" aria-hidden="true"></i>

@@ -7,7 +7,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -203,7 +203,7 @@ class DashboardReport
         return ['total' => $total, 'rows' => $rows];
     }
 
-    public function topProducts(int $limit = 5): Collection
+    public function topProducts(int $limit = 5): LengthAwarePaginator
     {
         // Amounts are in each order's currency, so each counts in the base at its order's rate.
         return OrderItem::with('product.category')
@@ -212,8 +212,8 @@ class DashboardReport
             ->selectRaw('order_items.product_id, SUM(order_items.quantity) as units, SUM(order_items.total * orders.exchange_rate) as sales')
             ->groupBy('order_items.product_id')
             ->orderByDesc('sales')
-            ->limit($limit)
-            ->get();
+            ->orderBy('order_items.product_id')
+            ->paginate($limit, ['*'], 'products_page')->withQueryString();
     }
 
     public function categories(int $limit = 6): array
@@ -239,9 +239,9 @@ class DashboardReport
         ])->all();
     }
 
-    public function recentOrders(int $limit = 6): Collection
+    public function recentOrders(int $limit = 6): LengthAwarePaginator
     {
-        return Order::placed()->with('customerInfo')->latest()->latest('id')->limit($limit)->get();
+        return Order::placed()->with('customerInfo')->latest()->latest('id')->paginate($limit, ['*'], 'orders_page')->withQueryString();
     }
 
     /**

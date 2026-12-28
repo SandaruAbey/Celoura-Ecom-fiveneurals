@@ -54,6 +54,11 @@ class Order extends Model
         'sub_total_amount',
         'delivery_option_id',
         'delivery_option_name',
+        'courier_id',
+        'courier_name',
+        'tracking_number',
+        'courier_tracking_url',
+        'courier_notes',
         'stock_reserved',
         'cancellation_reason',
     ];
@@ -69,6 +74,16 @@ class Order extends Model
     public function paymentConfirmedBy()
     {
         return $this->belongsTo(User::class, 'payment_confirmed_by');
+    }
+
+    public function courier()
+    {
+        return $this->belongsTo(Courier::class);
+    }
+
+    public function hasTracking(): bool
+    {
+        return filled($this->courier_name) || filled($this->tracking_number) || filled($this->courier_tracking_url) || filled($this->courier_notes);
     }
 
     public function isDirectPayment(): bool
@@ -103,6 +118,25 @@ class Order extends Model
     {
         return $this->payment_status === 'paid'
             || in_array($this->payment_option, ['cash_on_delivery', 'direct_payment'], true);
+    }
+
+    public static function parseDocumentNumber(string $number): ?array
+    {
+        if (! preg_match('/^(?:(order\s*#?\s*|#|INV-|RCP-))?0*([1-9]\d*)$/i', trim($number), $match)) {
+            return null;
+        }
+
+        return ['id' => $match[2], 'prefix' => strtoupper($match[1])];
+    }
+
+    public function invoiceNumber(): string
+    {
+        return sprintf('INV-%05d', $this->id);
+    }
+
+    public function receiptNumber(): string
+    {
+        return sprintf('RCP-%05d', $this->id);
     }
 
     public function isPaid(): bool

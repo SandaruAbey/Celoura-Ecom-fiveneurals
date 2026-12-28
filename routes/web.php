@@ -10,13 +10,19 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CourierController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ConfigController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExternalSaleController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\McpSettingsController;
+use App\Http\Controllers\SalesPlatformController;
+use App\Http\Controllers\SeoController;
+use App\Http\Controllers\StorefrontPromoController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\CustomerController;
@@ -30,6 +36,8 @@ use Illuminate\Support\Facades\Route;
 
 
 Route::get('/', [WelcomeController::class, 'index']);
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/about', [WelcomeController::class, 'about'])->name('about');
 Route::get('/contact', [WelcomeController::class, 'contact'])->name('contact');
 // Logging out changes data, so it is POST. The GET route only catches old links and bookmarks.
@@ -84,14 +92,16 @@ Route::get('/cart/checkout', [WelcomeController::class, 'checkoutCart'])->name('
 Route::post('/cart/checkout', [WelcomeController::class, 'checkoutProcess'])->name('cart.checkout.process')->middleware(['auth', 'check.user']);
 Route::get('/order/success/{id}', [WelcomeController::class, 'orderSuccess'])->name('order.success')->middleware(['auth', 'check.user']);
 Route::get('/my-orders', [WelcomeController::class, 'myOrders'])->name('my.orders')->middleware(['auth', 'check.user']);
+Route::get('/my-orders/{id}/receipt', [OrderController::class, 'receipt'])->name('my.orders.receipt')->middleware('auth');
 Route::get('/my-profile', [WelcomeController::class, 'myProfile'])->name('my.profile')->middleware(['auth', 'check.user']);
 Route::post('/my-profile/update', [WelcomeController::class, 'updateProfile'])->name('my.profile.update')->middleware(['auth', 'check.user']);
 Route::post('/my-profile/address', [WelcomeController::class, 'updateAddress'])->name('my.profile.address')->middleware(['auth', 'check.user']);
 Route::post('/my-profile/avatar', [WelcomeController::class, 'updateAvatar'])->name('my.profile.avatar')->middleware(['auth', 'check.user']);
 Route::post('/my-profile/change-password', [WelcomeController::class, 'changePassword'])->name('my.profile.password.update')->middleware(['auth', 'check.user']);
 
-Route::prefix('reviews')->group(function () {
+Route::prefix('reviews')->middleware('auth')->group(function () {
     Route::post('/', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::post('/{review}/reply', [ReviewController::class, 'reply'])->name('reviews.reply');
     Route::put('/{review}', [ReviewController::class, 'update'])->name('reviews.update');
     Route::delete('/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
@@ -131,6 +141,11 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['feature:finance', 'permission:finance_management'])->group(function () {
         Route::prefix('finance')->group(function () {
             Route::get('/', [FinanceController::class, 'index'])->middleware('permission:view_finance_management')->name('finance.index');
+            Route::middleware('permission:view_finance_management')->group(function () {
+                Route::get('/invoices', [FinanceController::class, 'invoices'])->name('finance.invoices');
+                Route::get('/invoices/{order}/{document}', [FinanceController::class, 'document'])
+                    ->whereIn('document', ['invoice', 'receipt'])->name('finance.document');
+            });
             Route::get('/export', [FinanceController::class, 'export'])->middleware(['feature:csv_exports', 'permission:export_finance_management'])->name('finance.export');
         });
     });
@@ -287,8 +302,61 @@ Route::middleware('auth')->group(function () {
             Route::get('/show/{id}', [OrderController::class, 'show'])->middleware('permission:view_order_management')->name('orders.show');
             Route::get('/edit/{id}', [OrderController::class, 'edit'])->middleware('permission:view_order_management')->name('orders.edit');
             Route::post('/status/{id}', [OrderController::class, 'updateStatus'])->middleware('permission:update_order_management')->name('orders.status');
+            Route::post('/tracking/{id}', [OrderController::class, 'updateTracking'])->middleware('permission:update_order_management')->name('orders.tracking');
             Route::post('/payment/{id}', [OrderController::class, 'updatePayment'])->middleware('permission:update_order_management')->name('orders.payment');
             Route::delete('/delete/{id}', [OrderController::class, 'destroy'])->middleware('permission:delete_order_management')->name('orders.destroy');
+        });
+    });
+
+    Route::middleware(['feature:external_sales', 'permission:sales_platform_management'])->group(function () {
+        Route::prefix('sales-platforms')->group(function () {
+            Route::get('/', [SalesPlatformController::class, 'index'])->middleware('permission:view_sales_platform_management')->name('sales-platforms.index');
+            Route::post('/', [SalesPlatformController::class, 'store'])->middleware('permission:create_sales_platform_management')->name('sales-platforms.store');
+            Route::put('/{salesPlatform}', [SalesPlatformController::class, 'update'])->middleware('permission:update_sales_platform_management')->name('sales-platforms.update');
+            Route::post('/{salesPlatform}/status', [SalesPlatformController::class, 'statusUpdate'])->middleware('permission:update_sales_platform_management')->name('sales-platforms.status-update');
+            Route::delete('/{salesPlatform}', [SalesPlatformController::class, 'destroy'])->middleware('permission:delete_sales_platform_management')->name('sales-platforms.destroy');
+        });
+    });
+
+    Route::middleware(['feature:storefront_promos', 'permission:storefront_promo_management'])->group(function () {
+        Route::prefix('storefront-promos')->group(function () {
+            Route::get('/', [StorefrontPromoController::class, 'index'])->middleware('permission:view_storefront_promo_management')->name('storefront-promos.index');
+            Route::post('/', [StorefrontPromoController::class, 'store'])->middleware('permission:create_storefront_promo_management')->name('storefront-promos.store');
+            Route::put('/{storefrontPromo}', [StorefrontPromoController::class, 'update'])->middleware('permission:update_storefront_promo_management')->name('storefront-promos.update');
+            Route::post('/{storefrontPromo}/status', [StorefrontPromoController::class, 'statusUpdate'])->middleware('permission:update_storefront_promo_management')->name('storefront-promos.status-update');
+            Route::delete('/{storefrontPromo}', [StorefrontPromoController::class, 'destroy'])->middleware('permission:delete_storefront_promo_management')->name('storefront-promos.destroy');
+        });
+    });
+
+    Route::middleware(['feature:couriers', 'permission:courier_management'])->group(function () {
+        Route::prefix('couriers')->group(function () {
+            Route::get('/', [CourierController::class, 'index'])->middleware('permission:view_courier_management')->name('couriers.index');
+            Route::post('/', [CourierController::class, 'store'])->middleware('permission:create_courier_management')->name('couriers.store');
+            Route::put('/{courier}', [CourierController::class, 'update'])->middleware('permission:update_courier_management')->name('couriers.update');
+            Route::post('/{courier}/status', [CourierController::class, 'statusUpdate'])->middleware('permission:update_courier_management')->name('couriers.status-update');
+            Route::delete('/{courier}', [CourierController::class, 'destroy'])->middleware('permission:delete_courier_management')->name('couriers.destroy');
+        });
+    });
+
+    Route::middleware(['feature:reviews', 'permission:review_management'])->group(function () {
+        Route::prefix('admin/reviews')->group(function () {
+            Route::get('/', [AdminReviewController::class, 'index'])->middleware('permission:view_review_management')->name('admin.reviews.index');
+            Route::post('/{review}/reply', [AdminReviewController::class, 'reply'])->middleware('permission:reply_review_management')->name('admin.reviews.reply');
+            Route::delete('/{review}', [AdminReviewController::class, 'destroy'])->middleware('permission:delete_review_management')->name('admin.reviews.destroy');
+        });
+    });
+
+    Route::middleware(['feature:external_sales', 'permission:external_sale_management'])->group(function () {
+        Route::prefix('external-sales')->group(function () {
+            Route::get('/', [ExternalSaleController::class, 'index'])->middleware('permission:view_external_sale_management')->name('external-sales.index');
+            Route::get('/export', [ExternalSaleController::class, 'export'])->middleware(['feature:csv_exports', 'permission:export_external_sale_management'])->name('external-sales.export');
+            Route::get('/report', [ExternalSaleController::class, 'report'])->middleware('permission:report_external_sale_management')->name('external-sales.report');
+            Route::get('/report/export', [ExternalSaleController::class, 'exportReport'])->middleware(['feature:csv_exports', 'permission:export_external_sale_management'])->name('external-sales.report.export');
+            Route::get('/create', [ExternalSaleController::class, 'create'])->middleware('permission:create_external_sale_management')->name('external-sales.create');
+            Route::post('/', [ExternalSaleController::class, 'store'])->middleware('permission:create_external_sale_management')->name('external-sales.store');
+            Route::get('/{externalSale}/edit', [ExternalSaleController::class, 'edit'])->middleware('permission:update_external_sale_management')->name('external-sales.edit');
+            Route::put('/{externalSale}', [ExternalSaleController::class, 'update'])->middleware('permission:update_external_sale_management')->name('external-sales.update');
+            Route::delete('/{externalSale}', [ExternalSaleController::class, 'destroy'])->middleware('permission:delete_external_sale_management')->name('external-sales.destroy');
         });
     });
 

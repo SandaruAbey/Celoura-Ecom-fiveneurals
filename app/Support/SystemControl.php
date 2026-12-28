@@ -21,9 +21,27 @@ class SystemControl
             'icon' => 'bx-shopping-bag',
             'group' => 'Commerce',
         ],
+        'external_sales' => [
+            'label' => 'External Platform Sales',
+            'description' => 'Configure external marketplaces (Amazon, Daraz, etc.), log off-site sales with automatic stock sync, and compare platform sales reports.',
+            'icon' => 'bx-store',
+            'group' => 'Commerce',
+        ],
         'products' => [
             'label' => 'Product Management',
             'description' => 'Create, edit, price, and manage store products and stock.',
+            'icon' => 'bx-package',
+            'group' => 'Commerce',
+        ],
+        'reviews' => [
+            'label' => 'Product Reviews & Comments',
+            'description' => 'Customer star ratings, threaded comments & replies, and product-wise moderation.',
+            'icon' => 'bx-comment-dots',
+            'group' => 'Commerce',
+        ],
+        'couriers' => [
+            'label' => 'Courier Services & Tracking',
+            'description' => 'Configure courier partners and attach shipment tracking URLs & numbers to orders.',
             'icon' => 'bx-package',
             'group' => 'Commerce',
         ],
@@ -74,6 +92,12 @@ class SystemControl
             'description' => 'Delivery zones, payment methods, multi-currency rates, and homepage banners.',
             'icon' => 'bxs-cog',
             'group' => 'System',
+        ],
+        'storefront_promos' => [
+            'label' => 'Storefront Promos & Banners',
+            'description' => 'Manage homepage hero slides, promo cards, and promotional banners with dimension validation.',
+            'icon' => 'bx-images',
+            'group' => 'Commerce',
         ],
         'users' => [
             'label' => 'Staff / User Management',

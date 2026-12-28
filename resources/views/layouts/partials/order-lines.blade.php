@@ -1,8 +1,12 @@
+@php
+    $isDelivered = $order->statusKey() === 'delivered';
+@endphp
+
 <ul class="sf-order-lines">
     @foreach ($order->orderItems as $item)
-        <li>
-            <img src="{{ $item->product?->image ? asset('storage/products/' . $item->product->image) : asset('assets/img/no-product.png') }}" alt="" width="64" height="64">
-            <div class="sf-order-line-name">
+        <li class="d-flex align-items-center gap-3 flex-wrap">
+            <img src="{{ $item->product?->image ? asset('storage/products/' . $item->product->image) : asset('assets/img/no-product.png') }}" alt="" width="64" height="64" style="background: #FEEDF7; padding: 6px; border-radius: 10px; object-fit: contain;">
+            <div class="sf-order-line-name flex-grow-1">
                 @if ($item->product)
                     <a href="{{ route('product.show', $item->product_id) }}">{{ $item->product->name }}</a>
                 @else
@@ -17,7 +21,16 @@
                 @endif
                 <small>{{ $order->money($item->price) }} x {{ $item->quantity }}</small>
             </div>
-            <strong>{{ $order->money($item->total) }}</strong>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <strong>{{ $order->money($item->total) }}</strong>
+                @if ($isDelivered && $item->product)
+                    <a href="{{ route('product.show', $item->product_id) }}#reviews"
+                        class="badge text-decoration-none py-2 px-3 no-print"
+                        style="background: #F82BA9; color: #FFFFFF; font-weight: 600; border-radius: 999px;">
+                        <i class="fa-solid fa-star me-1"></i>Rate Product
+                    </a>
+                @endif
+            </div>
         </li>
     @endforeach
 </ul>

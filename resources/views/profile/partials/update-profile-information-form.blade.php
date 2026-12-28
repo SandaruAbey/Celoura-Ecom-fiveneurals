@@ -56,10 +56,6 @@
 
         <div class="d-flex align-items-center gap-3">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
-
-            @if (session('status') === 'profile-updated')
-                <p class="small text-success mb-0">{{ __('Saved.') }}</p>
-            @endif
         </div>
     </form>
 </section>

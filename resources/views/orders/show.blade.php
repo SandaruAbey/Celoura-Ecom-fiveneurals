@@ -27,10 +27,46 @@
 @endphp
 
 <x-app-layout>
-    <x-admin-toasts />
 
     <div class="ad-page ad-order-page">
-        {{-- Print-only Invoice Brand Header --}}
+        {{-- Print-only Invoice Brand Header (Uses Email Template Branding Colors) --}}
+        @php
+            $invHeaderBg = brand()->emailHeaderBg();
+            $invHeaderText = brand()->emailHeaderText();
+            $invAccent = brand()->emailAccentColor();
+        @endphp
+        <style>
+            @media print {
+                .ad-print-header {
+                    background: {{ $invHeaderBg }} !important;
+                    color: {{ $invHeaderText }} !important;
+                    border-top: 0 !important;
+                    border-radius: 12px !important;
+                    padding: 18px 22px !important;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+                .ad-print-site-name,
+                .ad-print-contact,
+                .ad-print-doc-meta {
+                    color: {{ $invHeaderText }} !important;
+                }
+                .ad-print-doc-label {
+                    background: {{ $invAccent }} !important;
+                    color: #FFFFFF !important;
+                    padding: 4px 12px !important;
+                    border-radius: 999px !important;
+                    display: inline-block !important;
+                }
+                .ad-order-sum .is-total dd,
+                .ad-order-item-num {
+                    color: {{ $invAccent }} !important;
+                }
+                .ad-print-footer {
+                    border-top: 2px solid {{ $invAccent }} !important;
+                }
+            }
+        </style>
         <div class="ad-print-header">
             <div class="ad-print-brand">
                 @if (brand()->logoUrl())
@@ -47,7 +83,7 @@
             </div>
             <div class="ad-print-doc">
                 <div class="ad-print-doc-label">INVOICE</div>
-                <div class="ad-print-doc-meta">Order #{{ $order->id }} · {{ $order->created_at->format('j M Y') }}</div>
+                <div class="ad-print-doc-meta">{{ $order->invoiceNumber() }} &bull; Order #{{ $order->id }} · {{ $order->created_at->format('j M Y') }}</div>
             </div>
         </div>
 
@@ -56,12 +92,16 @@
                 <a class="ad-back ad-no-print" href="{{ route('orders') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Orders</a>
                 <div class="ad-order-title">
                     <h1 class="ad-page-title">Order #{{ $order->id }}</h1>
+                    <div class="text-muted">Invoice {{ $order->invoiceNumber() }}</div>
                     <span class="badge {{ $badge }}">{{ $statusLabel }}</span>
                     <span class="badge {{ $order->isPaid() ? 'bg-success' : 'bg-warning' }}">{{ $order->isPaid() ? 'Paid' : 'Not paid' }}</span>
                 </div>
                 <p class="ad-page-sub">Placed {{ $order->created_at->format('j M Y \a\t g:i A') }}@unless ($placed) · card payment not finished @endunless</p>
             </div>
             <div class="ad-page-actions ad-no-print">
+                <a class="btn btn-secondary" href="{{ route('my.orders.receipt', $order->id) }}" target="_blank" rel="noopener">
+                    <i class="bx bx-receipt me-1" aria-hidden="true"></i>Invoice / Receipt
+                </a>
                 <button class="btn btn-secondary" type="button" onclick="window.print()">
                     <i class="bx bx-printer me-1" aria-hidden="true"></i>Print
                 </button>
@@ -294,6 +334,64 @@
                     @endif
                 </section>
 
+                {{-- Optional Courier & Tracking Section --}}
+                <section class="card ad-panel" aria-labelledby="orderTrackingTitle">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="ad-panel-title mb-0" id="orderTrackingTitle">Courier &amp; Tracking</h2>
+                        @can('view_courier_management')
+                            <a href="{{ route('couriers.index') }}" class="small ad-no-print">Manage couriers</a>
+                        @endcan
+                    </div>
+                    <p class="ad-panel-note mt-0 mb-3 ad-no-print">Optional. Shown to the customer on their order profile &amp; status emails when filled.</p>
+
+                    @if ($canUpdate && $placed)
+                        <form method="POST" action="{{ route('orders.tracking', $order->id) }}" class="ad-no-print js-courier-form">
+                            @csrf
+                            <div class="mb-2">
+                                <label class="form-label small mb-1">Select Configured Courier</label>
+                                <select name="courier_id" class="form-select form-select-sm js-courier-select">
+                                    <option value="">— Custom / None —</option>
+                                    @foreach ($couriers as $c)
+                                        <option value="{{ $c->id }}"
+                                            data-name="{{ $c->name }}"
+                                            data-url="{{ $c->tracking_url }}"
+                                            data-notes="{{ trim($c->notes . ($c->phone ? ' · Tel: ' . $c->phone : '')) }}"
+                                            @selected((int) $order->courier_id === (int) $c->id)>
+                                            {{ $c->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small mb-1">Courier Name</label>
+                                <input type="text" name="courier_name" class="form-control form-control-sm js-courier-name" value="{{ old('courier_name', $order->courier_name) }}" maxlength="120" placeholder="e.g., Domex Courier">
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small mb-1">Tracking Number</label>
+                                <input type="text" name="tracking_number" class="form-control form-control-sm" value="{{ old('tracking_number', $order->tracking_number) }}" maxlength="120" placeholder="Waybill / Tracking #">
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small mb-1">Courier Tracking Page URL</label>
+                                <input type="url" name="courier_tracking_url" class="form-control form-control-sm js-courier-url" value="{{ old('courier_tracking_url', $order->courier_tracking_url) }}" maxlength="255" placeholder="https://...">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small mb-1">Relevant Details / Notes</label>
+                                <textarea name="courier_notes" class="form-control form-control-sm js-courier-notes" rows="2" maxlength="500" placeholder="Delivery notes or courier phone">{{ old('courier_notes', $order->courier_notes) }}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-secondary btn-sm w-100">Save Courier Details</button>
+                        </form>
+                    @elseif ($order->hasTracking())
+                        <dl class="ad-order-facts mb-0">
+                            @if ($order->courier_name)<div><dt>Courier</dt><dd>{{ $order->courier_name }}</dd></div>@endif
+                            @if ($order->tracking_number)<div><dt>Tracking #</dt><dd>{{ $order->tracking_number }}</dd></div>@endif
+                            @if ($order->courier_tracking_url)<div><dt>Track URL</dt><dd><a href="{{ $order->courier_tracking_url }}" target="_blank" rel="noopener">Open tracking</a></dd></div>@endif
+                            @if ($order->courier_notes)<div><dt>Details</dt><dd>{{ $order->courier_notes }}</dd></div>@endif
+                        </dl>
+                    @else
+                        <p class="ad-panel-note mb-0">No courier tracking details recorded.</p>
+                    @endif
+                </section>
+
                 @if ($canUpdate && $placed)
                     <section class="card ad-panel ad-no-print" aria-labelledby="orderStatusTitle">
                         <h2 class="ad-panel-title mb-1" id="orderStatusTitle">Change status</h2>
@@ -323,14 +421,14 @@
         {{-- Print-only Invoice Footer --}}
         <footer class="ad-print-footer">
             <span>© {{ now()->year }} {{ brand()->siteName() }}. All rights reserved.</span>
-            <span>Developed by <strong>FiveNeurals</strong></span>
+            @include('layouts.partials.credit')
         </footer>
     </div>
 
     @if ($canUpdate && $next)
         <div class="modal fade" id="nextStep" tabindex="-1" aria-labelledby="nextStepTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <form class="modal-content" method="POST" action="{{ route('orders.status', $order->id) }}">
+                <form class="modal-content js-courier-form" method="POST" action="{{ route('orders.status', $order->id) }}">
                     @csrf
                     <input type="hidden" name="order_status" value="{{ $next[0] }}">
                     <div class="modal-header">
@@ -338,10 +436,43 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Order #{{ $order->id }} for {{ $order->customerName() }} will show as {{ strtolower(\App\Models\Order::STATUS_LABELS[$next[0]]) }} on their account.</p>
+                        <p class="mb-3">Order #{{ $order->id }} for {{ $order->customerName() }} will show as <strong>{{ strtolower(\App\Models\Order::STATUS_LABELS[$next[0]]) }}</strong> on their account.</p>
+
+                        <div class="p-3 rounded border bg-light mb-3">
+                            <div class="fw-semibold small mb-2">Courier &amp; Tracking Details (Optional)</div>
+                            <div class="mb-2">
+                                <select name="courier_id" class="form-select form-select-sm js-courier-select">
+                                    <option value="">— Select Courier (auto-fills details) —</option>
+                                    @foreach ($couriers as $c)
+                                        <option value="{{ $c->id }}"
+                                            data-name="{{ $c->name }}"
+                                            data-url="{{ $c->tracking_url }}"
+                                            data-notes="{{ trim($c->notes . ($c->phone ? ' · Tel: ' . $c->phone : '')) }}"
+                                            @selected((int) $order->courier_id === (int) $c->id)>
+                                            {{ $c->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <input type="text" name="courier_name" class="form-control form-control-sm js-courier-name" value="{{ $order->courier_name }}" maxlength="120" placeholder="Courier name">
+                                </div>
+                                <div class="col-6">
+                                    <input type="text" name="tracking_number" class="form-control form-control-sm" value="{{ $order->tracking_number }}" maxlength="120" placeholder="Tracking number">
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <input type="url" name="courier_tracking_url" class="form-control form-control-sm js-courier-url" value="{{ $order->courier_tracking_url }}" maxlength="255" placeholder="Tracking page URL (https://...)">
+                            </div>
+                            <div>
+                                <input type="text" name="courier_notes" class="form-control form-control-sm js-courier-notes" value="{{ $order->courier_notes }}" maxlength="500" placeholder="Optional delivery details / courier contact">
+                            </div>
+                        </div>
+
                         <div class="form-check mb-0">
                             <input class="form-check-input" type="checkbox" id="nextStepNotify" name="notify" value="1" @checked($email) @disabled(! $email)>
-                            <label class="form-check-label" for="nextStepNotify">Email the customer{{ $email ? ' at '.$email : ' (no email address on this order)' }}</label>
+                            <label class="form-check-label" for="nextStepNotify">Email &amp; notify the customer{{ $email ? ' at '.$email : ' (no email address on this order)' }}</label>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -352,6 +483,26 @@
             </div>
         </div>
     @endif
+
+    <script>
+        (function () {
+            document.querySelectorAll('.js-courier-form').forEach(function (form) {
+                const sel = form.querySelector('.js-courier-select');
+                if (!sel) return;
+                sel.addEventListener('change', function () {
+                    const opt = sel.options[sel.selectedIndex];
+                    const nameEl = form.querySelector('.js-courier-name');
+                    const urlEl = form.querySelector('.js-courier-url');
+                    const notesEl = form.querySelector('.js-courier-notes');
+                    if (opt && opt.value) {
+                        if (nameEl) nameEl.value = opt.dataset.name || '';
+                        if (urlEl) urlEl.value = opt.dataset.url || '';
+                        if (notesEl) notesEl.value = opt.dataset.notes || '';
+                    }
+                });
+            });
+        })();
+    </script>
 
     @if ($canUpdate && $placed && ! $order->isCancelled())
         <div class="modal fade" id="cancelOrder" tabindex="-1" aria-labelledby="cancelOrderTitle" aria-hidden="true">

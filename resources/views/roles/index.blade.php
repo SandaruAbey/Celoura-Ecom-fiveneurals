@@ -11,7 +11,6 @@
 @endphp
 
 <x-app-layout>
-    <x-admin-toasts />
 
     <div class="ad-page">
         <header class="ad-page-head">
@@ -184,6 +183,7 @@
                     </div>
                 @endforeach
             </section>
+            {{ $roles->links('pagination::bootstrap-5') }}
         @endcan
     </div>
 

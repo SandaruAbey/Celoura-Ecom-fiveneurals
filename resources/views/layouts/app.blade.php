@@ -35,6 +35,7 @@
     <!-- Page CSS -->
     @stack('styles')
 
+    <link rel="stylesheet" href="{{ asset('assets/css/toasts.css') }}?v={{ filemtime(public_path('assets/css/toasts.css')) }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v={{ filemtime(public_path('assets/css/admin.css')) }}" />
 
     @php
@@ -117,6 +118,7 @@
 </head>
 
 <body>
+    <x-admin-toasts :status-messages="['profile-updated' => __('Profile saved.'), 'password-updated' => __('Password updated.')]" />
     <!-- Layout wrapper -->
     <div class="layout-wrapper layout-content-navbar">
         <div class="layout-container">
@@ -174,6 +176,33 @@
                         @endif
                     @endcan
 
+                    @can('external_sale_management')
+                        @if (systemControl()->featureEnabled('external_sales'))
+                            @can('view_external_sale_management')
+                                <li class="menu-item {{ Request::is('external-sales') || Request::is('external-sales/create') || Request::is('external-sales/*/edit') ? 'active' : '' }}">
+                                    <a href="{{ route('external-sales.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-store'></i>
+                                        <div data-i18n="Support">External Sales</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('external_sales'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
+                            @can('report_external_sale_management')
+                                <li class="menu-item {{ Request::is('external-sales/report*') ? 'active' : '' }}">
+                                    <a href="{{ route('external-sales.report') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-bar-chart-alt-2'></i>
+                                        <div data-i18n="Support">Platform Report</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('external_sales'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
+                        @endif
+                    @endcan
+
                     @can('product_management')
                         @if (systemControl()->featureEnabled('products'))
                             <li class="menu-item {{ Request::is('products*') ? 'active' : '' }}">
@@ -185,6 +214,22 @@
                                     @endunless
                                 </a>
                             </li>
+                        @endif
+                    @endcan
+
+                    @can('review_management')
+                        @if (systemControl()->featureEnabled('reviews'))
+                            @can('view_review_management')
+                                <li class="menu-item {{ Request::is('admin/reviews*') ? 'active' : '' }}">
+                                    <a href="{{ route('admin.reviews.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-comment-dots'></i>
+                                        <div data-i18n="Support">Reviews &amp; Comments</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('reviews'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
                         @endif
                     @endcan
 
@@ -251,7 +296,7 @@
                             </li>
 
                             @can('view_finance_management')
-                                <li class="menu-item {{ Request::is('finance*') ? 'active' : '' }}">
+                                <li class="menu-item {{ request()->routeIs('finance.index') ? 'active' : '' }}">
                                     <a href="{{ route('finance.index') }}" class="menu-link">
                                         <i class='menu-icon bx bx-wallet'></i>
                                         <div data-i18n="Support">Spend &amp; Income</div>
@@ -259,6 +304,9 @@
                                             <span class="ad-sidebar-off-pill ms-auto">Off</span>
                                         @endunless
                                     </a>
+                                </li>
+                                <li class="menu-item {{ request()->routeIs('finance.invoices') ? 'active' : '' }}">
+                                    <a href="{{ route('finance.invoices') }}" class="menu-link"><i class="menu-icon bx bx-receipt"></i><div>Invoices &amp; Receipts</div></a>
                                 </li>
                             @endcan
                         @endif
@@ -282,19 +330,54 @@
                         @endif
                     @endcan
 
-                    @can('search_tracking_management')
-                        @if (systemControl()->featureEnabled('search_terms'))
-                            <li class="menu-item {{ Request::is('search-trackings*') ? 'active' : '' }}">
-                                <a href="{{route('search-terms')}}" class="menu-link">
-                                    <i class='menu-icon bx bx-search-alt'></i>
-                                    <div data-i18n="Support">Search Terms</div>
-                                    @unless (systemControl()->isFeatureEnabledRaw('search_terms'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
-                                    @endunless
-                                </a>
-                            </li>
+                    @can('sales_platform_management')
+                        @if (systemControl()->featureEnabled('external_sales'))
+                            @can('view_sales_platform_management')
+                                <li class="menu-item {{ Request::is('sales-platforms*') ? 'active' : '' }}">
+                                    <a href="{{ route('sales-platforms.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-store-alt'></i>
+                                        <div data-i18n="Support">Sales Platforms</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('external_sales'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
                         @endif
                     @endcan
+
+                    @can('storefront_promo_management')
+                        @if (systemControl()->featureEnabled('storefront_promos'))
+                            @can('view_storefront_promo_management')
+                                <li class="menu-item {{ Request::is('storefront-promos*') ? 'active' : '' }}">
+                                    <a href="{{ route('storefront-promos.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-images'></i>
+                                        <div data-i18n="Support">Storefront Promos</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('storefront_promos'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
+                        @endif
+                    @endcan
+
+                    @can('courier_management')
+                        @if (systemControl()->featureEnabled('couriers'))
+                            @can('view_courier_management')
+                                <li class="menu-item {{ Request::is('couriers*') ? 'active' : '' }}">
+                                    <a href="{{ route('couriers.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bxs-truck'></i>
+                                        <div data-i18n="Support">Courier Services</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('couriers'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
+                        @endif
+                    @endcan
+
 
                     <li class="menu-header small text-uppercase">
                         <span class="menu-header-text">SYSTEM</span>
@@ -439,7 +522,7 @@
                                 <div class="ad-nav-search-wrap" data-search-url="{{ route('dashboard.search') }}">
                                     <div class="ad-nav-search d-flex align-items-center">
                                         <i class="bx bx-search" aria-hidden="true"></i>
-                                        <input type="search" id="adGlobalSearchInput" placeholder="Search orders, products, customers..." aria-label="Search dashboard" autocomplete="off" />
+                                        <input type="search" id="adGlobalSearchInput" placeholder="Search orders, invoices, receipts, products?" aria-label="Search dashboard" autocomplete="off" />
                                         <button type="button" id="adGlobalSearchClear" class="ad-nav-search-clear" aria-label="Clear search" hidden>
                                             <i class="bx bx-x" aria-hidden="true"></i>
                                         </button>
@@ -584,8 +667,7 @@
                                 © {{ now()->year }} {{ brand()->siteName() }}. All rights reserved.
                             </div>
                             <div>
-                                Developed by
-                                <a href="https://www.fiveneurals.com/" target="_blank" rel="noopener" class="footer-link fw-semibold">FiveNeurals</a>
+                                @include('layouts.partials.credit')
                             </div>
                         </div>
                     </footer>

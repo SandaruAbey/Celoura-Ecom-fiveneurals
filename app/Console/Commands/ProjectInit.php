@@ -9,6 +9,7 @@ use Database\Seeders\RoleSeeder;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\ConfigurationSeeder;
 use Database\Seeders\PaymentOptionsSeeder;
+use Database\Seeders\SuperAdminSeeder;
 use Illuminate\Support\Facades\Artisan;
 
 class ProjectInit extends Command
@@ -42,9 +43,9 @@ class ProjectInit extends Command
 
         $role = Role::firstOrCreate(['name' => 'admin']);
 
-        $name = "Admin";
-        $email = "admin@auth.com";
-        $password = "123456";
+        $name = env('ADMIN_NAME') ?: 'Admin';
+        $email = env('ADMIN_EMAIL') ?: 'admin@auth.com';
+        $password = env('ADMIN_PASSWORD') ?: '123456';
 
         $this->info('Creating admin user...');
         $admin = User::firstOrCreate(
@@ -78,6 +79,11 @@ class ProjectInit extends Command
         $this->info('Seeding roles and permissions...');
         $seeder = new RoleSeeder();
         $seeder->run();
+
+        $this->info('Seeding superadmin account...');
+        $superAdminSeeder = new SuperAdminSeeder();
+        $superAdminSeeder->setCommand($this);
+        $superAdminSeeder->run();
 
         $this->info('Seeding payment options...');
         $paymentOptionsSeeder = new PaymentOptionsSeeder();

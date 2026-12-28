@@ -49,8 +49,8 @@ class ConfigController extends Controller
             'base' => Currency::base(),
             'currencies' => Currency::offered(),
             'paymentOptions' => PaymentOption::orderBy('id')->get(),
-            'deliveryZones' => DeliveryZone::with('options')->orderBy('position')->orderBy('id')->get(),
-            'banners' => Banner::latest('id')->get(),
+            'deliveryZones' => DeliveryZone::with('options')->orderBy('position')->orderBy('id')->paginate(15, ['*'], 'zones_page')->withQueryString(),
+            'banners' => Banner::latest('id')->paginate(15, ['*'], 'banners_page')->withQueryString(),
         ]);
     }
 

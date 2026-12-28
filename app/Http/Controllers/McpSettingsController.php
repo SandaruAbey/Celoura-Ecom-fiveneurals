@@ -24,7 +24,7 @@ class McpSettingsController extends Controller
         $clientScopes = systemControl()->clientMcpScopes();
         $effectiveScopes = systemControl()->effectiveMcpScopes();
 
-        $tokens = McpToken::with('creator:id,name')->latest('id')->get();
+        $tokens = McpToken::with('creator:id,name')->latest('id')->paginate(15, ['*'], 'tokens_page')->withQueryString();
         $auditLogs = McpAuditLog::latest('id')->paginate(20)->withQueryString();
 
         return view('mcp.index', [

@@ -27,6 +27,8 @@
         <div style="font-size:15px;font-weight:600;color:#17171A;">{{ now()->addDays(3)->format('F j, Y') }} – {{ now()->addDays(5)->format('F j, Y') }}</div>
     </div>
 
+    @include('emails.partials.courier_tracking', ['order' => $order])
+
     {{-- Order Summary --}}
     <h2 style="margin:0 0 12px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#71717A;">Order Summary</h2>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:22px;">

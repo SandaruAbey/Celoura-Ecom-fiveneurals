@@ -6,48 +6,6 @@
 @endpush
 <x-app-layout>
 
-    <div class="alertbox">
-        @if (session('success'))
-            <div class="bs-toast toast fade show" role="alert" aria-live="assertive" aria-atomic="true" id="success-alert">
-                <div class="toast-header bg-success">
-                    <div class="me-auto fw-semibold">{{ config('app.name') }} Alerts</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-                <div class="toast-body">{{ session('success') }}</div>
-            </div>
-        @endif
-
-        @if (session('info'))
-            <div class="bs-toast toast fade show" role="alert" aria-live="assertive" aria-atomic="true" id="success-alert">
-                <div class="toast-header bg-info">
-                    <div class="me-auto fw-semibold">{{ config('app.name') }} Alerts</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-                <div class="toast-body">{{ session('info') }}</div>
-            </div>
-        @endif
-
-        @if (session('warning'))
-            <div class="bs-toast toast fade show" role="alert" aria-live="assertive" aria-atomic="true" id="success-alert">
-                <div class="toast-header bg-warning">
-                    <div class="me-auto fw-semibold">{{ config('app.name') }} Alerts</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-                <div class="toast-body">{{ session('warning') }}</div>
-            </div>
-        @endif
-
-        @if (session('danger'))
-            <div class="bs-toast toast fade show" role="alert" aria-live="assertive" aria-atomic="true" id="success-alert">
-                <div class="toast-header bg-danger">
-                    <div class="me-auto fw-semibold">{{ config('app.name') }} Alerts</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-                <div class="toast-body">{{ session('danger') }}</div>
-            </div>
-        @endif
-    </div>
-
     <div class="ad-page">
         <header class="ad-page-head">
             <div>
@@ -133,9 +91,6 @@
     <script src="{{ asset('assets/vendor/libs/bs-stepper/bs-stepper.js') }}"></script>
     <script src="{{ asset('assets/js/form-wizard-icons.js') }}"></script>
     <script>
-        $("#success-alert").fadeTo(5000, 500).slideUp(500, function () {
-            $("#success-alert").slideUp(500);
-        });
 
         // Sync color swatches <-> hex text inputs and update live email preview
         (function () {

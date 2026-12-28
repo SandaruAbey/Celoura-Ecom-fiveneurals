@@ -18,7 +18,6 @@
 @endphp
 
 <x-app-layout>
-    <x-admin-toasts />
 
     <div class="ad-page">
         <header class="ad-page-head">
@@ -208,6 +207,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        {{ $tokens->links('pagination::bootstrap-5') }}
                     @else
                         <div class="ad-empty">
                             <i class="bx bx-key" aria-hidden="true"></i>

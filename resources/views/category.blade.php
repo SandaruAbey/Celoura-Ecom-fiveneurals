@@ -31,11 +31,13 @@
                         <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
                             <a class="card-1 d-flex flex-column align-items-center text-center p-4 border rounded-4 h-100 text-decoration-none hover-up bg-white"
                                 href="{{ route('category.filter', $category->slug) }}">
-                                <figure class="mb-15" style="width: 68px; height: 68px; display: flex; align-items: center; justify-content: center;">
-                                    @if ($category->icon)
-                                        <img src="{{ asset('storage/icons/' . $category->icon) }}" alt="{{ $category->name }}" style="max-width: 60px; max-height: 60px; object-fit: contain;" loading="lazy" />
+                                <figure class="mb-15 rounded-circle" style="width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; background: var(--theme-color-light); color: var(--theme-color); font-size: 26px;">
+                                    @if ($category->icon_class)
+                                        <i class="{{ $category->icon_class }}" aria-hidden="true"></i>
+                                    @elseif ($category->icon)
+                                        <img src="{{ asset('storage/icons/' . $category->icon) }}" alt="{{ $category->name }}" style="max-width: 44px; max-height: 44px; object-fit: contain;" loading="lazy" />
                                     @else
-                                        <img src="{{ asset($nestCatIcons[$loop->index % count($nestCatIcons)]) }}" alt="{{ $category->name }}" style="max-width: 60px; max-height: 60px; object-fit: contain;" loading="lazy" />
+                                        <i class="{{ \App\Support\CategoryIcons::fallbackForIndex($loop->index) }}" aria-hidden="true"></i>
                                     @endif
                                 </figure>
                                 <h6 class="mb-5 text-heading">{{ $category->name }}</h6>

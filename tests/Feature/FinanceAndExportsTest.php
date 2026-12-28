@@ -118,6 +118,18 @@ class FinanceAndExportsTest extends TestCase
         $this->assertStringContainsString('href="' . route('profile.edit') . '" class="ad-sidebar-user-card"', $html);
     }
 
+    public function test_settings_dashboard_and_profile_share_the_same_notifications(): void
+    {
+        $this->actingAs($this->admin);
+        foreach (['/settings', '/dashboard', '/finance'] as $path) {
+            $page = $this->withSession(['success' => 'Changes saved.'])->get($path)->assertOk()
+                ->assertSee('ad-toast is-ok')->assertDontSee('toast-header');
+            $this->assertSame(1, substr_count($page->getContent(), 'Changes saved.'));
+        }
+        $this->withSession(['status' => 'profile-updated'])->get('/profile')
+            ->assertOk()->assertSee('ad-toast is-ok')->assertSee('Profile saved.');
+    }
+
     public function test_navbar_search_is_only_rendered_on_dashboard(): void
     {
         $this->actingAs($this->admin)
@@ -131,6 +143,36 @@ class FinanceAndExportsTest extends TestCase
                 ->assertOk()
                 ->assertDontSee('id="adGlobalSearchInput"', false);
         }
+    }
+
+    public function test_order_documents_can_be_found_by_number_and_receipts_require_payment(): void
+    {
+        $order = Order::forceCreate([
+            'user_id' => $this->customerInfo->user_id,
+            'customer_info_id' => $this->customerInfo->id,
+            'total_amount' => 2000, 'sub_total_amount' => 2000, 'delivery_fee' => 0,
+            'payment_status' => 'pending', 'payment_option' => 'direct_payment', 'order_status' => 'pending',
+        ]);
+        $invoice = route('finance.document', [$order, 'invoice']);
+        $receipt = route('finance.document', [$order, 'receipt']);
+        $this->actingAs($this->limitedStaff)->get($invoice)->assertForbidden();
+        $this->getJson(route('dashboard.search', ['q' => $order->id]))->assertOk()->assertJsonMissing(['url' => $invoice]);
+        $this->actingAs($this->admin)->get($receipt)->assertNotFound();
+        $this->getJson(route('dashboard.search', ['q' => $order->id]))->assertOk()
+            ->assertJsonFragment(['url' => $invoice])->assertJsonMissing(['url' => $receipt]);
+        $this->get($invoice)->assertOk()->assertSee($order->invoiceNumber())->assertDontSee($order->receiptNumber());
+        $this->get(route('finance.invoices', ['number' => $order->receiptNumber()]))->assertSee('No document matches');
+
+        $order->update(['payment_status' => 'paid']);
+        $this->getJson(route('dashboard.search', ['q' => $order->id]))->assertOk()
+            ->assertJsonFragment(['url' => $invoice])->assertJsonFragment(['url' => $receipt]);
+        $this->getJson(route('dashboard.search', ['q' => strtolower($order->receiptNumber())]))->assertOk()
+            ->assertJsonFragment(['url' => $receipt])->assertJsonMissing(['url' => $invoice]);
+        foreach (['#'.$order->id, $order->invoiceNumber(), strtolower($order->receiptNumber())] as $number) {
+            $this->get(route('finance.invoices', compact('number')))->assertOk()->assertSee($invoice)->assertSee($receipt);
+        }
+        $this->get($receipt)->assertOk()->assertSee('PAID RECEIPT')->assertSee($order->receiptNumber())->assertSee($order->invoiceNumber());
+        $this->get($invoice)->assertOk()->assertSee('INVOICE (PAID)')->assertDontSee('PAID RECEIPT');
     }
 
     public function test_dashboard_live_search_returns_permission_scoped_results(): void

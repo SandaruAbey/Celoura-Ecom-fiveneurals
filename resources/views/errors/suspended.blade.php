@@ -51,7 +51,7 @@
             {{ $plan->suspension_message ?: 'This store subscription is currently suspended pending payment update. Please contact FiveNeurals to reactivate your service.' }}
         </p>
         <div class="meta">
-            Plan: <strong>{{ $plan->plan_name }}</strong> · Powered by <a href="https://www.fiveneurals.com/" target="_blank" rel="noopener">FiveNeurals</a>
+            Plan: <strong>{{ $plan->plan_name }}</strong> · @include('layouts.partials.credit')
         </div>
     </div>
 </body>

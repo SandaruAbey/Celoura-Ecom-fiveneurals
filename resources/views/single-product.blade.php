@@ -508,22 +508,6 @@
             try { returning = sessionStorage.getItem(remember) === location.pathname; sessionStorage.removeItem(remember); } catch (e) {}
             if (location.hash === '#reviews' || returning || document.querySelector('.sf-review-error')) showReviews();
 
-            // Star rating inputs
-            document.querySelectorAll('[data-star-input]').forEach(function (group) {
-                const input = group.querySelector('input');
-                const stars = Array.from(group.querySelectorAll('button'));
-                const paint = function () {
-                    const value = Number(input.value);
-                    stars.forEach((star, index) => {
-                        star.classList.toggle('is-on', index < value);
-                        star.setAttribute('aria-pressed', index + 1 === value ? 'true' : 'false');
-                    });
-                };
-                stars.forEach((star, index) => star.addEventListener('click', () => { input.value = index + 1; paint(); }));
-                group.sfPaint = paint;
-                paint();
-            });
-
             // Edit / Delete review modal
             const editModal = document.getElementById('editReviewModal');
             document.querySelectorAll('[data-edit-review]').forEach(function (button) {
@@ -531,8 +515,7 @@
                     document.getElementById('editReviewForm').action = button.dataset.editReview;
                     document.getElementById('deleteReviewForm').action = button.dataset.editReview;
                     document.getElementById('editComment').value = button.dataset.comment;
-                    document.getElementById('editRatingInput').value = button.dataset.rating;
-                    editModal.querySelector('[data-star-input]').sfPaint();
+                    document.getElementById('editReviewForm').elements.rating.value = button.dataset.rating;
                     bootstrap.Modal.getOrCreateInstance(editModal).show();
                 });
             });

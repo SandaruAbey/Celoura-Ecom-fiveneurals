@@ -9,7 +9,6 @@
 @endphp
 
 <x-app-layout>
-    <x-admin-toasts />
 
     <div class="ad-page">
         <header class="ad-page-head">
@@ -117,7 +116,8 @@
                 </table>
             </div>
 
-            @if ($currencies->count() === 1)
+            {{ $currencies->links('pagination::bootstrap-5') }}
+            @if ($currencies->total() === 1)
                 <div class="ad-empty ad-empty-sm">
                     <i class="bx bx-dollar-circle" aria-hidden="true"></i>
                     <p>Only {{ $base->code }} so far. Add a currency, such as USD, to let customers abroad shop in it.</p>

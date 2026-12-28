@@ -57,8 +57,43 @@
     </div>
 
     <div class="ad-form-side">
+        @php
+            $iconOptions = \App\Support\CategoryIcons::all();
+            $selectedIconClass = old('icon_class', $category->icon_class ?? '');
+        @endphp
         <div class="card ad-panel">
-            <x-admin-image-field id="categoryIcon" name="icon" label="Image" :current="($category->icon ?? null) ? asset('storage/icons/'.$category->icon) : null" remove-name="remove_icon" />
+            <label class="form-label d-flex align-items-center justify-content-between mb-2">
+                <span>Category Icon</span>
+                @if ($selectedIconClass)
+                    <span class="small text-muted" id="selectedIconLabel">{{ $iconOptions[$selectedIconClass] ?? '' }}</span>
+                @else
+                    <span class="small text-muted" id="selectedIconLabel">None selected</span>
+                @endif
+            </label>
+            <input type="hidden" name="icon_class" id="categoryIconClass" value="{{ $selectedIconClass }}">
+            <div class="d-grid gap-2" style="grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 240px; overflow-y: auto; padding: 2px;" id="catIconPicker">
+                @foreach ($iconOptions as $iconClass => $iconLabel)
+                    <button type="button"
+                        class="btn btn-sm d-flex flex-column align-items-center justify-content-center py-2 px-1 js-cat-icon-btn {{ $selectedIconClass === $iconClass ? 'btn-primary' : 'btn-outline-secondary' }}"
+                        data-icon-class="{{ $iconClass }}"
+                        data-icon-label="{{ $iconLabel }}"
+                        title="{{ $iconLabel }}">
+                        <i class="{{ $iconClass }}" style="font-size: 18px;" aria-hidden="true"></i>
+                        <span class="text-truncate w-100 mt-1" style="font-size: 10px;">{{ $iconLabel }}</span>
+                    </button>
+                @endforeach
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="form-text m-0">Shown in category carousels &amp; menus.</span>
+                <button type="button" class="btn btn-link btn-sm p-0 text-muted" id="clearCatIcon">Clear</button>
+            </div>
+            @error('icon_class')
+                <div class="text-danger small mt-1">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="card ad-panel">
+            <x-admin-image-field id="categoryIcon" name="icon" label="Custom Icon Image (Optional)" :current="($category->icon ?? null) ? asset('storage/icons/'.$category->icon) : null" remove-name="remove_icon" />
 
             @if ($aiUrl)
                 <div class="ad-ai-note mt-3" id="aiHint" hidden>
@@ -99,6 +134,10 @@
     </div>
 </form>
 
+@push('styles')
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+@endpush
+
 @push('scripts')
     <script src="{{ asset('assets/js/admin-forms.js') }}?v={{ filemtime(public_path('assets/js/admin-forms.js')) }}"></script>
     <script>
@@ -114,6 +153,30 @@
             slug.addEventListener('input', () => { follow = false; });
             slug.addEventListener('blur', () => { slug.value = makeSlug(slug.value); });
 
+            // Category icon picker
+            const iconInput = document.getElementById('categoryIconClass');
+            const iconLabel = document.getElementById('selectedIconLabel');
+            const buttons = document.querySelectorAll('.js-cat-icon-btn');
+            buttons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const cls = btn.dataset.iconClass || '';
+                    const lbl = btn.dataset.iconLabel || 'None selected';
+                    if (iconInput) iconInput.value = cls;
+                    if (iconLabel) iconLabel.textContent = lbl;
+                    buttons.forEach((b) => {
+                        b.classList.toggle('btn-primary', b === btn);
+                        b.classList.toggle('btn-outline-secondary', b !== btn);
+                    });
+                });
+            });
+            document.getElementById('clearCatIcon')?.addEventListener('click', () => {
+                if (iconInput) iconInput.value = '';
+                if (iconLabel) iconLabel.textContent = 'None selected';
+                buttons.forEach((b) => {
+                    b.classList.remove('btn-primary');
+                    b.classList.add('btn-outline-secondary');
+                });
+            });
         })();
     </script>
 

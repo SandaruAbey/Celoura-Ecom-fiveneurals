@@ -15,10 +15,9 @@ class StorefrontLayoutTest extends TestCase
     {
         foreach (['/', '/search', '/about', '/contact', '/login', '/no-such-page'] as $page) {
             $this->get($page)
-                ->assertDontSee('font-awesome', false)
                 ->assertDontSee('forntend.css', false)
-                ->assertDontSee('fa-', false)
-                ->assertSee('assets/css/storefront.css', false);
+                ->assertSee('assets/css/storefront.css', false)
+                ->assertSee('assets/css/celoura-gifoy.css', false);
         }
     }
 

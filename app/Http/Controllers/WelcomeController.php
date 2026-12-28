@@ -156,7 +156,7 @@ class WelcomeController extends Controller
             ->with('product')
             ->count();
 
-        $reviews = $product->reviews()->with('user')->paginate(5)->withQueryString()->fragment('reviews');
+        $reviews = $product->reviews()->with(['user', 'replies.user'])->paginate(5)->withQueryString()->fragment('reviews');
 
         // The same rule the review form enforces when it is submitted.
         $hasPurchased = Auth::check() && Order::where('user_id', Auth::id())

@@ -206,7 +206,7 @@ class BrandAndEmailTemplateTest extends TestCase
         ];
 
         foreach ($renderedTemplates as $name => $html) {
-            $this->assertStringContainsString('Geist', $html, "{$name} should use Geist font");
+            $this->assertStringContainsString('Plus Jakarta Sans', $html, "{$name} should use Plus Jakarta Sans font");
             $this->assertStringContainsString('FiveNeurals Spice House', $html, "{$name} should show configured site name");
             $this->assertStringContainsString('#18181B', $html, "{$name} should use configured email header bg");
             $this->assertStringContainsString('#FAFAFA', $html, "{$name} should use configured email header text");

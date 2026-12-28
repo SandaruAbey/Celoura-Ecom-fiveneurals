@@ -93,6 +93,28 @@ class DashboardController extends Controller
             }
         }
 
+        $reference = Order::parseDocumentNumber($q);
+        if ($reference && $user->can('finance_management') && $user->can('view_finance_management')
+            && systemControl()->featureEnabled('finance', $user)) {
+            $order = Order::with(['customerInfo', 'user'])->find($reference['id']);
+            if ($order) {
+                $items = [];
+                $subtitle = 'Order #'.$order->id.' ? '.$order->customerName().' ? '.$order->money($order->total_amount);
+                if ($reference['prefix'] !== 'RCP-') {
+                    $items[] = ['title' => 'Invoice '.$order->invoiceNumber(), 'subtitle' => $subtitle,
+                        'url' => route('finance.document', [$order, 'invoice']), 'icon' => 'bx-file'];
+                }
+                if ($order->isPaid() && $reference['prefix'] !== 'INV-') {
+                    $items[] = ['title' => 'Receipt '.$order->receiptNumber(), 'subtitle' => $subtitle,
+                        'url' => route('finance.document', [$order, 'receipt']), 'icon' => 'bx-receipt'];
+                }
+                if ($items) {
+                    $groups[] = ['label' => 'Invoices & Receipts', 'items' => $items,
+                        'view_all' => route('finance.invoices', ['number' => $q])];
+                }
+            }
+        }
+
         if ($user && $user->can('view_product_management')) {
             $canUpdateProduct = $user->can('update_product_management');
             $products = Product::with('category')

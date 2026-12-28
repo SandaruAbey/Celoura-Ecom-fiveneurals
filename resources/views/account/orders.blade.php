@@ -50,6 +50,32 @@
                         <td colspan="5">
                             @include('layouts.partials.order-lines', ['order' => $order])
 
+                            @if ($order->statusKey() === 'delivered')
+                                <div class="p-3 mb-3 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: #FEEDF7; border: 1px solid rgba(248,43,169,0.2);">
+                                    <span class="small fw-semibold" style="color: #160E4B;">
+                                        <i class="fa-solid fa-star me-1" style="color: #FBA707;"></i>Your order was delivered! Share your feedback by rating your purchased items above.
+                                    </span>
+                                </div>
+                            @endif
+
+                            @if ($order->hasTracking())
+                                <div class="p-3 mb-3 rounded-3" style="background: #FFF7FC; border: 1px solid rgba(248,43,169,0.2);">
+                                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                        <div class="small">
+                                            <strong style="color: #160E4B;"><i class="fa-solid fa-truck-fast me-1" style="color: #F82BA9;"></i>Courier &amp; Tracking:</strong>
+                                            @if ($order->courier_name)<span class="ms-1">{{ $order->courier_name }}</span>@endif
+                                            @if ($order->tracking_number)<span class="ms-2">Tracking #: <strong style="color: #F82BA9;">{{ $order->tracking_number }}</strong></span>@endif
+                                            @if ($order->courier_notes)<div class="text-muted mt-1">{{ $order->courier_notes }}</div>@endif
+                                        </div>
+                                        @if ($order->courier_tracking_url)
+                                            <a href="{{ $order->courier_tracking_url }}" target="_blank" rel="noopener" class="theme-btn btn-sm py-1 px-3" style="font-size: 12.5px;">
+                                                Track Shipment <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
+
                             <div class="sf-orders-detail-grid">
                                 <div>
                                     <h6>Delivery Address</h6>
@@ -62,6 +88,21 @@
                                 <div>
                                     <h6>Order Summary</h6>
                                     @include('layouts.partials.order-totals', ['order' => $order])
+                                    <div class="mt-3 pt-2 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                        @if ($order->isPaid())
+                                            <span class="badge" style="background: #DCFCE7; color: #15803D;"><i class="fa-solid fa-circle-check me-1"></i>Payment Confirmed</span>
+                                        @else
+                                            <span class="badge" style="background: #FEF3C7; color: #B45309;">Payment {{ ucfirst((string) $order->payment_status) }}</span>
+                                        @endif
+                                        <a href="{{ route('my.orders.receipt', ['id' => $order->id, 'document' => 'invoice']) }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none" style="color: #F82BA9;">
+                                            <i class="fa-solid fa-receipt me-1"></i>Invoice {{ $order->invoiceNumber() }}
+                                        </a>
+                        @if ($order->isPaid())
+                            <a href="{{ route('my.orders.receipt', $order->id) }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none" style="color: #F82BA9;">
+                                            <i class="fa-solid fa-receipt me-1"></i>View Receipt
+                                        </a>
+                        @endif
+                                    </div>
                                 </div>
                             </div>
                         </td>
