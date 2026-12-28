@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Deploys the committed `main` branch to the Azure demo server.
+#
+#   bin/deploy            show what will go live, ask, then deploy
+#   bin/deploy --yes      deploy without asking
+#
+# Steps: back up the database, upload main, install packages, run migrations, refresh caches,
+# restart PHP and the queue, then check the site answers. The site shows a short maintenance
+# page while it updates, and comes back even if a step fails. Uncommitted changes are not sent.
+
+set -euo pipefail
+
+SERVER="azureuser@20.219.21.96"
+KEY="$HOME/.ssh/spices-ecom_key.pem"
+APP="/var/www/spices"
+SITE="https://20-219-21-96.sslip.io"
+KEEP_BACKUPS=10
+
+cd "$(dirname "$0")/.."
+ssh_run() { ssh -i "$KEY" -o ConnectTimeout=15 "$SERVER" "$@"; }
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+fail() { printf '\n\033[31mDeploy stopped: %s\033[0m\n' "$*" >&2; exit 1; }
+
+[ -f "$KEY" ] || fail "SSH key not found at $KEY"
+
+# 1. What is going live
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "Note: you have uncommitted changes. They will NOT be deployed, only committed work on main."
+fi
+
+NEW=$(git rev-parse --short main)
+OLD=$(ssh_run "cat $APP/.deployed-commit 2>/dev/null || true")
+
+say "Deploying main ($NEW) to $SITE"
+if [ -z "$OLD" ]; then
+    echo "The server does not record its last deploy yet, so all of main is sent."
+elif [ "$OLD" = "$NEW" ]; then
+    echo "The server already has $NEW. Deploying again anyway."
+elif git cat-file -e "$OLD" 2>/dev/null; then
+    echo "New since the last deploy ($OLD):"
+    git log --oneline "$OLD..main" | sed 's/^/  /'
+fi
+
+if [ "${1:-}" != "--yes" ]; then
+    read -r -p $'\nGo ahead? [y/N] ' answer
+    [[ "$answer" =~ ^[Yy]$ ]] || { echo "Cancelled."; exit 0; }
+fi
+
+# 2. Back up the database (kept on the server, the newest $KEEP_BACKUPS)
+say "Backing up the database"
+BACKUP=$(ssh_run "set -e; mkdir -p ~/backups; f=~/backups/spices-\$(date +%F-%H%M%S)-before-$NEW.sql.gz;
+    mysqldump -u spices -p\"\$(cat ~/.dbpass)\" --single-transaction --no-tablespaces spices 2>/dev/null | gzip > \$f;
+    [ \$(stat -c%s \$f) -gt 1000 ] || { echo 'EMPTY'; exit 1; };
+    ls -1t ~/backups/*.sql.gz | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm --;
+    echo \$f") || fail "the database backup failed, so nothing was changed."
+echo "Saved $BACKUP"
+
+# 3. Upload and update. The maintenance page goes up first and always comes down (trap).
+say "Uploading and updating"
+git archive --format=tar.gz main | ssh_run "set -e; cd $APP;
+    php artisan down --retry=10 >/dev/null 2>&1 || true;
+    trap 'php artisan up >/dev/null 2>&1 || true' EXIT;
+    tar xzf -;
+    composer install --no-dev -o -q;
+    php artisan migrate --force;
+    php artisan optimize >/dev/null;
+    sudo systemctl reload php8.5-fpm;
+    sudo systemctl restart spices-queue;
+    echo $NEW > .deployed-commit" \
+    || fail "a step on the server failed (see above). The site is back up. The database backup is $BACKUP"
+
+# 4. Check the site answers
+say "Checking the site"
+problems=0
+for path in "/" "/search?q=tea" "/login"; do
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE$path" || echo 000)
+    printf '  %-16s %s\n' "$path" "$code"
+    [ "$code" = "200" ] || problems=1
+done
+queue=$(ssh_run "systemctl is-active spices-queue" || true)
+printf '  %-16s %s\n' "queue" "$queue"
+[ "$queue" = "active" ] || problems=1
+
+if [ "$problems" = 1 ]; then
+    fail "the site did not answer as expected. Look at $APP/storage/logs/laravel.log. The database backup is $BACKUP"
+fi
+
+say "Done. $SITE is running $NEW."

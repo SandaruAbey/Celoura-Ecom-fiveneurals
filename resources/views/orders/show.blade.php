@@ -1,0 +1,403 @@
+@push('title')
+    Order #{{ $order->id }}
+@endpush
+
+@php
+    // Each order shows in the currency it was paid in.
+    $money = fn ($value) => $order->money($value);
+    $status = $order->statusKey();
+    $statusLabel = $status === 'pending' ? 'To ship' : $order->statusLabel();
+    $badge = ['pending' => 'bg-warning', 'shipped' => 'bg-info', 'delivered' => 'bg-success', 'cancelled' => 'bg-secondary'][$status];
+    $canUpdate = auth()->user()->can('update_order_management');
+    $canDelete = auth()->user()->can('delete_order_management') && ! $order->isPlaced();
+    $placed = $order->isPlaced();
+    // The next step for an order on its way, as one clear button.
+    $next = $placed ? ['pending' => ['shipped', 'Mark as shipped', 'bx-package'], 'shipped' => ['delivered', 'Mark as delivered', 'bx-check-circle']][$status] ?? null : null;
+    $info = $order->customerInfo;
+    $email = $order->customerEmail();
+    $history = collect([['label' => 'Order placed', 'by' => null, 'at' => $order->created_at]])
+        ->when($order->payment_completed_at, fn ($items) => $items->push(['label' => 'Payment received', 'by' => null, 'at' => $order->payment_completed_at]))
+        ->merge($order->logs->map(fn ($log) => [
+            'label' => 'Marked as '.(\App\Models\Order::STATUS_LABELS[collect(\App\Models\Order::STATUS_VALUES)->search(fn ($values) => in_array(strtolower((string) $log->status), $values, true)) ?: 'pending'] ?? $log->status),
+            'by' => $log->user?->name,
+            'at' => $log->created_at,
+        ]))
+        ->sortByDesc('at')
+        ->values();
+@endphp
+
+<x-app-layout>
+    <x-admin-toasts />
+
+    <div class="ad-page ad-order-page">
+        {{-- Print-only Invoice Brand Header --}}
+        <div class="ad-print-header">
+            <div class="ad-print-brand">
+                @if (brand()->logoUrl())
+                    <img src="{{ brand()->logoUrl() }}" alt="{{ brand()->siteName() }}" class="ad-print-logo">
+                @endif
+                <div>
+                    <div class="ad-print-site-name">{{ brand()->siteName() }}</div>
+                    @if ($config && ($config->support_email || $config->support_phone))
+                        <div class="ad-print-contact">
+                            {{ collect([$config->support_email, $config->support_phone])->filter()->implode(' · ') }}
+                        </div>
+                    @endif
+                </div>
+            </div>
+            <div class="ad-print-doc">
+                <div class="ad-print-doc-label">INVOICE</div>
+                <div class="ad-print-doc-meta">Order #{{ $order->id }} · {{ $order->created_at->format('j M Y') }}</div>
+            </div>
+        </div>
+
+        <header class="ad-page-head">
+            <div>
+                <a class="ad-back ad-no-print" href="{{ route('orders') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Orders</a>
+                <div class="ad-order-title">
+                    <h1 class="ad-page-title">Order #{{ $order->id }}</h1>
+                    <span class="badge {{ $badge }}">{{ $statusLabel }}</span>
+                    <span class="badge {{ $order->isPaid() ? 'bg-success' : 'bg-warning' }}">{{ $order->isPaid() ? 'Paid' : 'Not paid' }}</span>
+                </div>
+                <p class="ad-page-sub">Placed {{ $order->created_at->format('j M Y \a\t g:i A') }}@unless ($placed) · card payment not finished @endunless</p>
+            </div>
+            <div class="ad-page-actions ad-no-print">
+                <button class="btn btn-secondary" type="button" onclick="window.print()">
+                    <i class="bx bx-printer me-1" aria-hidden="true"></i>Print
+                </button>
+                @if ($canDelete)
+                    <button class="btn btn-secondary" type="button" data-bs-toggle="modal" data-bs-target="#deleteOrder">
+                        <i class="bx bx-trash me-1" aria-hidden="true"></i>Delete
+                    </button>
+                @endif
+                @if ($canUpdate && $placed && ! $order->isCancelled())
+                    <button class="btn btn-secondary" type="button" data-bs-toggle="modal" data-bs-target="#cancelOrder">Cancel order</button>
+                @endif
+                @if ($canUpdate && $next)
+                    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#nextStep">
+                        <i class="bx {{ $next[2] }} me-1" aria-hidden="true"></i>{{ $next[1] }}
+                    </button>
+                @endif
+            </div>
+        </header>
+
+        <div class="ad-form-grid">
+            <div class="ad-form-main">
+                <section class="card ad-panel" aria-labelledby="orderItemsTitle">
+                    <h2 class="ad-panel-title mb-3" id="orderItemsTitle">
+                        {{ $order->orderItems->sum('quantity') }} {{ Str::plural('item', $order->orderItems->sum('quantity')) }}
+                    </h2>
+                    <ul class="ad-order-items">
+                        @foreach ($order->orderItems as $item)
+                            @php
+                                $options = collect(json_decode($item->variation ?: '[]', true) ?: [])->pluck('name')->filter()->implode(' · ');
+                            @endphp
+                            <li class="ad-order-item">
+                                <span class="ad-order-item-num" aria-label="Item {{ $loop->iteration }}">{{ $loop->iteration }}</span>
+                                <div class="ad-order-item-info">
+                                    @if ($item->product)
+                                        @can('update_product_management')
+                                            <a class="ad-product-name" href="{{ route('products.edit', $item->product->id) }}">{{ $item->product->name }}</a>
+                                        @else
+                                            <span class="ad-product-name">{{ $item->product->name }}</span>
+                                        @endcan
+                                    @else
+                                        <span class="ad-product-name">Product no longer in the store</span>
+                                    @endif
+                                    @if ($options !== '')
+                                        <span class="ad-product-meta">{{ $options }}</span>
+                                    @endif
+                                </div>
+                                <span class="ad-order-item-qty">{{ $money($item->price) }} × {{ $item->quantity }}</span>
+                                <span class="ad-num ad-order-item-total">{{ $money($item->total) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <dl class="ad-order-sum">
+                        <div><dt>Subtotal</dt><dd>{{ $money($order->sub_total_amount) }}</dd></div>
+                        <div>
+                            <dt>Delivery @if ($order->delivery_option_name)<span class="ad-product-meta">({{ $order->delivery_option_name }})</span>@endif</dt>
+                            <dd>{{ (float) $order->delivery_fee > 0 ? $money($order->delivery_fee) : 'Free' }}</dd>
+                        </div>
+                        <div class="is-total"><dt>Total</dt><dd>{{ $money($order->total_amount) }}</dd></div>
+                        @unless ($order->currencyModel()->is_base)
+                            <div><dt>In {{ \App\Models\Currency::base()->code }}</dt><dd title="At the rate when ordered: {{ $order->currencyModel()->code }} 1 = {{ number_format((float) $order->exchange_rate, 2) }}">{{ \App\Models\Currency::base()->format($order->inBase($order->total_amount)) }}</dd></div>
+                        @endunless
+                    </dl>
+                </section>
+
+                <section class="card ad-panel" aria-labelledby="orderPaymentTitle">
+                    <div class="ad-panel-head mb-3">
+                        <h2 class="ad-panel-title" id="orderPaymentTitle">Payment</h2>
+                        @if ($canUpdate && $placed && ! $order->isDirectPayment())
+                            <form class="ad-no-print" method="POST" action="{{ route('orders.payment', $order->id) }}">
+                                @csrf
+                                <input type="hidden" name="payment_status" value="{{ $order->isPaid() ? 'pending' : 'paid' }}">
+                                <button class="btn btn-sm {{ $order->isPaid() ? 'btn-link' : 'btn-primary' }}" type="submit">
+                                    {{ $order->isPaid() ? 'Mark as not paid' : 'Mark as paid' }}
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                    <dl class="ad-order-facts">
+                        <div><dt>Method</dt><dd>{{ $order->isDirectPayment() ? 'Direct Bank Transfer' : ($order->paymentLabel() ?: 'Not recorded') }}</dd></div>
+                        <div>
+                            <dt>Status</dt>
+                            <dd>
+                                @if ($order->isPaid())
+                                    Paid{{ $order->payment_completed_at ? ' on '.$order->payment_completed_at->format('j M Y') : '' }}@if ($order->paymentConfirmedBy) · confirmed by {{ $order->paymentConfirmedBy->name }}@endif
+                                @elseif ($order->isDirectPayment())
+                                    <span class="badge bg-warning">Awaiting confirmation</span>
+                                @elseif ($order->payment_option === 'cash_on_delivery')
+                                    To be collected on delivery
+                                @else
+                                    Not paid
+                                @endif
+                            </dd>
+                        </div>
+
+                        @if ($order->isDirectPayment())
+                            @if ($order->direct_payment_bank)
+                                <div><dt>Bank name</dt><dd>{{ $order->direct_payment_bank }}</dd></div>
+                            @endif
+                            @if ($order->direct_payment_date)
+                                <div><dt>Transfer date</dt><dd>{{ $order->direct_payment_date->format('j M Y') }}</dd></div>
+                            @endif
+                            @if ($order->direct_payment_amount !== null)
+                                <div><dt>Amount transferred</dt><dd class="ad-num">{{ $money($order->direct_payment_amount) }}</dd></div>
+                            @endif
+                            @if ($order->direct_payment_reference)
+                                <div><dt>Reference number</dt><dd class="fw-medium">{{ $order->direct_payment_reference }}</dd></div>
+                            @endif
+                            @if ($order->payment_remarks)
+                                <div><dt>Admin remarks</dt><dd class="text-wrap">{{ $order->payment_remarks }}</dd></div>
+                            @endif
+                        @endif
+
+                        @if ($order->card_no)
+                            <div><dt>Card</dt><dd>•••• {{ substr(preg_replace('/\D/', '', $order->card_no), -4) }}{{ $order->card_holder_name ? ' · '.$order->card_holder_name : '' }}</dd></div>
+                        @endif
+                        @if ($order->payhere_payment_id || $order->payment_id)
+                            <div><dt>Reference</dt><dd class="text-break">{{ $order->payhere_payment_id ?: $order->payment_id }}</dd></div>
+                        @endif
+                    </dl>
+
+                    @if ($order->isDirectPayment() && $order->direct_payment_slip)
+                        @php
+                            $slipUrl = asset('storage/' . $order->direct_payment_slip);
+                            $slipIsPdf = str_ends_with(strtolower($order->direct_payment_slip), '.pdf');
+                        @endphp
+                        <div class="ad-direct-slip-box mt-3 pt-3 border-top">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <span class="fw-semibold" style="font-size: 13px; color: #17171A;">Payment Slip</span>
+                                <a href="{{ $slipUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-secondary ad-no-print">
+                                    <i class="bx bx-link-external me-1" aria-hidden="true"></i>Open full slip
+                                </a>
+                            </div>
+                            @if ($slipIsPdf)
+                                <a href="{{ $slipUrl }}" target="_blank" rel="noopener" class="ad-slip-pdf-link">
+                                    <i class="bx bxs-file-pdf" aria-hidden="true"></i>
+                                    <span>View uploaded PDF payment slip</span>
+                                </a>
+                            @else
+                                <a href="{{ $slipUrl }}" target="_blank" rel="noopener" class="d-inline-block">
+                                    <img src="{{ $slipUrl }}" alt="Direct payment slip for order #{{ $order->id }}" class="ad-slip-thumb" loading="lazy">
+                                </a>
+                            @endif
+                        </div>
+                    @endif
+
+                    @if ($order->isDirectPayment() && $canUpdate && $placed)
+                        <form class="ad-no-print mt-3 pt-3 border-top" method="POST" action="{{ route('orders.payment', $order->id) }}">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label" for="paymentRemarksField">Admin Remarks</label>
+                                <textarea class="form-control @error('payment_remarks') is-invalid @enderror" id="paymentRemarksField" name="payment_remarks"
+                                    rows="2" maxlength="1000" placeholder="Add verification note, bank statement match, or remarks...">{{ old('payment_remarks', $order->payment_remarks) }}</textarea>
+                                @error('payment_remarks')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 justify-content-end">
+                                @if ($order->isPaid())
+                                    <button class="btn btn-sm btn-secondary" type="submit" name="payment_status" value="pending">
+                                        Mark as not paid
+                                    </button>
+                                    <button class="btn btn-sm btn-primary" type="submit" name="payment_status" value="paid">
+                                        <i class="bx bx-save me-1" aria-hidden="true"></i>Update remarks
+                                    </button>
+                                @else
+                                    <button class="btn btn-sm btn-secondary" type="submit" name="payment_status" value="pending">
+                                        Save remarks
+                                    </button>
+                                    <button class="btn btn-sm btn-primary" type="submit" name="payment_status" value="paid">
+                                        <i class="bx bx-check-circle me-1" aria-hidden="true"></i>Confirm payment
+                                    </button>
+                                @endif
+                            </div>
+                        </form>
+                    @endif
+                </section>
+
+                <section class="card ad-panel" aria-labelledby="orderHistoryTitle">
+                    <h2 class="ad-panel-title mb-3" id="orderHistoryTitle">History</h2>
+                    @if ($order->isCancelled() && $order->cancellation_reason)
+                        <p class="ad-order-reason"><strong>Reason for cancelling:</strong> {{ $order->cancellation_reason }}</p>
+                    @endif
+                    <ol class="ad-order-history">
+                        @foreach ($history as $event)
+                            <li>
+                                <span class="ad-order-history-label">{{ $event['label'] }}</span>
+                                <span class="ad-product-meta">
+                                    {{ $event['at']?->format('j M Y, g:i A') }}@if ($event['by']) · by {{ $event['by'] }}@endif
+                                </span>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
+            </div>
+
+            <div class="ad-form-side">
+                <section class="card ad-panel" aria-labelledby="orderCustomerTitle">
+                    <h2 class="ad-panel-title mb-3" id="orderCustomerTitle">Customer</h2>
+                    <p class="ad-order-name mb-1">{{ $order->customerName() }}</p>
+                    @if ($customerOrders > 0)
+                        <p class="ad-product-meta mb-3">{{ $customerOrders }} {{ Str::plural('order', $customerOrders) }} placed</p>
+                    @endif
+                    <ul class="ad-order-contact">
+                        @if ($email)
+                            <li><i class="bx bx-envelope" aria-hidden="true"></i><a href="mailto:{{ $email }}">{{ $email }}</a></li>
+                        @endif
+                        @if ($info?->phone)
+                            <li><i class="bx bx-phone" aria-hidden="true"></i><a href="tel:{{ preg_replace('/[^0-9+]/', '', $info->phone) }}">{{ $info->phone }}</a></li>
+                        @endif
+                    </ul>
+                    @if ($order->user?->hasRole('user'))
+                        @can('view_customer_management')
+                            <a class="ad-panel-link ad-no-print" href="{{ route('customers.show', $order->user_id) }}">View customer</a>
+                        @endcan
+                    @endif
+                </section>
+
+                <section class="card ad-panel" aria-labelledby="orderAddressTitle">
+                    <h2 class="ad-panel-title mb-3" id="orderAddressTitle">Shipping address</h2>
+                    @if ($info)
+                        <address class="ad-order-address mb-0">
+                            {{ $order->customerName() }}<br>
+                            {{ $info->address }}<br>
+                            {{ collect([$info->city, $info->state, $info->zip])->filter()->implode(' ') }}<br>
+                            {{ $info->countryName() }}
+                        </address>
+                    @else
+                        <p class="ad-panel-note mb-0">No address was saved with this order.</p>
+                    @endif
+                </section>
+
+                @if ($canUpdate && $placed)
+                    <section class="card ad-panel ad-no-print" aria-labelledby="orderStatusTitle">
+                        <h2 class="ad-panel-title mb-1" id="orderStatusTitle">Change status</h2>
+                        <p class="ad-panel-note mt-0 mb-3">To correct a mistake. Cancelling puts the items back in stock.</p>
+                        <form method="POST" action="{{ route('orders.status', $order->id) }}">
+                            @csrf
+                            <label class="visually-hidden" for="orderStatusField">Status</label>
+                            <select class="form-select mb-3 @error('order_status') is-invalid @enderror" id="orderStatusField" name="order_status">
+                                @foreach ($statuses as $key => $label)
+                                    <option value="{{ $key }}" @selected($status === $key)>{{ $key === 'pending' ? 'To ship (processing)' : $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('order_status')
+                                <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
+                            @enderror
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="orderStatusNotify" name="notify" value="1" checked>
+                                <label class="form-check-label" for="orderStatusNotify">Email the customer</label>
+                            </div>
+                            <button class="btn btn-secondary w-100" type="submit">Save status</button>
+                        </form>
+                    </section>
+                @endif
+            </div>
+        </div>
+
+        {{-- Print-only Invoice Footer --}}
+        <footer class="ad-print-footer">
+            <span>© {{ now()->year }} {{ brand()->siteName() }}. All rights reserved.</span>
+            <span>Developed by <strong>FiveNeurals</strong></span>
+        </footer>
+    </div>
+
+    @if ($canUpdate && $next)
+        <div class="modal fade" id="nextStep" tabindex="-1" aria-labelledby="nextStepTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" method="POST" action="{{ route('orders.status', $order->id) }}">
+                    @csrf
+                    <input type="hidden" name="order_status" value="{{ $next[0] }}">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="nextStepTitle">{{ $next[1] }}?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Order #{{ $order->id }} for {{ $order->customerName() }} will show as {{ strtolower(\App\Models\Order::STATUS_LABELS[$next[0]]) }} on their account.</p>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="nextStepNotify" name="notify" value="1" @checked($email) @disabled(! $email)>
+                            <label class="form-check-label" for="nextStepNotify">Email the customer{{ $email ? ' at '.$email : ' (no email address on this order)' }}</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Not now</button>
+                        <button type="submit" class="btn btn-primary">{{ $next[1] }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    @if ($canUpdate && $placed && ! $order->isCancelled())
+        <div class="modal fade" id="cancelOrder" tabindex="-1" aria-labelledby="cancelOrderTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" method="POST" action="{{ route('orders.status', $order->id) }}">
+                    @csrf
+                    <input type="hidden" name="order_status" value="cancelled">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="cancelOrderTitle">Cancel order #{{ $order->id }}?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Its items go back in stock.{{ $order->isPaid() ? ' It was paid, so refund the customer through the payment provider.' : '' }}</p>
+                        <label class="form-label" for="cancelReason">Reason <span class="ad-product-meta">(optional, shown in the email)</span></label>
+                        <textarea class="form-control mb-3" id="cancelReason" name="cancellation_reason" rows="3" maxlength="500"></textarea>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="cancelNotify" name="notify" value="1" @checked($email) @disabled(! $email)>
+                            <label class="form-check-label" for="cancelNotify">Email the customer</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep order</button>
+                        <button type="submit" class="btn btn-danger">Cancel order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    @if ($canDelete)
+        <div class="modal fade" id="deleteOrder" tabindex="-1" aria-labelledby="deleteOrderTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" method="POST" action="{{ route('orders.destroy', $order->id) }}">
+                    @csrf
+                    @method('DELETE')
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="deleteOrderTitle">Delete order #{{ $order->id }}?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body"><p class="mb-0">The card payment for this order was never finished, so nothing was sold. This cannot be undone.</p></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep it</button>
+                        <button type="submit" class="btn btn-danger">Delete order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+</x-app-layout>

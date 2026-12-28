@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Burlap sack of black peppercorns with a wooden scoop">
+  <ellipse cx="240" cy="452" rx="210" ry="20" fill="#243d2b" opacity=".08"/>
+  <path d="M112 196c-34 66-52 164-30 226 8 22 26 30 48 30h220c22 0 40-8 48-30 22-62 4-160-30-226Z" fill="#d8c09a"/>
+  <path d="M112 196h256c6 12 12 24 16 38-90 24-198 24-288 0 4-14 10-26 16-38Z" fill="#c7ab80"/>
+  <g stroke="#bda37c" stroke-width="2" opacity=".7"><path d="M92 300c90 24 206 24 296 0M84 356c96 24 216 24 312 0"/><path d="M180 240l-20 212M300 240l20 212M240 248v204"/></g>
+  <ellipse cx="240" cy="196" rx="128" ry="42" fill="#b89a6d"/>
+  <ellipse cx="240" cy="196" rx="108" ry="30" fill="#2f2a27"/>
+  <g fill="#443c37"><circle cx="176" cy="192" r="11"/><circle cx="204" cy="180" r="11"/><circle cx="238" cy="176" r="11"/><circle cx="272" cy="180" r="11"/><circle cx="304" cy="192" r="11"/><circle cx="216" cy="204" r="11"/><circle cx="256" cy="204" r="11"/><circle cx="288" cy="208" r="9"/><circle cx="190" cy="210" r="9"/></g>
+  <g fill="#6a5f58"><circle cx="202" cy="177" r="3"/><circle cx="236" cy="173" r="3"/><circle cx="270" cy="177" r="3"/><circle cx="254" cy="201" r="3"/><circle cx="214" cy="201" r="3"/></g>
+  <g transform="translate(330 120) rotate(38)"><rect x="-14" y="-96" width="28" height="120" rx="12" fill="#a9734a"/><path d="M-44 20h88c0 40-20 66-44 66s-44-26-44-66Z" fill="#c08a5e"/></g>
+  <g fill="#2f2a27"><circle cx="58" cy="440" r="10"/><circle cx="436" cy="434" r="10"/><circle cx="414" cy="446" r="8"/></g>
+</svg>

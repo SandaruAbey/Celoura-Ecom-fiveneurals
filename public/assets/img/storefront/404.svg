@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 114" role="img" aria-label="404">
+  <title>404</title>
+  <g fill="none" stroke="#243d2b" stroke-width="22" stroke-linejoin="round">
+    <path d="M62 112V8L10 76h76"/>
+    <path d="M272 112V8l-52 68h76"/>
+  </g>
+  <!-- Star anise: eight pods around a centre. -->
+  <g transform="translate(150 57)" fill="#a26831">
+    <path id="pod" d="M0-6C9-18 9-38 0-50-9-38-9-18 0-6Z"/>
+    <use href="#pod" transform="rotate(45)"/>
+    <use href="#pod" transform="rotate(90)"/>
+    <use href="#pod" transform="rotate(135)"/>
+    <use href="#pod" transform="rotate(180)"/>
+    <use href="#pod" transform="rotate(225)"/>
+    <use href="#pod" transform="rotate(270)"/>
+    <use href="#pod" transform="rotate(315)"/>
+    <circle r="8" fill="#243d2b"/>
+  </g>
+</svg>

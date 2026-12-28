@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Glass jar of ground turmeric with a cork lid">
+  <ellipse cx="240" cy="452" rx="190" ry="20" fill="#243d2b" opacity=".08"/>
+  <rect x="118" y="130" width="244" height="318" rx="34" fill="#fffdf8" stroke="#d9cdbb" stroke-width="4"/>
+  <path d="M122 232c44-22 76 16 118 0s76-20 118 0v184a30 30 0 0 1-30 30H152a30 30 0 0 1-30-30Z" fill="#e7a527"/>
+  <path d="M122 268c44-20 76 12 118-2s76-16 118 2v148a30 30 0 0 1-30 30H152a30 30 0 0 1-30-30Z" fill="#d78f1b"/>
+  <rect x="150" y="58" width="180" height="74" rx="12" fill="#c49a6c"/>
+  <path d="M150 80h180M150 102h180" stroke="#a97f53" stroke-width="4"/>
+  <rect x="136" y="124" width="208" height="20" rx="10" fill="#243d2b"/>
+  <rect x="166" y="262" width="148" height="112" rx="10" fill="#fffdf8"/>
+  <path d="M240 288c-20 8-26 30-12 44 22-6 30-26 12-44Z" fill="#a26831"/>
+  <path d="M232 340c4-14 6-30 8-48" stroke="#7f4e20" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="192" y="350" width="96" height="8" rx="4" fill="#243d2b"/>
+  <rect x="150" y="150" width="20" height="74" rx="10" fill="#fff" opacity=".9"/>
+  <g transform="translate(396 420) rotate(-18)"><path d="M0-34 9-11 34-14 16 5 28 28 0 16-28 28-16 5-34-14-9-11Z" fill="#7a4a24"/><circle r="7" fill="#b98351"/></g>
+  <circle cx="80" cy="436" r="11" fill="#2e2a28"/><circle cx="104" cy="444" r="9" fill="#3b3532"/><circle cx="60" cy="446" r="8" fill="#3b3532"/>
+</svg>
