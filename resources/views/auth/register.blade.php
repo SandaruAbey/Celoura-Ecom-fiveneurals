@@ -1,77 +1,74 @@
 @extends('layouts.home')
 
-@section('simple-footer', '1')
-
 @section('content')
-    <main class="main pages sf-auth-page">
-        @include('layouts.partials.page-crumbs', ['trail' => ['Create account' => null]])
+    @php
+        $logoSrc = is_file(public_path('assets/img/branding/logo.png'))
+            ? asset('assets/img/branding/logo.png') . '?v=' . filemtime(public_path('assets/img/branding/logo.png'))
+            : brand()->logoUrl();
+    @endphp
 
-        <div class="page-content pt-60 pb-80">
+    <main class="main">
+        @include('layouts.partials.page-crumbs', ['title' => 'Register', 'trail' => ['Register' => null]])
+
+        <section class="login-area py-5">
             <div class="container">
-                <div class="row">
-                    <div class="col-xl-8 col-lg-10 col-md-12 m-auto">
-                        <div class="row g-4 align-items-center">
-                            <div class="col-lg-6 pr-30 d-none d-lg-block">
-                                <img class="border-radius-15 w-100" src="{{ asset('assets/nest/imgs/page/login-1.png') }}" alt="Create a Vendra account" />
+                <div class="col-md-7 col-lg-5 mx-auto">
+                    <div class="login-form celoura-auth-card">
+                        <div class="login-header text-center mb-4">
+                            <img src="{{ $logoSrc }}" alt="CelouraOnline" style="height: 82px; width: auto; margin: 0 auto 12px; display: block;">
+                            <h2 class="h4 fw-bold mb-1" style="color: #160E4B;">Create Account</h2>
+                            <p class="text-muted small mb-0">Join CelouraOnline for curated gifts &amp; everyday luxury</p>
+                        </div>
+
+                        @if (session('url.intended') === route('cart.checkout'))
+                            <div class="alert alert-info py-2 small">Create an account to check out. Your cart is saved.</div>
+                        @endif
+
+                        <form method="POST" action="{{ route('register') }}">
+                            @csrf
+                            <div class="form-group mb-3">
+                                <label class="form-label fw-semibold" for="name">Full Name</label>
+                                <input class="form-control @error('name') is-invalid @enderror" type="text" id="name" name="name" value="{{ old('name') }}" placeholder="Your Name" autocomplete="name" required>
+                                @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
-                            <div class="col-lg-6 col-md-8 mx-auto">
-                                <div class="login_wrap widget-taber-content background-white p-30">
-                                    <div class="padding_eight_all bg-white">
-                                        <div class="heading_s1 mb-25">
-                                            <h1 class="mb-5">Create an Account</h1>
-                                            <p class="mb-0">Already have an account? <a href="{{ route('login') }}" class="text-brand fw-700">Log in</a></p>
-                                        </div>
 
-                                        @if (session('url.intended') === route('cart.checkout'))
-                                            <p class="sf-auth-notice">Create an account to check out. Your cart is saved.</p>
-                                        @endif
-                                        @if (session('error'))
-                                            <p class="sf-auth-notice is-error">{{ session('error') }}</p>
-                                        @endif
-
-                                        <form method="POST" action="{{ route('register') }}">
-                                            @csrf
-                                            <div class="sf-field mb-15">
-                                                <label class="sf-label" for="name">Name</label>
-                                                <input class="sf-input" type="text" id="name" name="name" value="{{ old('name') }}" autocomplete="name" required>
-                                                @error('name')<p class="sf-field-error">{{ $message }}</p>@enderror
-                                            </div>
-
-                                            <div class="sf-field mb-15">
-                                                <label class="sf-label" for="email">Email</label>
-                                                <input class="sf-input" type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="email" autocapitalize="none" spellcheck="false" required>
-                                                @error('email')<p class="sf-field-error">{{ $message }}</p>@enderror
-                                            </div>
-
-                                            <div class="mb-15">
-                                                <x-password-input name="password" label="Password" auto="new-password" label-class="sf-label" placeholder="" />
-                                            </div>
-                                            <div class="mb-15">
-                                                <x-password-input name="password_confirmation" label="Confirm password" auto="new-password" label-class="sf-label" placeholder="" />
-                                            </div>
-
-                                            @include('auth.partials.recaptcha')
-
-                                            <div class="form-group mt-20 mb-15">
-                                                <button type="submit" class="btn btn-heading btn-block hover-up w-100">Create account</button>
-                                            </div>
-
-                                            <p class="font-xs text-muted mb-0"><strong>Note:</strong> Your details are used to process your orders and manage your account.</p>
-                                        </form>
-
-                                        @if ($setting?->google_signin_enable == 1)
-                                            <div class="mt-20">
-                                                @include('auth.partials.google-button')
-                                            </div>
-                                        @endif
-                                    </div>
-                                </div>
+                            <div class="form-group mb-3">
+                                <label class="form-label fw-semibold" for="email">Email Address</label>
+                                <input class="form-control @error('email') is-invalid @enderror" type="email" id="email" name="email" value="{{ old('email') }}" placeholder="Your Email" autocomplete="email" autocapitalize="none" spellcheck="false" required>
+                                @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
+
+                            <div class="form-group mb-3">
+                                <x-password-input name="password" label="Password" auto="new-password" label-class="form-label fw-semibold" placeholder="Create Password" />
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <x-password-input name="password_confirmation" label="Confirm Password" auto="new-password" label-class="form-label fw-semibold" placeholder="Confirm Password" />
+                            </div>
+
+                            @include('auth.partials.recaptcha')
+
+                            <button type="submit" class="theme-btn w-100 justify-content-center mt-2">
+                                <i class="fa-regular fa-paper-plane"></i> Register
+                            </button>
+                        </form>
+
+                        @if ($setting?->google_signin_enable == 1)
+                            <div class="mt-3">
+                                @include('auth.partials.google-button')
+                            </div>
+                        @endif
+
+                        <div class="login-footer text-center mt-4 pt-3 border-top">
+                            <p class="mb-0 small text-muted">
+                                Already have an account?
+                                <a href="{{ route('login') }}" class="fw-bold" style="color: var(--theme-color);">Login.</a>
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
     @include('auth.partials.submit-once')

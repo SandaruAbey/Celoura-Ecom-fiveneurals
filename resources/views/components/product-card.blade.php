@@ -5,65 +5,55 @@
     $discountPercent = $hasDiscount ? round((($product->price - $product->discount_price) / $product->price) * 100) : 0;
     $isNew = $product->created_at && $product->created_at->gt(now()->subDays(14));
     $mainImage = $product->image ? asset('storage/products/' . $product->image) : asset('assets/img/no-product.png');
-    $hoverImagePath = $product->relationLoaded('images') ? $product->images->first()?->image_path : null;
     $productUrl = route('product.show', $product->id);
-    $isCompact = $variant === 'compact';
+    $rating = round((float) ($product->reviews_avg_rating ?? 0));
 @endphp
 
-<article {{ $attributes->class(['product-cart-wrap']) }}>
-    <div class="product-img-action-wrap">
-        <div class="product-img product-img-zoom">
-            <a href="{{ $productUrl }}">
-                <img class="default-img" src="{{ $mainImage }}" alt="{{ $product->name }}" loading="lazy" />
-                @if ($hoverImagePath)
-                    <img class="hover-img" src="{{ asset('storage/products/sub-images/' . $hoverImagePath) }}" alt="" loading="lazy" />
-                @endif
-            </a>
-        </div>
-        <div class="product-action-1">
-            <a aria-label="View product" class="action-btn" href="{{ $productUrl }}"><i class="fi-rs-eye"></i></a>
-        </div>
+<article {{ $attributes->class(['product-item']) }}>
+    <div class="product-img">
         @if (! $product->is_stock_available)
-            <div class="product-badges product-badges-position product-badges-mrg">
-                <span class="hot">Sold out</span>
-            </div>
+            <span class="type oos">Out Of Stock</span>
         @elseif ($hasDiscount)
-            <div class="product-badges product-badges-position product-badges-mrg">
-                <span class="best">-{{ $discountPercent }}%</span>
-            </div>
+            <span class="type discount">{{ $discountPercent }}% Off</span>
         @elseif ($isNew)
-            <div class="product-badges product-badges-position product-badges-mrg">
-                <span class="new">New</span>
-            </div>
+            <span class="type new">New</span>
         @endif
+
+        <a href="{{ $productUrl }}" class="d-block w-100 h-100">
+            <img src="{{ $mainImage }}" alt="{{ $product->name }}" loading="lazy" />
+        </a>
+
+        <div class="product-action-wrap">
+            <div class="product-action">
+                <a href="{{ $productUrl }}" title="View Details" aria-label="View {{ $product->name }}">
+                    <i class="fa-regular fa-eye"></i>
+                </a>
+            </div>
+        </div>
     </div>
 
-    <div class="product-content-wrap">
-        @if ($product->category && ! $isCompact)
-            <div class="product-category">
-                <a href="{{ route('category.filter', $product->category->slug) }}">{{ $product->category->name }}</a>
+    <div class="product-content">
+        <div class="product-info">
+            @if ($product->category)
+                <a href="{{ route('category.filter', $product->category->slug) }}" class="product-cat-label">{{ $product->category->name }}</a>
+            @endif
+            <h3 class="product-title"><a href="{{ $productUrl }}">{{ $product->name }}</a></h3>
+            <div class="product-rate" aria-label="Rated {{ $rating }} out of 5">
+                @for ($i = 1; $i <= 5; $i++)
+                    <i class="{{ $i <= $rating ? 'fa-solid' : 'fa-regular' }} fa-star"></i>
+                @endfor
             </div>
-        @endif
-
-        <h2><a href="{{ $productUrl }}">{{ $product->name }}</a></h2>
-
-        <x-rating :value="$product->reviews_avg_rating" />
-
-        @unless ($isCompact)
-            <div>
-                <span class="font-small text-muted">By <a href="{{ route('search') }}">{{ brand()->siteName() }}</a></span>
-            </div>
-        @endunless
-
-        <div class="product-card-bottom">
             <x-price :product="$product" :config="$config" />
-            <div class="add-cart">
-                @if ($product->is_stock_available)
-                    <x-add-button :product="$product" class="add"><i class="fi-rs-shopping-cart mr-5"></i>Add</x-add-button>
-                @else
-                    <span class="add is-disabled">Sold out</span>
-                @endif
-            </div>
         </div>
+
+        @if ($product->is_stock_available)
+            <x-add-button :product="$product" class="product-cart-btn" title="Add To Bag" aria-label="Add {{ $product->name }} to bag">
+                <i class="fa-solid fa-bag-shopping"></i>
+            </x-add-button>
+        @else
+            <span class="product-cart-btn is-disabled" title="Out of stock" aria-label="Out of stock">
+                <i class="fa-solid fa-ban"></i>
+            </span>
+        @endif
     </div>
 </article>

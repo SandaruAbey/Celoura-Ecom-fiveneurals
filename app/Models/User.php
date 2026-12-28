@@ -88,12 +88,12 @@ class User extends Authenticatable
 
     public function hasReviewedProduct($productId)
     {
-        return $this->reviews()->where('product_id', $productId)->exists();
+        return $this->reviews()->whereNull('parent_id')->where('product_id', $productId)->exists();
     }
 
     public function getProductReview($productId)
     {
-        return $this->reviews()->where('product_id', $productId)->first();
+        return $this->reviews()->whereNull('parent_id')->where('product_id', $productId)->first();
     }
 
 

@@ -22,8 +22,8 @@ class SuperAdminSeeder extends Seeder
         $role = Role::firstOrCreate(['name' => 'superadmin', 'guard_name' => 'web']);
         $role->syncPermissions(Permission::where('guard_name', 'web')->get());
 
-        $email = env('SUPERADMIN_EMAIL', 'superadmin@fiveneurals.com');
-        $password = env('SUPERADMIN_PASSWORD', 'SuperAdmin@123');
+        $email = env('SUPERADMIN_EMAIL') ?: 'superadmin@fiveneurals.com';
+        $password = env('SUPERADMIN_PASSWORD') ?: 'SuperAdmin@123';
 
         $user = User::withTrashed()->firstOrNew(['email' => $email]);
         if ($user->trashed()) {

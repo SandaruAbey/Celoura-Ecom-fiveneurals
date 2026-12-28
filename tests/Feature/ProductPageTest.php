@@ -225,25 +225,27 @@ class ProductPageTest extends TestCase
         $this->get($this->url())->assertSee('Log in to review');
     }
 
-    public function test_customer_who_has_not_bought_sees_why_and_no_form(): void
+    public function test_any_logged_in_customer_can_see_rating_and_comment_form(): void
     {
         $this->actingAs($this->customer)->get($this->url())
-            ->assertSee('Only customers who bought this product can review it.')
-            ->assertDontSee('name="comment" rows="8"', false);
+            ->assertSee('Submit Rating &amp; Comment', false)
+            ->assertSee('type="radio" name="rating" value="1"', false)
+            ->assertSee('type="radio" name="rating" value="5"', false)
+            ->assertSee('name="comment"', false);
     }
 
     public function test_buyer_can_review_once(): void
     {
         $this->buy($this->product, $this->customer);
 
-        $this->actingAs($this->customer)->get($this->url())->assertSee('Submit Review');
+        $this->actingAs($this->customer)->get($this->url())->assertSee('Submit Rating &amp; Comment', false);
 
         $this->actingAs($this->customer)->post('/reviews', ['product_id' => $this->product->id, 'rating' => 4, 'comment' => 'Very nice'])->assertRedirect();
         $this->assertSame(1, Review::where('user_id', $this->customer->id)->count());
 
         $this->actingAs($this->customer)->get($this->url())
-            ->assertSee('You have already reviewed this product.')
-            ->assertDontSee('Submit Review');
+            ->assertSee('You have already rated this product.')
+            ->assertDontSee('Submit Rating &amp; Comment', false);
     }
 
     public function test_review_text_is_escaped_everywhere_it_appears(): void
@@ -282,6 +284,6 @@ class ProductPageTest extends TestCase
     {
         Review::create(['user_id' => $this->customer->id, 'product_id' => $this->product->id, 'rating' => 1, 'comment' => 'Not approved yet', 'is_approved' => false]);
 
-        $this->get($this->url())->assertDontSee('Not approved yet')->assertSee('Reviews (0)');
+        $this->get($this->url())->assertDontSee('Not approved yet')->assertSee('Reviews & Comments (0)');
     }
 }

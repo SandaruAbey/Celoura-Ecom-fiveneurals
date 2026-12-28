@@ -3,41 +3,53 @@
 @php
     $productUrl = route('product.show', $product->id);
     $image = $product->image ? asset('storage/products/' . $product->image) : asset('assets/img/no-product.png');
+    $hasDiscount = $product->discount_price && $product->price > $product->discount_price;
+    $discountPercent = $hasDiscount ? round((($product->price - $product->discount_price) / $product->price) * 100) : 0;
+    $rating = round((float) ($product->reviews_avg_rating ?? 0));
 @endphp
 
-<article class="product-cart-wrap style-2" data-deal-ends="{{ $product->deal_ends_at->toIso8601String() }}">
-    <div class="product-img-action-wrap">
-        <div class="product-img">
-            <a href="{{ $productUrl }}">
-                <img src="{{ $image }}" alt="{{ $product->name }}" loading="lazy" />
-            </a>
-        </div>
-    </div>
-    <div class="product-content-wrap">
-        <div class="deals-countdown-wrap">
+<article class="product-item celoura-deal-card" data-deal-ends="{{ $product->deal_ends_at->toIso8601String() }}">
+    <div class="product-img">
+        @if ($hasDiscount)
+            <span class="type hot">-{{ $discountPercent }}% Deal</span>
+        @else
+            <span class="type hot">Limited Deal</span>
+        @endif
+        <a href="{{ $productUrl }}">
+            <img src="{{ $image }}" alt="{{ $product->name }}" loading="lazy" />
+        </a>
+
+        <div class="celoura-deal-timer-wrap">
             <div class="sf-countdown" role="timer" aria-label="Time left on this deal">
                 <div class="sf-countdown-box"><span class="sf-countdown-num" data-unit="days">00</span><span class="sf-countdown-label">Days</span></div>
-                <div class="sf-countdown-box"><span class="sf-countdown-num" data-unit="hours">00</span><span class="sf-countdown-label">Hours</span></div>
-                <div class="sf-countdown-box"><span class="sf-countdown-num" data-unit="mins">00</span><span class="sf-countdown-label">Mins</span></div>
+                <div class="sf-countdown-box"><span class="sf-countdown-num" data-unit="hours">00</span><span class="sf-countdown-label">Hrs</span></div>
+                <div class="sf-countdown-box"><span class="sf-countdown-num" data-unit="mins">00</span><span class="sf-countdown-label">Min</span></div>
                 <div class="sf-countdown-box"><span class="sf-countdown-num" data-unit="secs">00</span><span class="sf-countdown-label">Sec</span></div>
             </div>
         </div>
-        <div class="deals-content">
-            <h2><a href="{{ $productUrl }}">{{ $product->name }}</a></h2>
-            <x-rating :value="$product->reviews_avg_rating" />
-            <div>
-                <span class="font-small text-muted">By <a href="{{ route('search') }}">{{ brand()->siteName() }}</a></span>
+    </div>
+
+    <div class="product-content">
+        <div class="product-info">
+            @if ($product->category)
+                <a href="{{ route('category.filter', $product->category->slug) }}" class="product-cat-label">{{ $product->category->name }}</a>
+            @endif
+            <h3 class="product-title"><a href="{{ $productUrl }}">{{ $product->name }}</a></h3>
+            <div class="product-rate" aria-label="Rated {{ $rating }} out of 5">
+                @for ($i = 1; $i <= 5; $i++)
+                    <i class="{{ $i <= $rating ? 'fa-solid' : 'fa-regular' }} fa-star"></i>
+                @endfor
             </div>
-            <div class="product-card-bottom">
-                <x-price :product="$product" :config="$config" />
-                <div class="add-cart">
-                    @if ($product->is_stock_available)
-                        <x-add-button :product="$product" class="add"><i class="fi-rs-shopping-cart mr-5"></i>Add</x-add-button>
-                    @else
-                        <span class="add is-disabled">Sold out</span>
-                    @endif
-                </div>
-            </div>
+            <x-price :product="$product" :config="$config" />
         </div>
+        @if ($product->is_stock_available)
+            <x-add-button :product="$product" class="product-cart-btn" title="Add To Bag">
+                <i class="fa-solid fa-bag-shopping"></i>
+            </x-add-button>
+        @else
+            <span class="product-cart-btn is-disabled" title="Out of stock">
+                <i class="fa-solid fa-ban"></i>
+            </span>
+        @endif
     </div>
 </article>

@@ -199,7 +199,7 @@
                                             $bgColor = $avatarColors[$order->id % count($avatarColors)];
                                         @endphp
                                         <tr>
-                                            <td><a class="ad-order-link stretched-link" href="{{ route('orders.show', $order->id) }}">#{{ $order->id }}</a></td>
+                                            <td><a class="ad-order-link stretched-link" href="{{ route('orders.show', $order->order_uuid) }}">{{ $order->orderNumber() }}</a></td>
                                             <td class="ad-col-customer">
                                                 <div class="d-flex align-items-center gap-2">
                                                     <span class="ad-avatar-initial" style="background-color: {{ $bgColor }}; color: #27272A;">
@@ -225,6 +225,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        {{ $recentOrders->links('pagination::bootstrap-5') }}
                     @else
                         <div class="ad-empty">
                             <i class="bx bx-receipt" aria-hidden="true"></i>
@@ -308,6 +309,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        {{ $topProducts->links('pagination::bootstrap-5') }}
                     @else
                         <div class="ad-empty">
                             <i class="bx bx-package" aria-hidden="true"></i>

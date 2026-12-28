@@ -9,9 +9,12 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class VendorOrderNotification extends Mailable
+class VendorOrderNotification extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
+
+    public int $tries = 3;
+    public array $backoff = [30, 120];
 
     public $order;
     public $customer;
@@ -23,6 +26,7 @@ class VendorOrderNotification extends Mailable
      */
     public function __construct($order, $customer, $orderItems, $config)
     {
+        $this->afterCommit();
         $this->order = $order;
         $this->customer = $customer;
         $this->orderItems = $orderItems;
@@ -35,7 +39,7 @@ class VendorOrderNotification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Order Received - Order #' . $this->order->id,
+            subject: 'New Order Received - Order ' . $this->order->orderNumber(),
         );
     }
 

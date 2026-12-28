@@ -1,6 +1,6 @@
 @extends('emails.layouts.brand')
 
-@section('title', 'Order Confirmation — #' . $order->id)
+@section('title', 'Order Confirmation — ' . $order->orderNumber())
 @section('badge', 'Order Confirmed')
 @section('hero_title', 'Order Confirmation')
 @section('hero_subtitle', "Thank you for your order. We're preparing it for shipment.")
@@ -15,7 +15,8 @@
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:22px;background-color:{{ $accentSoft }};border:1px solid {{ brand()->rgba($accent, 0.25) }};border-radius:12px;">
         <tr>
             <td style="padding:16px 20px;text-align:center;">
-                <div style="font-size:18px;font-weight:600;color:#17171A;letter-spacing:-0.015em;margin-bottom:4px;">Order #{{ $order->id }}</div>
+                <div style="font-size:18px;font-weight:600;color:#17171A;letter-spacing:-0.015em;margin-bottom:4px;">Order {{ $order->orderNumber() }}</div>
+                <div>Invoice {{ $order->invoiceNumber() }}</div>
                 <div style="font-size:13px;color:#52525B;">Placed on {{ $order->created_at->format('F j, Y \a\t g:i A') }}</div>
             </td>
         </tr>

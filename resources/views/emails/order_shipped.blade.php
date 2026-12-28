@@ -1,6 +1,6 @@
 @extends('emails.layouts.brand')
 
-@section('title', 'Your Order Has Shipped — #' . $order->id)
+@section('title', 'Your Order Has Shipped — ' . $order->orderNumber())
 @section('badge', 'Shipped')
 @section('hero_title', 'Your Order Has Shipped')
 @section('hero_subtitle', 'Good news — your package is on its way to you.')
@@ -15,7 +15,7 @@
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:20px;background-color:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;">
         <tr>
             <td style="padding:16px 20px;text-align:center;">
-                <div style="font-size:17px;font-weight:600;color:#1D4ED8;margin-bottom:4px;">Order #{{ $order->id }} — Shipped</div>
+                <div style="font-size:17px;font-weight:600;color:#1D4ED8;margin-bottom:4px;">Order {{ $order->orderNumber() }} — Shipped</div>
                 <div style="font-size:13px;color:#3B82F6;">Updated on {{ now()->format('F j, Y \a\t g:i A') }}</div>
             </td>
         </tr>
@@ -26,6 +26,8 @@
         <div style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#71717A;margin-bottom:4px;">Estimated Delivery Window</div>
         <div style="font-size:15px;font-weight:600;color:#17171A;">{{ now()->addDays(3)->format('F j, Y') }} – {{ now()->addDays(5)->format('F j, Y') }}</div>
     </div>
+
+    @include('emails.partials.courier_tracking', ['order' => $order])
 
     {{-- Order Summary --}}
     <h2 style="margin:0 0 12px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#71717A;">Order Summary</h2>

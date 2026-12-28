@@ -1,0 +1,1 @@
+<span class="vx-credit">Powered by <strong>{{ brand()->productName() }}</strong> &bull; Developed by {{ brand()->developerName() }} &bull; <a href="{{ brand()->developerUrl() }}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">fiveneurals.com</a></span>

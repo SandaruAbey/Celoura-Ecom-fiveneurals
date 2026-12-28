@@ -12,9 +12,14 @@ class AppLayout extends Component
      */
     public function render(): View
     {
-        $unreadCount = auth()->user()->unreadNotifications()->get();
-        $notifications = auth()->user()->unreadNotifications()->latest('created_at')->take(5)->get();
+        return view('layouts.app', self::notificationMenu(auth()->user()));
+    }
 
-        return view('layouts.app', compact('notifications', 'unreadCount'));
+    public static function notificationMenu(\App\Models\User $user): array
+    {
+        return [
+            'unreadCount' => $user->unreadNotifications()->count(),
+            'notifications' => $user->unreadNotifications()->reorder()->latest()->orderByDesc('id')->limit(5)->get(),
+        ];
     }
 }

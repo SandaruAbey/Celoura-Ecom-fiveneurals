@@ -2,41 +2,40 @@
     $tags = $tags ?? collect();
 @endphp
 
-<div class="page-header mt-30 mb-40">
+<div class="site-breadcrumb celoura-breadcrumb mb-4 no-print">
     <div class="container">
-        <div class="archive-header">
+        <div class="site-breadcrumb-wrap">
             <div class="row align-items-center gy-3">
-                <div class="col-xl-4">
-                    <h1 class="mb-15">{{ $title }}</h1>
-                    <div class="breadcrumb">
-                        <a href="/" rel="nofollow"><i class="fi-rs-home mr-5"></i>Home</a>
+                <div class="{{ $tags->isNotEmpty() ? 'col-xl-5' : 'col-12' }}">
+                    <h1 class="breadcrumb-title mb-2">{{ $title }}</h1>
+                    <ul class="breadcrumb-menu mb-0">
+                        <li><a href="{{ url('/') }}"><i class="fa-solid fa-house me-1"></i>Home</a></li>
                         @foreach ($crumbs as $crumbLabel => $crumbUrl)
-                            <span></span>
-                            @if ($crumbUrl)
-                                <a href="{{ $crumbUrl }}">{{ $crumbLabel }}</a>
-                            @else
-                                {{ $crumbLabel }}
-                            @endif
+                            <li class="active">
+                                @if ($crumbUrl)
+                                    <a href="{{ $crumbUrl }}">{{ $crumbLabel }}</a>
+                                @else
+                                    {{ $crumbLabel }}
+                                @endif
+                            </li>
                         @endforeach
-                    </div>
+                    </ul>
                     @if (! empty($description))
-                        <p class="mt-10 mb-0 font-sm text-muted">{{ $description }}</p>
+                        <p class="mt-2 mb-0 small text-muted">{{ $description }}</p>
                     @endif
                 </div>
                 @if ($tags->isNotEmpty())
-                    <div class="col-xl-8 text-xl-end">
-                        <ul class="tags-list">
+                    <div class="col-xl-7 text-xl-end">
+                        <div class="d-flex flex-wrap gap-2 justify-content-xl-end">
                             @foreach ($tags as $tag)
-                                <li class="hover-up @if ($tag['active']) active @endif">
-                                    <a href="{{ $tag['url'] }}">
-                                        @if ($tag['active'])
-                                            <i class="fi-rs-cross mr-10"></i>
-                                        @endif
-                                        {{ $tag['label'] }}
-                                    </a>
-                                </li>
+                                <a href="{{ $tag['url'] }}" class="celoura-tag-pill {{ $tag['active'] ? 'is-active' : '' }}">
+                                    @if ($tag['active'])
+                                        <i class="fa-solid fa-xmark me-1"></i>
+                                    @endif
+                                    {{ $tag['label'] }}
+                                </a>
                             @endforeach
-                        </ul>
+                        </div>
                     </div>
                 @endif
             </div>

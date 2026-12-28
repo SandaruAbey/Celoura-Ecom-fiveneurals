@@ -12,12 +12,12 @@ class BrandSettings
         'nav_bg_color' => '#FAFAFA',
         'nav_text_color' => '#52525B',
         'nav_brand_text_color' => '#17171A',
-        'accent_color' => '#F26B1D',
-        'site_primary_color' => '#243D2B',
-        'site_accent_color' => '#A26831',
-        'email_header_bg' => '#17171A',
+        'accent_color' => '#F82BA9',
+        'site_primary_color' => '#160E4B',
+        'site_accent_color' => '#F82BA9',
+        'email_header_bg' => '#160E4B',
         'email_header_text' => '#FFFFFF',
-        'email_accent_color' => '#F26B1D',
+        'email_accent_color' => '#F82BA9',
     ];
 
     protected ?Setting $cachedSetting = null;
@@ -52,7 +52,7 @@ class BrandSettings
     {
         $name = trim((string) ($this->setting()?->site_name ?? ''));
 
-        return $name !== '' ? $name : (string) config('app.name', 'Serendib Aromas');
+        return $name !== '' ? $name : (string) config('app.name', 'CelouraOnline');
     }
 
     public function navBgColor(): string
@@ -87,7 +87,9 @@ class BrandSettings
 
     public function emailHeaderBg(): string
     {
-        return $this->hexColor($this->setting()?->email_header_bg, self::DEFAULTS['email_header_bg']);
+        $val = strtoupper($this->hexColor($this->setting()?->email_header_bg, self::DEFAULTS['email_header_bg']));
+
+        return $val === '#17171A' ? '#160E4B' : $val;
     }
 
     public function emailHeaderText(): string
@@ -97,7 +99,43 @@ class BrandSettings
 
     public function emailAccentColor(): string
     {
-        return $this->hexColor($this->setting()?->email_accent_color, self::DEFAULTS['email_accent_color']);
+        $val = strtoupper($this->hexColor($this->setting()?->email_accent_color, self::DEFAULTS['email_accent_color']));
+
+        return in_array($val, ['#F26B1D', '#A26831', '#3BB77E'], true) ? '#F82BA9' : $val;
+    }
+
+    /** The software the store runs on, and the company that develops it. Shown on every page, email, receipt and export. */
+    public const PRODUCT_NAME = 'Vendra';
+
+    public const DEVELOPER_NAME = 'FiveNeurals';
+
+    public const DEVELOPER_URL = 'https://www.fiveneurals.com/';
+
+    public function productName(): string
+    {
+        return self::PRODUCT_NAME;
+    }
+
+    public function developerName(): string
+    {
+        return self::DEVELOPER_NAME;
+    }
+
+    public function developerUrl(): string
+    {
+        return self::DEVELOPER_URL;
+    }
+
+    /** "© 2026 My Store. All rights reserved." */
+    public function copyrightText(): string
+    {
+        return '© '.now()->year.' '.$this->siteName().'. All rights reserved.';
+    }
+
+    /** "Powered by Vendra • Developed by FiveNeurals" (plain text, for exports and PDFs). */
+    public function creditText(): string
+    {
+        return 'Powered by '.self::PRODUCT_NAME.' • Developed by '.self::DEVELOPER_NAME;
     }
 
     public function logoUrl(): string

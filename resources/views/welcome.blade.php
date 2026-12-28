@@ -2,96 +2,240 @@
 
 @section('content')
     @php
-        $tabCategories = $products->pluck('category')->filter()->unique('id')->take(6);
+        $promosByGroup = \App\Models\StorefrontPromo::activeByGroup();
+        $heroSide = $promosByGroup->get('hero_side')?->first();
+        $heroSlides = $promosByGroup->get('hero_slide', collect());
+        $smallBanners = $promosByGroup->get('small_banner', collect())->take(3);
+        $popularSide = $promosByGroup->get('popular_side')?->first();
+        $bigBanner = $promosByGroup->get('big_banner')?->first();
+
+        $tabCategories = $products->pluck('category')->filter()->unique('id')->take(5);
         $rankedLists = [
             'Top Selling' => $popularProducts->take(3),
-            'Trending Products' => $trendingProducts,
-            'Recently added' => $products->take(3),
-            'Top Rated' => $topRatedProducts,
+            'Trending Now' => $trendingProducts->take(3),
+            'New Arrivals' => $products->take(3),
+            'Top Rated' => $topRatedProducts->take(3),
         ];
-        $nestCatIcons = [
-            'assets/nest/imgs/theme/icons/category-1.svg',
-            'assets/nest/imgs/theme/icons/category-2.svg',
-            'assets/nest/imgs/theme/icons/category-3.svg',
-            'assets/nest/imgs/theme/icons/category-4.svg',
-            'assets/nest/imgs/theme/icons/category-5.svg',
-            'assets/nest/imgs/theme/icons/category-6.svg',
-            'assets/nest/imgs/theme/icons/category-7.svg',
-            'assets/nest/imgs/theme/icons/category-8.svg',
-            'assets/nest/imgs/theme/icons/category-9.svg',
-            'assets/nest/imgs/theme/icons/category-10.svg',
-        ];
-        $heroSlides = collect();
-        if (isset($banners) && $banners->isNotEmpty()) {
-            foreach ($banners as $banner) {
-                $heroSlides->push([
-                    'image' => asset('storage/banners/' . $banner->image),
-                    'title' => $banner->title ?: ($config?->hero_title ?: 'Don\'t miss amazing daily deals'),
-                    'subtitle' => $banner->subtitle ?: ($config?->hero_description ?: 'Fresh curated essentials delivered right to your door.'),
-                ]);
-            }
-        }
-        if ($heroSlides->isEmpty()) {
-            $heroSlides->push([
-                'image' => asset('assets/img/storefront/hero-spices-1920.jpg'),
-                'title' => $config?->hero_title ?: "Don't miss amazing\ndaily deals",
-                'subtitle' => $config?->hero_description ?: 'Sign up for the newsletter and discover fresh arrivals at Vendra',
-            ]);
-            $heroSlides->push([
-                'image' => asset('assets/img/storefront/hero-spoons-1920.jpg'),
-                'title' => "Fresh & Curated\nBig Discounts",
-                'subtitle' => 'Save on top-rated products across every category',
-            ]);
-        }
     @endphp
 
-    <main class="main">
-        <!-- Home 3 Main Layout: Left Sidebar + Right Hero, Products, Deals & Banners -->
-        <div class="container mb-30">
-            <div class="row flex-row-reverse">
-                <div class="col-lg-4-5">
-                    <!-- Hero Slider -->
-                    <section class="home-slider position-relative mb-30">
-                        <div class="home-slide-cover mt-30" id="vendraHeroSlider">
-                            @foreach ($heroSlides as $slide)
-                                <div class="vendra-hero-slide" data-hero-slide @unless ($loop->first) hidden @endunless
-                                    style="background-image: url('{{ $slide['image'] }}')">
-                                    <div class="slider-content">
-                                        <h1 class="display-2 mb-25">{!! nl2br(e($slide['title'])) !!}</h1>
-                                        <p class="mb-35">{{ $slide['subtitle'] }}</p>
-                                        <form class="form-subcriber d-flex" action="{{ route('subscribe') }}" method="POST">
-                                            @csrf
-                                            <input type="email" name="email" placeholder="Your email address" aria-label="Email address" required />
-                                            <button class="btn" type="submit">Subscribe</button>
-                                        </form>
+    <main class="main" id="storeHome">
+        <!-- 1. Category Icon Carousel -->
+        @if ($categories->isNotEmpty())
+            <section class="category-area pt-30" aria-label="Shop by categories">
+                <div class="container">
+                    <div class="category-slider owl-carousel owl-theme" id="celouraCategorySlider">
+                        @foreach ($categories as $category)
+                            <div class="category-item">
+                                <a href="{{ route('category.filter', $category->slug) }}" class="text-decoration-none">
+                                    <div class="category-info">
+                                        <div class="icon">
+                                            @if ($category->icon_class)
+                                                <i class="{{ $category->icon_class }}" aria-hidden="true"></i>
+                                            @elseif ($category->icon)
+                                                <img src="{{ asset('storage/icons/' . $category->icon) }}" alt="{{ $category->name }}" loading="lazy" />
+                                            @else
+                                                <i class="{{ \App\Support\CategoryIcons::fallbackForIndex($loop->index) }}" aria-hidden="true"></i>
+                                            @endif
+                                        </div>
+                                        <div class="content">
+                                            <h4>{{ $category->name }}</h4>
+                                            <p>{{ $category->products_count ?? 0 }} {{ \Illuminate\Support\Str::plural('Item', $category->products_count ?? 0) }}</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        <!-- 2. Hero Section (Left Side Banner + Main Hero Slider) -->
+        <section class="hero-section hs-1 mt-30" aria-label="Featured promotions">
+            <div class="container">
+                <div class="row g-4">
+                    @if ($heroSide)
+                        <div class="col-lg-3 d-none d-md-block">
+                            <div class="hero-banner">
+                                <img src="{{ $heroSide->imageUrl() }}" alt="{{ $heroSide->title ?: 'Special Gift Box' }}">
+                                <div class="banner-content">
+                                    @if ($heroSide->badge_text)
+                                        <p>{{ $heroSide->badge_text }}</p>
+                                    @endif
+                                    @if ($heroSide->title)
+                                        <h3>{!! $heroSide->renderedTitleHtml() !!}</h3>
+                                    @endif
+                                    <a href="{{ $heroSide->link_url ?: route('search') }}" class="theme-btn">
+                                        {{ $heroSide->button_text ?: 'Shop Now' }} <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="{{ $heroSide ? 'col-lg-9' : 'col-12' }}">
+                        <div class="hero-slider owl-carousel owl-theme" id="celouraHeroSlider">
+                            @forelse ($heroSlides as $slide)
+                                <div class="hero-single" style="background-image: url('{{ $slide->imageUrl() }}');">
+                                    <div class="hero-content">
+                                        @if ($slide->badge_text)
+                                            <h6 class="hero-sub-title">{{ $slide->badge_text }}</h6>
+                                        @endif
+                                        <h1 class="hero-title">{!! $slide->renderedTitleHtml() !!}</h1>
+                                        @if ($slide->subtitle)
+                                            <p>{{ $slide->subtitle }}</p>
+                                        @endif
+                                        <div class="hero-btn">
+                                            <a href="{{ $slide->link_url ?: route('search') }}" class="theme-btn">
+                                                {{ $slide->button_text ?: 'Shop Now' }} <i class="fa-solid fa-arrow-right"></i>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                            @endforeach
-
-                            @if ($heroSlides->count() > 1)
-                                <button type="button" class="vendra-hero-nav is-prev" data-hero-step="-1" aria-label="Previous slide">
-                                    <i class="fi-rs-angle-left"></i>
-                                </button>
-                                <button type="button" class="vendra-hero-nav is-next" data-hero-step="1" aria-label="Next slide">
-                                    <i class="fi-rs-angle-right"></i>
-                                </button>
-                                <div class="vendra-hero-controls">
-                                    @foreach ($heroSlides as $slide)
-                                        <button type="button" class="vendra-hero-dot @if ($loop->first) is-active @endif"
-                                            data-hero-dot="{{ $loop->index }}" aria-label="Go to slide {{ $loop->iteration }}"></button>
-                                    @endforeach
+                            @empty
+                                <div class="hero-single" style="background-image: url('{{ asset('assets/gifoy/img/hero/slider-1.jpg') }}');">
+                                    <div class="hero-content">
+                                        <h6 class="hero-sub-title">CelouraOnline Gift Boutique</h6>
+                                        <h1 class="hero-title">Choose Perfect <span>Gifts</span> &amp; Fancy Items</h1>
+                                        <p>Beauty, Style &amp; Everyday Luxury — handpicked gifts and women's accessories delivered to your door.</p>
+                                        <div class="hero-btn">
+                                            <a href="{{ route('search') }}" class="theme-btn">
+                                                Shop Now <i class="fa-solid fa-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                    </div>
                                 </div>
-                            @endif
+                            @endforelse
                         </div>
-                    </section>
-                    <!-- End Hero Slider -->
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                    @if ($products->isNotEmpty())
-                        <!-- Popular Products with Category Tabs -->
-                        <section class="product-tabs section-padding position-relative pt-10 pb-20">
-                            <div class="section-title style-2 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-25">
-                                <h3 class="mb-0">Popular Products</h3>
-                                <ul class="nav nav-tabs links border-0" id="sfProductTabs" role="tablist">
+        <!-- 3. Feature Strip -->
+        <section class="feature-area py-5" aria-label="Store highlights">
+            <div class="container">
+                <div class="feature-wrap">
+                    <div class="row g-0">
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                                <div class="feature-content">
+                                    <h4>Fast Islandwide Delivery</h4>
+                                    <p>Wrapped &amp; delivered with care</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-gift"></i></div>
+                                <div class="feature-content">
+                                    <h4>Curated Luxury Gifts</h4>
+                                    <p>Fancy &amp; women's exclusives</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                                <div class="feature-content">
+                                    <h4>Safe &amp; Easy Payment</h4>
+                                    <p>Card, Bank Transfer &amp; COD</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fa-solid fa-headset"></i></div>
+                                <div class="feature-content">
+                                    <h4>Friendly Support</h4>
+                                    <p>Always here to help you gift</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Trending Products Carousel -->
+        @if ($trendingProducts->isNotEmpty() || $products->isNotEmpty())
+            <section class="product-area pb-5" id="homeTrending" aria-label="Trending items">
+                <div class="container">
+                    <div class="site-heading-inline d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                        <h2 class="site-title mb-0">Trending <span>Items</span></h2>
+                        <a href="{{ route('search', ['sort' => 'featured']) }}" class="fw-semibold text-decoration-none" style="color: var(--theme-color);">
+                            View More <i class="fa-solid fa-angles-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="product-slider owl-carousel owl-theme" id="celouraTrendingSlider">
+                        @foreach (($trendingProducts->isNotEmpty() ? $trendingProducts : $products->take(8)) as $tProduct)
+                            <x-product-card :product="$tProduct" :config="$config" />
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        <!-- 5. 3-Card Small Promo Banners (Configurable in Admin) -->
+        @if ($smallBanners->isNotEmpty())
+            <section class="small-banner pb-5" aria-label="Promotional collections">
+                <div class="container">
+                    <div class="row g-4">
+                        @foreach ($smallBanners as $banner)
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <div class="banner-item">
+                                    <img src="{{ $banner->imageUrl() }}" alt="{{ $banner->title ?: 'Promotion' }}" loading="lazy">
+                                    <div class="banner-content">
+                                        @if ($banner->badge_text)
+                                            <p>{{ $banner->badge_text }}</p>
+                                        @endif
+                                        @if ($banner->title)
+                                            <h3>{!! $banner->renderedTitleHtml() !!}</h3>
+                                        @endif
+                                        <a href="{{ $banner->link_url ?: route('search') }}">
+                                            {{ $banner->button_text ?: 'Shop Now' }}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        <!-- 6. Popular Items with Category Filter Tabs + Configurable Left Side Banner -->
+        @if ($products->isNotEmpty())
+            <section class="product-area pb-5" aria-label="Popular items">
+                <div class="container">
+                    <div class="row g-4">
+                        @if ($popularSide)
+                            <div class="col-lg-3">
+                                <div class="popular-side-banner">
+                                    <img src="{{ $popularSide->imageUrl() }}" alt="{{ $popularSide->title ?: 'Featured' }}" loading="lazy">
+                                    <div class="banner-content">
+                                        @if ($popularSide->badge_text)
+                                            <span class="badge-pill">{{ $popularSide->badge_text }}</span>
+                                        @endif
+                                        @if ($popularSide->title)
+                                            <h3>{!! $popularSide->renderedTitleHtml() !!}</h3>
+                                        @endif
+                                        @if ($popularSide->subtitle)
+                                            <p>{{ $popularSide->subtitle }}</p>
+                                        @endif
+                                        <a href="{{ $popularSide->link_url ?: route('search') }}" class="theme-btn btn-sm">
+                                            {{ $popularSide->button_text ?: 'Shop Now' }} <i class="fa-solid fa-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="{{ $popularSide ? 'col-lg-9' : 'col-12' }}">
+                            <div class="site-heading-inline item-tab d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                                <h2 class="site-title mb-0">Popular <span>Items</span></h2>
+                                <ul class="nav nav-pills" id="sfProductTabs" role="tablist">
                                     <li class="nav-item" role="presentation">
                                         <button class="nav-link active" type="button" data-category="all" aria-pressed="true">All</button>
                                     </li>
@@ -103,145 +247,102 @@
                                 </ul>
                             </div>
 
-                            <div class="row product-grid-4 g-3" id="sfPopularGrid">
+                            <div class="row g-3" id="sfPopularGrid">
                                 @foreach ($products as $product)
-                                    <div class="col-xl-1-5 col-lg-3 col-md-4 col-sm-6 col-6" data-category="{{ $product->category_id }}" @if ($loop->index >= 10) hidden @endif>
+                                    <div class="col-6 col-md-4 col-lg-3" data-category="{{ $product->category_id }}" @if ($loop->index >= 8) hidden @endif>
                                         <x-product-card :product="$product" :config="$config" />
                                     </div>
                                 @endforeach
                             </div>
-                        </section>
-                    @endif
-
-                    @if ($deals->isNotEmpty())
-                        <!-- Deals Of The Day -->
-                        <section class="section-padding pb-20 pt-10" id="sfDealsSection">
-                            <div class="section-title d-flex align-items-center justify-content-between mb-25">
-                                <h3 class="mb-0">Deals Of The Day</h3>
-                                <a class="show-all" href="{{ route('search', ['deals' => 1]) }}">
-                                    All Deals <i class="fi-rs-angle-right"></i>
-                                </a>
-                            </div>
-                            <div class="row g-3">
-                                @foreach ($deals as $deal)
-                                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
-                                        <x-deal-card :product="$deal" :config="$config" />
-                                    </div>
-                                @endforeach
-                            </div>
-                        </section>
-                    @endif
-
-                    <!-- 3 Promo Banners (Home 3 Style) -->
-                    <section class="banners mt-20 mb-20">
-                        <div class="row g-3">
-                            <div class="col-lg-4 col-md-6">
-                                <div class="banner-img">
-                                    <img src="{{ asset('assets/nest/imgs/banner/banner-1.png') }}" alt="Everyday Fresh" loading="lazy" />
-                                    <div class="banner-text">
-                                        <h4>Everyday Fresh &amp;<br />Clean with Our<br />Products</h4>
-                                        <a href="{{ route('search') }}" class="btn btn-xs">Shop Now <i class="fi-rs-arrow-small-right"></i></a>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-4 col-md-6">
-                                <div class="banner-img">
-                                    <img src="{{ asset('assets/nest/imgs/banner/banner-2.png') }}" alt="Healthy Essentials" loading="lazy" />
-                                    <div class="banner-text">
-                                        <h4>Make your Shopping<br />Healthy and Easy</h4>
-                                        <a href="{{ route('search', ['sort' => 'featured']) }}" class="btn btn-xs">Shop Now <i class="fi-rs-arrow-small-right"></i></a>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-4 d-md-none d-lg-flex">
-                                <div class="banner-img mb-sm-0">
-                                    <img src="{{ asset('assets/nest/imgs/banner/banner-3.png') }}" alt="Best Products Online" loading="lazy" />
-                                    <div class="banner-text">
-                                        <h4>The best Quality<br />Products Online</h4>
-                                        <a href="{{ route('categories.frontend') }}" class="btn btn-xs">Shop Now <i class="fi-rs-arrow-small-right"></i></a>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
-                    </section>
-
-                    <!-- Admin-Configured Home Collections -->
-                    @foreach ($productLists as $productList)
-                        @if ($productList->products->isNotEmpty())
-                            <section class="section-padding pt-20 pb-20">
-                                <div class="section-title mb-20">
-                                    <h3 class="mb-0">{{ $productList->name }}</h3>
-                                </div>
-                                <div class="row product-grid-4 g-3">
-                                    @foreach ($productList->products as $product)
-                                        <div class="col-xl-1-5 col-lg-3 col-md-4 col-sm-6 col-6">
-                                            <x-product-card :product="$product" :config="$config" />
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </section>
-                        @endif
-                    @endforeach
+                    </div>
                 </div>
+            </section>
+        @endif
 
-                <!-- Left Sidebar (Home 3) -->
-                <aside class="col-lg-1-5 primary-sidebar sticky-sidebar pt-30">
-                    <div class="d-lg-none mb-20">
-                        <button class="btn btn-sm w-100" type="button" data-bs-toggle="offcanvas" data-bs-target="#sfFilters" aria-controls="sfFilters">
-                            <i class="fi-rs-filter mr-5"></i> Browse Categories &amp; Filters
-                        </button>
-                    </div>
-                    @include('layouts.partials.shop-filters')
-                    @include('layouts.partials.shop-side-extras')
-                </aside>
-            </div>
-        </div>
-
-        <!-- Shop by Categories -->
-        @if ($categories->isNotEmpty())
-            <section class="popular-categories section-padding pt-20 pb-20">
+        <!-- 7. Mid-Page Wide Big Promo Banner (Configurable in Admin) -->
+        @if ($bigBanner)
+            <section class="big-banner pb-5" aria-label="Featured mega offer">
                 <div class="container">
-                    <div class="section-title d-flex flex-wrap align-items-center justify-content-between gap-2 mb-25">
-                        <div class="title d-flex align-items-center gap-3 flex-wrap">
-                            <h3 class="mb-0">Shop by Categories</h3>
-                            <a class="show-all" href="{{ route('categories.frontend') }}">
-                                All Categories <i class="fi-rs-angle-right"></i>
+                    <div class="big-banner-wrap" style="background-image: url('{{ $bigBanner->imageUrl() }}');">
+                        <div class="big-banner-content">
+                            @if ($bigBanner->badge_text)
+                                <span class="promo-tag">{{ $bigBanner->badge_text }}</span>
+                            @endif
+                            @if ($bigBanner->title)
+                                <h2>{!! $bigBanner->renderedTitleHtml() !!}</h2>
+                            @endif
+                            @if ($bigBanner->subtitle)
+                                <p>{{ $bigBanner->subtitle }}</p>
+                            @endif
+                            <a href="{{ $bigBanner->link_url ?: route('search') }}" class="theme-btn">
+                                {{ $bigBanner->button_text ?: 'Shop Now' }} <i class="fa-solid fa-arrow-right"></i>
                             </a>
                         </div>
                     </div>
-                    <div class="vendra-cat-scroller">
-                        @foreach ($categories as $category)
-                            <a class="card-1" href="{{ route('category.filter', $category->slug) }}">
-                                <figure>
-                                    @if ($category->icon)
-                                        <img src="{{ asset('storage/icons/' . $category->icon) }}" alt="{{ $category->name }}" loading="lazy" />
-                                    @else
-                                        <img src="{{ asset($nestCatIcons[$loop->index % count($nestCatIcons)]) }}" alt="{{ $category->name }}" loading="lazy" />
-                                    @endif
-                                </figure>
-                                <h6>{{ $category->name }}</h6>
-                                <span>{{ $category->products_count ?? 0 }} items</span>
-                            </a>
+                </div>
+            </section>
+        @endif
+
+        <!-- 8. Deals Of The Day -->
+        @if ($deals->isNotEmpty())
+            <section class="deal-area pb-5" id="sfDealsSection" aria-label="Deals of the day">
+                <div class="container">
+                    <div class="site-heading-inline d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                        <h2 class="site-title mb-0">Deals Of The <span>Day</span></h2>
+                        <a href="{{ route('search', ['deals' => 1]) }}" class="fw-semibold text-decoration-none" style="color: var(--theme-color);">
+                            All Deals <i class="fa-solid fa-angles-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="row g-3">
+                        @foreach ($deals as $deal)
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <x-deal-card :product="$deal" :config="$config" />
+                            </div>
                         @endforeach
                     </div>
                 </div>
             </section>
         @endif
 
-        <!-- 4-Column Ranked Product Lists -->
+        <!-- 9. Admin Collections -->
+        @foreach ($productLists as $productList)
+            @if ($productList->products->isNotEmpty())
+                <section class="product-area pb-5">
+                    <div class="container">
+                        <div class="site-heading-inline mb-4">
+                            <h2 class="site-title mb-0">{{ $productList->name }}</h2>
+                        </div>
+                        <div class="row g-3">
+                            @foreach ($productList->products as $product)
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <x-product-card :product="$product" :config="$config" />
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </section>
+            @endif
+        @endforeach
+
+        <!-- 10. 4-Column Ranked Lists -->
         @if ($products->isNotEmpty())
-            <section class="section-padding mb-30 pt-20">
+            <section class="product-list pb-5">
                 <div class="container">
                     <div class="row g-4">
                         @foreach ($rankedLists as $listTitle => $listProducts)
-                            <div class="col-xl-3 col-lg-4 col-md-6">
-                                <h4 class="section-title style-1 mb-25">{{ $listTitle }}</h4>
-                                <div class="product-list-small">
-                                    @foreach ($listProducts as $product)
-                                        <x-product-row :product="$product" :config="$config" />
-                                    @endforeach
+                            @if ($listProducts->isNotEmpty())
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <div class="product-list-box">
+                                        <h3 class="product-list-title h5 fw-bold mb-3">{{ $listTitle }}</h3>
+                                        <div class="d-flex flex-column gap-3">
+                                            @foreach ($listProducts as $product)
+                                                <x-product-row :product="$product" :config="$config" />
+                                            @endforeach
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                            @endif
                         @endforeach
                     </div>
                 </div>
@@ -251,29 +352,78 @@
 
     @include('layouts.partials.deal-countdown-script')
     @include('layouts.partials.shop-scripts')
+@endsection
 
+@push('scripts')
     <script>
         (function () {
-            // Hero slider rotation & controls
-            const slides = Array.from(document.querySelectorAll('[data-hero-slide]'));
-            const dots = Array.from(document.querySelectorAll('[data-hero-dot]'));
-            if (slides.length > 1) {
-                let current = 0;
-                const showSlide = function (index) {
-                    current = (index + slides.length) % slides.length;
-                    slides.forEach((s, i) => { s.hidden = i !== current; });
-                    dots.forEach((d, i) => { d.classList.toggle('is-active', i === current); });
-                };
-                document.querySelectorAll('[data-hero-step]').forEach(function (btn) {
-                    btn.addEventListener('click', () => showSlide(current + Number(btn.dataset.heroStep)));
+            const home = document.getElementById('storeHome');
+            const trending = document.getElementById('homeTrending');
+            if (trending) {
+                const originalPosition = document.createComment('Trending products');
+                trending.before(originalPosition);
+                const phone = window.matchMedia('(max-width: 767.98px)');
+                function arrangeProducts() {
+                    if (phone.matches) {
+                        const categories = home.querySelector('.category-area');
+                        if (categories) categories.after(trending);
+                        else home.prepend(trending);
+                    } else {
+                        originalPosition.after(trending);
+                    }
+                }
+                arrangeProducts();
+                phone.addEventListener('change', arrangeProducts);
+            }
+            if (window.jQuery && jQuery.fn.owlCarousel) {
+                jQuery('#celouraCategorySlider').owlCarousel({
+                    loop: false,
+                    margin: 16,
+                    nav: true,
+                    navElement: 'button type="button"',
+                    dots: false,
+                    navText: ['', ''],
+                    responsive: {
+                        0: { items: 2, margin: 10 },
+                        600: { items: 3, margin: 12 },
+                        768: { items: 3 },
+                        992: { items: 4 },
+                        1200: { items: 5 }
+                    }
                 });
-                dots.forEach(function (dot) {
-                    dot.addEventListener('click', () => showSlide(Number(dot.dataset.heroDot)));
+
+                jQuery('#celouraHeroSlider').owlCarousel({
+                    loop: jQuery('#celouraHeroSlider .hero-single').length > 1,
+                    nav: true,
+                    navElement: 'button type="button"',
+                    dots: true,
+                    items: 1,
+                    autoplay: true,
+                    autoplayTimeout: 6000,
+                    autoplayHoverPause: true,
+                    navText: ['', '']
                 });
-                setInterval(() => { if (!document.hidden) showSlide(current + 1); }, 6500);
+
+                jQuery('#celouraTrendingSlider').owlCarousel({
+                    loop: false,
+                    margin: 18,
+                    nav: true,
+                    navElement: 'button type="button"',
+                    dots: false,
+                    navText: ['', ''],
+                    responsive: {
+                        0: { items: 2, margin: 12 },
+                        768: { items: 3 },
+                        1200: { items: 4 }
+                    }
+                });
+                document.querySelectorAll('.owl-carousel').forEach(function (slider) {
+                    slider.querySelector('.owl-prev')?.setAttribute('aria-label', 'Previous slide');
+                    slider.querySelector('.owl-next')?.setAttribute('aria-label', 'Next slide');
+                });
             }
 
-            // Popular Products category tabs
+            // Popular Items category tabs
             const tabs = document.querySelectorAll('#sfProductTabs .nav-link');
             const items = document.querySelectorAll('#sfPopularGrid > [data-category]');
             tabs.forEach(function (tab) {
@@ -285,11 +435,11 @@
                     let shown = 0;
                     items.forEach(function (item) {
                         const matches = tab.dataset.category === 'all' || item.dataset.category === tab.dataset.category;
-                        item.hidden = !matches || shown >= 10;
+                        item.hidden = !matches || shown >= 8;
                         if (!item.hidden) shown++;
                     });
                 });
             });
         })();
     </script>
-@endsection
+@endpush

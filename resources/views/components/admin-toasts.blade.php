@@ -1,33 +1,29 @@
-{{-- Messages after an action. They hide after a few seconds and wait while the pointer is over them. --}}
+@props(['storefront' => false, 'statusMessages' => []])
 @php
-    $types = [
-        'success' => ['is-ok', 'bx-check-circle'],
-        'info' => ['is-info', 'bx-info-circle'],
-        'warning' => ['is-warn', 'bx-error'],
-        'danger' => ['is-bad', 'bx-error-circle'],
-        'error' => ['is-bad', 'bx-error-circle'],
-    ];
-    $messages = array_filter($types, fn ($type) => session()->has($type), ARRAY_FILTER_USE_KEY);
+    $messages = array_filter(['success', 'info', 'warning', 'danger', 'error'], fn ($type) => session()->has($type));
+    $statusMessage = $statusMessages[session('status')] ?? ($storefront ? session('status') : null);
+    if ($statusMessage === 'verification-link-sent') {
+        $statusMessage = __('A new verification link has been sent to your email address.');
+    }
 @endphp
 
-@if ($messages)
-    <div class="ad-toasts">
-        @foreach ($messages as $type => [$tone, $icon])
-            <div class="toast fade show ad-toast {{ $tone }}" role="{{ in_array($type, ['danger', 'error', 'warning']) ? 'alert' : 'status' }}"
-                aria-live="{{ in_array($type, ['danger', 'error', 'warning']) ? 'assertive' : 'polite' }}" aria-atomic="true"
-                data-bs-delay="{{ in_array($type, ['danger', 'error', 'warning']) ? 10000 : 5000 }}">
-                <span class="ad-toast-badge" aria-hidden="true">
-                    <i class="bx {{ $icon }} ad-toast-icon"></i>
-                </span>
-                <div class="ad-toast-text">{{ session($type) }}</div>
-                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
+@if ($messages || $storefront || $statusMessage)
+    <div class="ad-toasts {{ $storefront ? 'storefront-toasts' : 'dashboard-toasts' }}" id="toast-container">
+        @if ($statusMessage)
+            <x-toast type="success">{{ $statusMessage }}</x-toast>
+        @endif
+        @foreach ($messages as $type)
+            <x-toast :type="$type">{{ session($type) }}</x-toast>
         @endforeach
     </div>
+    @if ($storefront)
+        <template id="cart-toast-success"><x-toast type="success" /></template>
+        <template id="cart-toast-danger"><x-toast type="danger" /></template>
+    @endif
 
     @push('scripts')
         <script>
-            document.querySelectorAll('.ad-toast').forEach((toast) => new bootstrap.Toast(toast).show());
+            document.querySelectorAll('#toast-container .ad-toast').forEach((toast) => new bootstrap.Toast(toast).show());
         </script>
     @endpush
 @endif

@@ -32,7 +32,7 @@ class RoleController extends Controller
         $roles = ($isSuper ? Role::query() : Role::where('name', '!=', 'superadmin'))
             ->with(['users:id,name,email', 'permissions:id,name'])
             ->orderBy('name')
-            ->get();
+            ->paginate(20)->withQueryString();
 
         $permissions = $isSuper
             ? Permission::all()

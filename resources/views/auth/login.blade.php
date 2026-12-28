@@ -1,88 +1,82 @@
 @extends('layouts.home')
 
-@section('simple-footer', '1')
-
 @section('content')
-    <main class="main pages sf-auth-page">
-        @include('layouts.partials.page-crumbs', ['trail' => ['Log in' => null]])
+    @php
+        $logoSrc = is_file(public_path('assets/img/branding/logo.png'))
+            ? asset('assets/img/branding/logo.png') . '?v=' . filemtime(public_path('assets/img/branding/logo.png'))
+            : brand()->logoUrl();
+    @endphp
 
-        <div class="page-content pt-60 pb-80">
+    <main class="main">
+        @include('layouts.partials.page-crumbs', ['title' => 'Login', 'trail' => ['Login' => null]])
+
+        <section class="login-area py-5">
             <div class="container">
-                <div class="row">
-                    <div class="col-xl-8 col-lg-10 col-md-12 m-auto">
-                        <div class="row g-4 align-items-center">
-                            <div class="col-lg-6 pr-30 d-none d-lg-block">
-                                <img class="border-radius-15 w-100" src="{{ asset('assets/nest/imgs/page/login-1.png') }}" alt="Sign in to Vendra" />
-                            </div>
-                            <div class="col-lg-6 col-md-8 mx-auto">
-                                <div class="login_wrap widget-taber-content background-white p-30">
-                                    <div class="padding_eight_all bg-white">
-                                        <div class="heading_s1 mb-25">
-                                            <h1 class="mb-5">Log in</h1>
-                                            <p class="mb-0">
-                                                @if ($setting?->self_registration_enable == 1)
-                                                    Don't have an account? <a href="{{ route('register') }}" class="text-brand fw-700">Create here</a>
-                                                @else
-                                                    Welcome back to Vendra.
-                                                @endif
-                                            </p>
-                                        </div>
-
-                                        @if (session('url.intended') === route('cart.checkout'))
-                                            <p class="sf-auth-notice">Log in or create an account to check out. Your cart is saved.</p>
-                                        @endif
-                                        @if (session('status'))
-                                            <p class="sf-auth-notice">{{ session('status') }}</p>
-                                        @endif
-                                        @if (session('unverified_email'))
-                                            <p class="sf-auth-notice is-error">
-                                                Your email address is not verified yet.
-                                                <a href="{{ url('/send-verify-email/' . session('unverified_email')) }}" class="fw-700 text-decoration-underline">Send a new verification link</a>
-                                            </p>
-                                        @endif
-
-                                        <form method="POST" action="{{ route('login') }}">
-                                            @csrf
-                                            <div class="sf-field mb-15">
-                                                <label class="sf-label" for="email">Email</label>
-                                                <input class="sf-input" type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-                                                @error('email')<p class="sf-field-error">{{ $message }}</p>@enderror
-                                            </div>
-
-                                            <div class="mb-15">
-                                                <x-password-input name="password" label="Password" auto="current-password" label-class="sf-label" placeholder="" />
-                                            </div>
-
-                                            @include('auth.partials.recaptcha')
-
-                                            <div class="d-flex justify-content-between align-items-center mb-25 flex-wrap gap-2">
-                                                <label class="sf-check mb-0">
-                                                    <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
-                                                    <span>Remember me</span>
-                                                </label>
-                                                @if (Route::has('password.request') && $setting?->forgot_password_enable == 1)
-                                                    <a class="text-muted font-sm" href="{{ route('password.request') }}">Forgot password?</a>
-                                                @endif
-                                            </div>
-
-                                            <div class="form-group">
-                                                <button type="submit" class="btn btn-heading btn-block hover-up w-100">Log in</button>
-                                            </div>
-                                        </form>
-
-                                        @if ($setting?->google_signin_enable == 1)
-                                            <div class="mt-20">
-                                                @include('auth.partials.google-button')
-                                            </div>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
+                <div class="col-md-7 col-lg-5 mx-auto">
+                    <div class="login-form celoura-auth-card">
+                        <div class="login-header text-center mb-4">
+                            <img src="{{ $logoSrc }}" alt="CelouraOnline" style="height: 82px; width: auto; margin: 0 auto 12px; display: block;">
+                            <h2 class="h4 fw-bold mb-1" style="color: #160E4B;">Welcome Back</h2>
+                            <p class="text-muted small mb-0">Login with your CelouraOnline account</p>
                         </div>
+
+                        @if (session('url.intended') === route('cart.checkout'))
+                            <div class="alert alert-info py-2 small">Log in or create an account to check out. Your cart is saved.</div>
+                        @endif
+                        @if (session('unverified_email'))
+                            <div class="alert alert-danger py-2 small">
+                                Your email address is not verified yet.
+                                <a href="{{ url('/send-verify-email/' . session('unverified_email')) }}" class="fw-bold text-decoration-underline">Send a new verification link</a>
+                            </div>
+                        @endif
+
+                        <form method="POST" action="{{ route('login') }}">
+                            @csrf
+                            <div class="form-group mb-3">
+                                <label class="form-label fw-semibold" for="email">Email Address</label>
+                                <input class="form-control @error('email') is-invalid @enderror" type="email" id="email" name="email" value="{{ old('email') }}" placeholder="Your Email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                                @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <x-password-input name="password" label="Password" auto="current-password" label-class="form-label fw-semibold" placeholder="Your Password" />
+                            </div>
+
+                            @include('auth.partials.recaptcha')
+
+                            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                                <div class="form-check m-0">
+                                    <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1" @checked(old('remember'))>
+                                    <label class="form-check-label small" for="remember">Remember Me</label>
+                                </div>
+                                @if (Route::has('password.request') && $setting?->forgot_password_enable == 1)
+                                    <a class="small fw-semibold" style="color: var(--theme-color);" href="{{ route('password.request') }}">Forgot Password?</a>
+                                @endif
+                            </div>
+
+                            <button type="submit" class="theme-btn w-100 justify-content-center">
+                                <i class="fa-solid fa-right-to-bracket"></i> Login
+                            </button>
+                        </form>
+
+                        @if ($setting?->google_signin_enable == 1)
+                            <div class="mt-3">
+                                @include('auth.partials.google-button')
+                            </div>
+                        @endif
+
+                        @if ($setting?->self_registration_enable == 1)
+                            <div class="login-footer text-center mt-4 pt-3 border-top">
+                                <p class="mb-0 small text-muted">
+                                    Don't have an account?
+                                    <a href="{{ route('register') }}" class="fw-bold" style="color: var(--theme-color);">Register.</a>
+                                </p>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
     @include('auth.partials.submit-once')

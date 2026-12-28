@@ -14,13 +14,12 @@
 @endphp
 
 <x-app-layout>
-    <x-admin-toasts />
 
     <div class="ad-page">
         <header class="ad-page-head">
             <div>
                 <h1 class="ad-page-title">Finance</h1>
-                <p class="ad-page-sub">Product-wise purchase spend, sales income, net profit, and inventory valuation ({{ strtolower($periodLabel) }}).</p>
+                <p class="ad-page-sub">Income, costs, and profit across store orders and external sales ({{ strtolower($periodLabel) }}).</p>
             </div>
             @can('export_finance_management')
                 <div class="ad-page-actions">
@@ -54,7 +53,8 @@
                 <div class="ad-kpi-bottom">
                     <div class="ad-kpi-metric-wrap">
                         <span class="ad-kpi-value">{{ $money($summary['total_income']) }}</span>
-                        <span class="text-muted" style="font-size: 12px;">{{ number_format($summary['orders_count']) }} {{ Str::plural('order', $summary['orders_count']) }} · {{ number_format($summary['units_sold']) }} units</span>
+                        <span class="text-muted" style="font-size: 12px;">{{ number_format($summary['orders_count']) }} store {{ Str::plural('order', $summary['orders_count']) }}
+                            &middot; {{ number_format($summary['external_count']) }} external {{ Str::plural('sale', $summary['external_count']) }} · {{ number_format($summary['units_sold']) }} units</span>
                     </div>
                 </div>
             </div>
@@ -197,7 +197,12 @@
                                     </td>
                                     <td class="text-end ad-hide-md text-nowrap">{{ $money($row->purchase_price) }}</td>
                                     <td class="text-end ad-hide-lg text-nowrap">{{ $money($row->price) }}</td>
-                                    <td class="text-end text-nowrap">{{ number_format((int) $row->units_sold) }}</td>
+                                    <td class="text-end text-nowrap">
+                                        {{ number_format((int) $row->units_sold) }}
+                                        @if ($row->external_units > 0)
+                                            <small class="d-block text-muted">{{ number_format((int) $row->external_units) }} external</small>
+                                        @endif
+                                    </td>
                                     <td class="text-end text-nowrap text-muted">{{ $money($spend) }}</td>
                                     <td class="text-end text-nowrap fw-medium text-dark">{{ $money($income) }}</td>
                                     <td class="text-end text-nowrap">

@@ -7,16 +7,16 @@
     @endphp
 
     <main class="main">
-        @include('layouts.partials.page-crumbs', ['trail' => ['My Orders' => route('my.orders'), 'Order #' . $order->id => null]])
+        @include('layouts.partials.page-crumbs', ['trail' => ['My Orders' => route('my.orders'), 'Order ' . $order->orderNumber() => null]])
 
         <div class="container mb-80 mt-40">
             <div class="mb-30">
                 <h1 class="heading-2 mb-10">{{ $placed ? 'Thank you for your order' : 'Your payment is not complete' }}</h1>
                 <h6 class="text-body">
                     @if ($placed)
-                        Your order <span class="text-brand">#{{ $order->id }}</span> has been received. We will email you when it ships.
+                        Your order <span class="text-brand">{{ $order->orderNumber() }}</span> has been received. We will email you when it ships.
                     @else
-                        Order <span class="text-brand">#{{ $order->id }}</span> is not confirmed until we have your payment.
+                        Order <span class="text-brand">{{ $order->orderNumber() }}</span> is not confirmed until we have your payment.
                     @endif
                 </h6>
             </div>
@@ -28,7 +28,7 @@
                         <div class="row g-3">
                             <div class="col-sm-4">
                                 <span class="font-xs text-muted d-block">Order number</span>
-                                <strong class="text-heading">#{{ $order->id }}</strong>
+                                <strong class="text-heading">{{ $order->orderNumber() }}</strong>
                             </div>
                             <div class="col-sm-4">
                                 <span class="font-xs text-muted d-block">Date</span>
@@ -72,11 +72,26 @@
                         @include('layouts.partials.order-totals', ['order' => $order])
                     </div>
 
-                    <div class="d-flex flex-wrap gap-2 no-print">
+                    <div class="sf-order-actions d-flex flex-wrap gap-2 no-print">
                         <a class="btn btn-sm" href="{{ route('search') }}">Continue Shopping</a>
-                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('my.orders') }}">View My Orders</a>
-                        <button class="btn btn-sm btn-outline-secondary" type="button" onclick="window.print()"><i class="fi-rs-print mr-5"></i>Print receipt</button>
+                        <a class="sf-order-secondary" href="{{ route('my.orders') }}">View My Orders</a>
+                        <a class="sf-order-secondary" href="{{ route('my.orders.receipt', $order->invoice_uuid) }}" target="_blank" rel="noopener"><i class="fa-solid fa-receipt me-1"></i>Invoice {{ $order->invoiceNumber() }}</a>
+                        @if ($order->isPaid())
+                            <a class="sf-order-secondary" href="{{ route('my.orders.receipt', $order->receipt_uuid) }}" target="_blank" rel="noopener"><i class="fa-solid fa-receipt me-1"></i>View Receipt</a>
+                        @endif
                     </div>
+
+                    @if ($order->hasTracking())
+                        <div class="border p-3 border-radius-15 mt-20" style="background: #FFF7FC; border-color: rgba(248,43,169,0.22) !important;">
+                            <h6 class="mb-2"><i class="fa-solid fa-truck-fast me-1 text-brand"></i>Courier &amp; Tracking</h6>
+                            @if ($order->courier_name)<div class="small"><strong>Courier:</strong> {{ $order->courier_name }}</div>@endif
+                            @if ($order->tracking_number)<div class="small"><strong>Tracking #:</strong> <span class="text-brand fw-bold">{{ $order->tracking_number }}</span></div>@endif
+                            @if ($order->courier_notes)<div class="small text-muted mt-1">{{ $order->courier_notes }}</div>@endif
+                            @if ($order->courier_tracking_url)
+                                <a href="{{ $order->courier_tracking_url }}" target="_blank" rel="noopener" class="btn btn-sm mt-10">Track Shipment</a>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

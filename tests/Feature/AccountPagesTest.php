@@ -145,8 +145,8 @@ class AccountPagesTest extends TestCase
         foreach (['/login', '/register', '/forgot-password', '/reset-password/token?email=a@b.c'] as $page) {
             $this->get($page)
                 ->assertOk()
-                ->assertSee('sf-auth-page', false)
-                ->assertSee('sfNav', false)
+                ->assertSee('celoura-auth-card', false)
+                ->assertSee('celouraMainNav', false)
                 ->assertDontSee('ic_logo.png', false)
                 ->assertDontSee('assets/vendor', false)
                 ->assertDontSee('recaptcha/api.js', false);
@@ -427,10 +427,10 @@ class AccountPagesTest extends TestCase
 
         $page = $this->actingAs($this->customer)->get('/my-orders')->assertOk();
 
-        $page->assertSee('sfOrder' . $mine->id, false)
-            ->assertSee('sfOrder' . $paid->id, false)
-            ->assertDontSee('sfOrder' . $abandoned->id, false)
-            ->assertDontSee('sfOrder' . $other->id, false);
+        $page->assertSee('sfOrder' . $mine->order_uuid, false)
+            ->assertSee('sfOrder' . $paid->order_uuid, false)
+            ->assertDontSee('sfOrder' . $abandoned->order_uuid, false)
+            ->assertDontSee('sfOrder' . $other->order_uuid, false);
     }
 
     public function test_orders_filter_by_status_including_processing_and_both_spellings_of_cancelled(): void
@@ -442,11 +442,11 @@ class AccountPagesTest extends TestCase
 
         $this->actingAs($this->customer);
 
-        $this->get('/my-orders?status=pending')->assertSee('sfOrder' . $pending->id, false)->assertDontSee('sfOrder' . $shipped->id, false);
-        $this->get('/my-orders?status=shipped')->assertSee('sfOrder' . $shipped->id, false)->assertDontSee('sfOrder' . $pending->id, false);
-        $this->get('/my-orders?status=cancelled')->assertSee('sfOrder' . $cancelled->id, false)->assertSee('sfOrder' . $canceled->id, false);
+        $this->get('/my-orders?status=pending')->assertSee('sfOrder' . $pending->order_uuid, false)->assertDontSee('sfOrder' . $shipped->order_uuid, false);
+        $this->get('/my-orders?status=shipped')->assertSee('sfOrder' . $shipped->order_uuid, false)->assertDontSee('sfOrder' . $pending->order_uuid, false);
+        $this->get('/my-orders?status=cancelled')->assertSee('sfOrder' . $cancelled->order_uuid, false)->assertSee('sfOrder' . $canceled->order_uuid, false);
         $this->get('/my-orders?status=delivered')->assertSee('No orders here')->assertDontSee('No orders yet');
-        $this->get('/my-orders?status=nonsense')->assertSee('sfOrder' . $pending->id, false)->assertSee('sfOrder' . $shipped->id, false);
+        $this->get('/my-orders?status=nonsense')->assertSee('sfOrder' . $pending->order_uuid, false)->assertSee('sfOrder' . $shipped->order_uuid, false);
     }
 
     public function test_order_paging_keeps_the_filter_and_the_orders_pane(): void
@@ -472,7 +472,7 @@ class AccountPagesTest extends TestCase
         OrderItem::where('order_id', $order->id)->update(['product_id' => 999999]);
 
         $this->actingAs($this->customer)->get('/my-orders')->assertOk()->assertSee('Product no longer available');
-        $this->get(route('order.success', $order->id))->assertOk()->assertSee('Product no longer available');
+        $this->get(route('order.success', $order->order_uuid))->assertOk()->assertSee('Product no longer available');
     }
 
     public function test_the_order_count_includes_card_orders_and_the_total_leaves_out_cancelled(): void
@@ -628,7 +628,7 @@ class AccountPagesTest extends TestCase
     {
         $order = $this->order($this->customer());
 
-        $this->actingAs($this->customer)->get(route('order.success', $order->id))->assertForbidden();
+        $this->actingAs($this->customer)->get(route('order.success', $order->order_uuid))->assertForbidden();
         $this->get(route('order.success', 999999))->assertNotFound();
     }
 
@@ -638,9 +638,9 @@ class AccountPagesTest extends TestCase
         $order = $this->order($this->customer, ['order_status' => 'shipped', 'delivery_option_name' => 'Express']);
         OrderLog::create(['order_id' => $order->id, 'status' => 'shipped', 'user_id' => $this->customer->id, 'created_at' => '2026-03-14 10:00:00']);
 
-        $this->actingAs($this->customer)->get(route('order.success', $order->id))
+        $this->actingAs($this->customer)->get(route('order.success', $order->order_uuid))
             ->assertOk()
-            ->assertSee('#' . $order->id)
+            ->assertSee($order->orderNumber())
             ->assertSee('12 Harbour Street')
             ->assertSee('Surry Hills, NSW 2010')
             ->assertSee('Australia')
@@ -660,7 +660,7 @@ class AccountPagesTest extends TestCase
     {
         $order = $this->order($this->customer, ['payment_option' => 'stripe', 'payment_status' => 'pending']);
 
-        $this->actingAs($this->customer)->get(route('order.success', $order->id))
+        $this->actingAs($this->customer)->get(route('order.success', $order->order_uuid))
             ->assertSee('Your payment is not complete')
             ->assertDontSee('Thank you for your order');
     }
@@ -675,8 +675,8 @@ class AccountPagesTest extends TestCase
         ]));
 
         $order = Order::where('user_id', $this->customer->id)->firstOrFail();
-        $response->assertRedirect(route('order.success', $order->id));
-        $this->get(route('order.success', $order->id))->assertOk()->assertSee('Thank you for your order');
+        $response->assertRedirect(route('order.success', $order->order_uuid));
+        $this->get(route('order.success', $order->order_uuid))->assertOk()->assertSee('Thank you for your order');
     }
 
     // ---- Each order keeps its own address ----
@@ -702,7 +702,7 @@ class AccountPagesTest extends TestCase
         $this->post(route('my.profile.address'), $this->validAddress(['city' => 'Melbourne', 'state' => 'VIC', 'zip' => '3000']))->assertSessionHasNoErrors();
 
         $this->assertSame('Surry Hills', $order->fresh()->customerInfo->city);
-        $this->get(route('order.success', $order->id))->assertSee('Surry Hills')->assertDontSee('Melbourne');
+        $this->get(route('order.success', $order->order_uuid))->assertSee('Surry Hills')->assertDontSee('Melbourne');
         $this->get('/my-orders')->assertSee('Surry Hills');
         $this->get('/my-profile?tab=address')->assertSee('Melbourne');
     }

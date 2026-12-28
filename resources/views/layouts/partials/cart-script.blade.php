@@ -7,17 +7,11 @@
             if (! container) {
                 return;
             }
-            const toast = document.createElement('div');
-            toast.className = 'toast fade show';
-            toast.setAttribute('role', 'alert');
-            toast.innerHTML = '<div class="toast-header sf-toast-head"><strong class="me-auto"></strong>'
-                + '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button></div>'
-                + '<div class="toast-body"></div>';
-            toast.querySelector('.toast-header').classList.add(ok ? 'is-success' : 'is-danger');
-            toast.querySelector('strong').textContent = ok ? 'Success' : 'Error';
-            toast.querySelector('.toast-body').textContent = message;
+            const template = document.getElementById(ok ? 'cart-toast-success' : 'cart-toast-danger');
+            const toast = template.content.firstElementChild.cloneNode(true);
+            toast.querySelector('.ad-toast-text').textContent = message;
             container.appendChild(toast);
-            new bootstrap.Toast(toast, { delay: 4000 }).show();
+            new bootstrap.Toast(toast).show();
             toast.addEventListener('hidden.bs.toast', function () {
                 toast.remove();
             });

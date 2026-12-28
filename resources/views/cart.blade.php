@@ -107,30 +107,11 @@
 
                     <div class="col-lg-4">
                         <div class="border p-md-4 p-3 cart-totals border-radius-15">
-                            <div class="table-responsive">
-                                <table class="table no-border mb-15">
-                                    <tbody>
-                                        <tr>
-                                            <td class="cart_total_label"><h6 class="text-muted mb-0">Subtotal</h6></td>
-                                            <td class="cart_total_amount"><h4 class="text-brand text-end mb-0" data-cart-subtotal>{{ $cartTotal }}</h4></td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="2"><div class="divider-2 mt-10 mb-10"></div></td>
-                                        </tr>
-                                        <tr>
-                                            <td class="cart_total_label"><h6 class="text-muted mb-0">Delivery</h6></td>
-                                            <td class="cart_total_amount"><span class="font-sm text-muted d-block text-end">Calculated at checkout</span></td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="2"><div class="divider-2 mt-10 mb-10"></div></td>
-                                        </tr>
-                                        <tr>
-                                            <td class="cart_total_label"><h6 class="text-muted mb-0">Total</h6></td>
-                                            <td class="cart_total_amount"><h4 class="text-brand text-end mb-0" data-cart-total>{{ $cartTotal }}</h4></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                            <dl class="sf-cart-summary">
+                                <div><dt>Subtotal</dt><dd class="text-brand" data-cart-subtotal>{{ $cartTotal }}</dd></div>
+                                <div><dt>Delivery</dt><dd class="font-sm text-muted">Calculated at checkout</dd></div>
+                                <div class="sf-cart-summary-total"><dt>Total</dt><dd class="text-brand" data-cart-total>{{ $cartTotal }}</dd></div>
+                            </dl>
 
                             @if ($config?->minimum_spent && $config->minimum_spent > 0)
                                 <p class="font-xs text-muted mb-15">Minimum order amount is {{ money()->format(money()->fee($config->minimum_spent)) }}</p>

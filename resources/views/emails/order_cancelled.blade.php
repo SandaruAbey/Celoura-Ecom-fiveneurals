@@ -1,9 +1,9 @@
 @extends('emails.layouts.brand')
 
-@section('title', 'Order Cancelled — #' . $order->id)
+@section('title', 'Order Cancelled — ' . $order->orderNumber())
 @section('badge', 'Cancelled')
 @section('hero_title', 'Order Cancelled')
-@section('hero_subtitle', 'Order #' . $order->id . ' has been cancelled.')
+@section('hero_subtitle', 'Order ' . $order->orderNumber() . ' has been cancelled.')
 
 @section('content')
     @php
@@ -14,7 +14,7 @@
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:20px;background-color:#FEF2F2;border:1px solid #FECACA;border-radius:12px;">
         <tr>
             <td style="padding:16px 20px;text-align:center;">
-                <div style="font-size:17px;font-weight:600;color:#DC2626;margin-bottom:4px;">Order #{{ $order->id }} — Cancelled</div>
+                <div style="font-size:17px;font-weight:600;color:#DC2626;margin-bottom:4px;">Order {{ $order->orderNumber() }} — Cancelled</div>
                 <div style="font-size:13px;color:#991B1B;">Cancelled on {{ now()->format('F j, Y \a\t g:i A') }}</div>
             </td>
         </tr>

@@ -1,0 +1,84 @@
+.storefront-toasts { --toast-accent: #f82ba9; --toast-tint: #feedf7; }
+.dashboard-toasts { --toast-accent: #ff6815; --toast-tint: #ffede2; }
+
+.ad-toasts {
+    position: fixed;
+    top: 76px;
+    right: 24px;
+    z-index: 1090;
+    display: grid;
+    pointer-events: none;
+    gap: 10px;
+    width: min(400px, calc(100vw - 32px));
+}
+
+.ad-toast {
+    display: flex;
+    pointer-events: auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 15px;
+    color: #17171A;
+    background-color: #FFFFFF;
+    background-clip: border-box;
+    border: 1px solid #EBEBED;
+    border-left: 4px solid var(--toast-accent);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(23, 23, 26, 0.12), 0 2px 6px rgba(23, 23, 26, 0.05);
+    font-family: var(--bs-body-font-family);
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.ad-toast-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--toast-tint);
+    color: var(--toast-accent);
+}
+
+.ad-toast-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
+.ad-toast-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+    color: #17171A;
+}
+
+.ad-toast .btn-close {
+    flex-shrink: 0;
+    margin: 0;
+    opacity: 0.45;
+    width: 0.7em;
+    height: 0.7em;
+}
+
+.ad-toast .btn-close:hover {
+    opacity: 0.9;
+}
+
+@media (max-width: 575.98px) {
+    .ad-toasts {
+        right: 16px;
+    }
+}
+
+.ad-toast:not(.show):not(.showing) {
+    display: none;
+}
+
+@media print {
+    .ad-toasts { display: none; }
+}

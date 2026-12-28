@@ -156,7 +156,7 @@ class WelcomeController extends Controller
             ->with('product')
             ->count();
 
-        $reviews = $product->reviews()->with('user')->paginate(5)->withQueryString()->fragment('reviews');
+        $reviews = $product->reviews()->with(['user', 'replies.user'])->paginate(5)->withQueryString()->fragment('reviews');
 
         // The same rule the review form enforces when it is submitted.
         $hasPurchased = Auth::check() && Order::where('user_id', Auth::id())
@@ -789,6 +789,13 @@ class WelcomeController extends Controller
 
         try {
 
+            $placedAtCheckout = in_array($request->payment_method, ['cash_on_delivery', 'direct_payment'], true);
+            if ($placedAtCheckout && Cart::current()->whereKey($cartItems->modelKeys())->delete() !== $cartItems->count()) {
+                DB::rollBack();
+
+                return redirect()->route('cart')->with('info', 'Your cart has changed. Review it before checking out.');
+            }
+
             // Saved for next time, and the order keeps its own copy of what it was sent to.
             $customerInfo = CustomerInfo::updateOrCreate(
                 ['user_id' => Auth::id(), 'is_order_copy' => false],
@@ -857,6 +864,11 @@ class WelcomeController extends Controller
                 'description' => "Order placed with a total of {$order->money($order->total_amount)}.",
             ]);
 
+            if ($placedAtCheckout) {
+                $order->load('orderItems')->syncStock();
+                $this->notifyNewOrder($order);
+            }
+
             DB::commit();
 
             if ($request->payment_method === 'payhere') {
@@ -865,8 +877,8 @@ class WelcomeController extends Controller
                 session(['pending_order_id' => $order->id]);
                 $cartItemCount = $cartItems->count();
                 return view('payment.payhere', compact('paymentData', 'config', 'cartItemCount'));
-            } else if (in_array($request->payment_method, ['cash_on_delivery', 'direct_payment'], true)) {
-                return $this->handleOtherPaymentMethods($order, $customerInfo);
+            } else if ($placedAtCheckout) {
+                return redirect()->route('order.success', $order->order_uuid)->with('success', 'Order placed successfully!');
             } else if ($request->payment_method === 'stripe') {
                 return view('payment.stripe', compact('order', 'config'));
             }
@@ -882,19 +894,20 @@ class WelcomeController extends Controller
     public function stripeCheckout(Request $request)
     {
         $config = Configuration::first();
-        $order = Order::where('user_id', Auth::id())->findOrFail($request->order_id);
+        $validated = $request->validate(['order_id' => ['required', 'uuid']]);
+        $order = Order::where('user_id', Auth::id())->where('order_uuid', $validated['order_id'])->firstOrFail();
         session(['pending_order_id' => $order->id]);
         $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
         $redirectUrl = route('stripe.checkout.success') . '?session_id={CHECKOUT_SESSION_ID}';
         $response = $stripe->checkout->sessions->create([
             'success_url' => $redirectUrl,
-            'client_reference_id' => (string) $order->id,
+            'client_reference_id' => $order->order_uuid,
             'payment_method_types' => ['card'],
             'line_items' => [
                 [
                     'price_data' => [
                         'product_data' => [
-                            'name' => 'Order #' . $order->id,
+                            'name' => 'Order ' . $order->orderNumber(),
                         ],
                         'unit_amount' => (int) round(100 * $order->total_amount),
                         'currency' => strtolower($order->currency),
@@ -930,30 +943,13 @@ class WelcomeController extends Controller
         }
 
         // The paid session must be for this order, and a returning customer must not be processed twice.
-        if ((string) $session->client_reference_id !== (string) $order->id) {
+        if (! in_array((string) $session->client_reference_id, [$order->order_uuid, (string) $order->id], true)) {
             return redirect()->route('cart')->with('danger', 'This payment does not match your order.');
         }
 
-        if ($order->payment_status === 'paid') {
-            return redirect()->route('order.success', ['id' => $order->id]);
+        if (! $this->completeOnlineOrder($order, $request)) {
+            return redirect()->route('order.success', $order->order_uuid);
         }
-
-        $order->update([
-            'payment_status' => 'paid',
-            'payment_id' => $request->payment_id,
-            'payhere_payment_id' => $request->payment_id,
-            'payment_method_used' => $request->method,
-            'payment_completed_at' => now(),
-            'card_holder_name' => $request->card_holder_name,
-            'card_no' => $request->card_no,
-            'card_expiry' => $request->card_expiry,
-        ]);
-
-        // Takes the items off stock, once, for the chosen combinations.
-        $order->load('orderItems')->syncStock();
-
-        Cart::where('user_id', $order->user_id)->delete();
-        $this->sendPaymentSuccessNotifications($order);
 
         ActivityLog::create([
             'user_id' => Auth::id(),
@@ -963,7 +959,7 @@ class WelcomeController extends Controller
             'description' => "Order payment completed successfully.",
         ]);
 
-        return redirect()->route('order.success', ['id' => $order->id])->with('success', 'Payment successful. Order placed successfully.');
+        return redirect()->route('order.success', ['id' => $order->order_uuid])->with('success', 'Payment successful. Order placed successfully.');
     }
 
 
@@ -971,7 +967,7 @@ class WelcomeController extends Controller
 
     public function orderSuccess($id)
     {
-        $order = Order::with(['orderItems.product', 'customerInfo', 'logs'])->findOrFail($id);
+        $order = Order::with(['orderItems.product', 'customerInfo', 'logs'])->where('order_uuid', $id)->firstOrFail();
         if ($order->user_id != Auth::id()) {
             abort(403, 'You are not authorized to view this order.');
         }
@@ -1238,7 +1234,7 @@ class WelcomeController extends Controller
         $md5sig = $request->md5sig;
 
         if ($payHereService->verifyPayment($merchantId, $orderId, $payhereAmount, $payhereCurrency, $statusCode, $md5sig)) {
-            $order = Order::find($orderId);
+            $order = ctype_digit((string) $orderId) ? Order::find($orderId) : Order::where('order_uuid', $orderId)->first();
             $matches = $order
                 && strtoupper((string) $payhereCurrency) === strtoupper((string) $order->currency)
                 && abs((float) $payhereAmount - (float) $order->total_amount) < 0.01;
@@ -1247,31 +1243,15 @@ class WelcomeController extends Controller
             }
             if ($order && $matches) {
                 if ($statusCode == 2) {
-                    $order->update([
-                        'payment_status' => 'paid',
-                        'payment_id' => $request->payment_id,
-                        'payhere_payment_id' => $request->payment_id,
-                        'payment_method_used' => $request->method,
-                        'payment_completed_at' => now(),
-                        'card_holder_name' => $request->card_holder_name,
-                        'card_no' => $request->card_no,
-                        'card_expiry' => $request->card_expiry,
-                    ]);
-
-                    // Takes the items off stock, once, for the chosen combinations.
-                    $order->load('orderItems')->syncStock();
-
-                    Cart::where('user_id', $order->user_id)->delete();
-                    $this->sendPaymentSuccessNotifications($order);
-
+                    $this->completeOnlineOrder($order, $request);
                 } elseif ($statusCode == -1) {
-                    $order->update(['payment_status' => 'canceled']);
+                    Order::whereKey($order->id)->where('payment_status', '!=', 'paid')->update(['payment_status' => 'canceled']);
 
                 } elseif ($statusCode == -2) {
-                    $order->update(['payment_status' => 'failed']);
+                    Order::whereKey($order->id)->where('payment_status', '!=', 'paid')->update(['payment_status' => 'failed']);
 
                 } elseif ($statusCode == 0) {
-                    $order->update(['payment_status' => 'pending']);
+                    Order::whereKey($order->id)->where('payment_status', '!=', 'paid')->update(['payment_status' => 'pending']);
                 }
             }
         }
@@ -1289,7 +1269,7 @@ class WelcomeController extends Controller
             session()->forget('pending_order_id');
 
             if ($order) {
-                return redirect()->route('order.success', $order->id);
+                return redirect()->route('order.success', $order->order_uuid);
             }
         }
 
@@ -1316,77 +1296,71 @@ class WelcomeController extends Controller
         return redirect()->route('cart')->with('info', 'Payment was canceled. Your order has been canceled.');
     }
 
-    private function sendPaymentSuccessNotifications($order)
+    private function completeOnlineOrder(Order $order, Request $request): bool
     {
-        notifier()->sendToRoles(
-            roles: ['admin', 'vendor'],
-            title: 'Payment Successful',
-            message: "Payment for Order ID: {$order->id} has been completed successfully. Amount: {$order->total_amount}.",
+        return DB::transaction(function () use ($order, $request) {
+            $order = Order::lockForUpdate()->findOrFail($order->id);
+            if ($order->isPaid()) {
+                return false;
+            }
+
+            $order->update([
+                'payment_status' => 'paid',
+                'payment_id' => $request->payment_id,
+                'payhere_payment_id' => $request->payment_id,
+                'payment_method_used' => $request->method,
+                'payment_completed_at' => now(),
+                'card_holder_name' => $request->card_holder_name,
+                'card_no' => $request->card_no,
+                'card_expiry' => $request->card_expiry,
+            ]);
+            $order->load('orderItems')->syncStock();
+            Cart::where('user_id', $order->user_id)->delete();
+            $this->notifyNewOrder($order);
+
+            return true;
+        });
+    }
+
+    private function notifyNewOrder(Order $order): void
+    {
+        $recipients = User::whereHas('roles', fn ($roles) => $roles->whereIn('name', ['admin', 'superadmin', 'vendor']))
+            ->where(fn ($users) => $users->where('is_blocked', false)->orWhereNull('is_blocked'))->get();
+
+        notifier()->sendToUsers(
+            users: $recipients,
+            title: 'New order '.$order->orderNumber(),
+            message: $order->customerName().' placed an order for '.$order->money($order->total_amount).'.',
             channels: 'push',
             options: [
                 'category' => 'order',
                 'sender' => $order->user,
-                'action_text' => 'View Order',
-                'action_url' => route('orders.show', $order->id),
+                'action_text' => 'View order',
+                'action_url' => route('orders.show', $order->order_uuid),
                 'meta' => ['order_id' => $order->id],
             ]
         );
 
-        $this->sendOrderEmails($order, $order->customerInfo);
-    }
-
-    private function handleOtherPaymentMethods($order, $customerInfo)
-    {
-        notifier()->sendToRoles(
-            roles: ['admin', 'vendor'],
-            title: 'New Order Placed',
-            message: "A new order has been placed by " . Auth::user()->name . ". Order ID: {$order->id}. Total Amount: {$order->total_amount}.",
-            channels: 'push',
-            options: [
-                'category' => 'order',
-                'sender' => Auth::user(),
-                'action_text' => 'View Order',
-                'action_url' => route('orders.show', $order->id),
-                'meta' => ['order_id' => $order->id],
-            ]
-        );
-
-        $this->sendOrderEmails($order, $customerInfo);
-        // Takes the items off stock, once, for the chosen combinations.
-        $order->load('orderItems')->syncStock();
-        Cart::current()->delete();
-        return redirect()->route('order.success', $order->id)->with('success', 'Order placed successfully!');
-    }
-
-    private function sendOrderEmails($order, $customerInfo)
-    {
+        $customerInfo = $order->customerInfo;
         $config = Configuration::first();
         $order->load('customerInfo', 'orderItems');
         $orderItemsCollection = $order->orderItems;
 
         try {
-            Mail::to($customerInfo->user->email)->send(
+            Mail::to($customerInfo->user->email)->queue(
                 new CustomerOrderConfirmation($order, $customerInfo, $orderItemsCollection, $config)
             );
         } catch (\Exception $emailException) {
-            \Log::error('Failed to send customer confirmation email: ' . $emailException->getMessage());
+            \Log::error('Failed to queue customer confirmation email: ' . $emailException->getMessage());
         }
 
-        $vendorUsers = User::where(function ($query) {
-            $query->whereHas('roles', function ($q) {
-                $q->where('name', 'admin');
-            })->orWhereHas('roles', function ($q) {
-                $q->where('name', 'vendor');
-            });
-        })->get();
-
-        foreach ($vendorUsers as $user) {
+        foreach ($recipients as $user) {
             try {
-                Mail::to($user->email)->send(
+                Mail::to($user->email)->queue(
                     new VendorOrderNotification($order, $customerInfo, $orderItemsCollection, $config)
                 );
             } catch (\Exception $emailException) {
-                \Log::error("Failed to send vendor notification email to {$user->email}: " . $emailException->getMessage());
+                \Log::error("Failed to queue vendor notification email to {$user->email}: " . $emailException->getMessage());
             }
         }
     }

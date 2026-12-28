@@ -8,6 +8,7 @@ class CsvExporter
 {
     /**
      * Stream a UTF-8 CSV download (with BOM for Excel compatibility and formula-injection guard).
+     * Every export ends with the store copyright and the "Powered by Vendra • Developed by FiveNeurals" credit.
      *
      * @param  array<int, string>  $headers
      * @param  iterable<int, array<int, mixed>>  $rows
@@ -23,6 +24,11 @@ class CsvExporter
             foreach ($rows as $row) {
                 fputcsv($out, array_map([self::class, 'safeCell'], $row));
             }
+
+            // Footer: copyright + credit, so every export carries them.
+            fputcsv($out, []);
+            fputcsv($out, [brand()->copyrightText()]);
+            fputcsv($out, [brand()->creditText()]);
 
             fclose($out);
         }, $filename, [

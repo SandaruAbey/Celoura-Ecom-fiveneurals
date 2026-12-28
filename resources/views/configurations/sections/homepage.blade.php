@@ -44,6 +44,7 @@
                 </li>
             @endforeach
         </ul>
+        {{ $banners->links('pagination::bootstrap-5') }}
     @endif
 
     @if ($canCreate)

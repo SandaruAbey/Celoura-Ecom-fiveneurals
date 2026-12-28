@@ -47,11 +47,13 @@
                             <label class="sf-cat-row">
                                 <input class="category-filter" type="checkbox" name="categories[]" value="{{ $category->name }}"
                                     data-auto-submit @checked(in_array($category->name, $selectedCategories))>
-                                <span class="sf-cat-row-icon">
-                                    @if ($category->icon)
+                                <span class="sf-cat-row-icon" style="color: var(--theme-color);">
+                                    @if ($category->icon_class)
+                                        <i class="{{ $category->icon_class }}" aria-hidden="true"></i>
+                                    @elseif ($category->icon)
                                         <img src="{{ asset('storage/icons/' . $category->icon) }}" alt="" loading="lazy" />
                                     @else
-                                        <img src="{{ asset($nestCatIcons[$loop->index % count($nestCatIcons)]) }}" alt="" loading="lazy" />
+                                        <i class="{{ \App\Support\CategoryIcons::fallbackForIndex($loop->index) }}" aria-hidden="true"></i>
                                     @endif
                                 </span>
                                 <span class="sf-cat-row-name">{{ $category->name }}</span>

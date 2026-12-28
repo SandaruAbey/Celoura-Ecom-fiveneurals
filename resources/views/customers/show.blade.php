@@ -12,7 +12,6 @@
 @endphp
 
 <x-app-layout>
-    <x-admin-toasts />
 
     <div class="ad-page">
         <header class="ad-page-head ad-person-top">
@@ -103,9 +102,9 @@
                                     <tr>
                                         <td class="text-nowrap">
                                             @if ($canSeeOrders)
-                                                <a class="ad-order-link stretched-link" href="{{ route('orders.show', $order->id) }}">#{{ $order->id }}</a>
+                                                <a class="ad-order-link stretched-link" href="{{ route('orders.show', $order->order_uuid) }}">{{ $order->orderNumber() }}</a>
                                             @else
-                                                <span class="ad-order-link">#{{ $order->id }}</span>
+                                                <span class="ad-order-link">{{ $order->orderNumber() }}</span>
                                             @endif
                                             <span class="ad-product-meta">{{ $order->created_at->format('j M Y') }}</span>
                                         </td>

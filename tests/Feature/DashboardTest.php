@@ -260,7 +260,7 @@ class DashboardTest extends TestCase
             ->assertSee('Rs 1,234.50')
             ->assertSee('adSalesChart')
             ->assertSee('Alba Cinnamon')
-            ->assertSee('#'.$order->id);
+            ->assertSee($order->orderNumber());
     }
 
     public function test_a_role_without_order_rights_does_not_see_sales(): void

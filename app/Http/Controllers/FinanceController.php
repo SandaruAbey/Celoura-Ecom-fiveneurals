@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Currency;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Product;
 use App\Support\CsvExporter;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -62,6 +62,31 @@ class FinanceController extends Controller
             'summary' => $summary,
             'products' => $products,
             'currency' => Currency::base(),
+        ]);
+    }
+
+    public function invoices(Request $request): View
+    {
+        $request->validate(['number' => ['nullable', 'string', 'max:80']]);
+        $number = trim((string) $request->query('number', ''));
+        $orders = Order::with(['customerInfo', 'user'])->latest('id');
+        if ($number !== '') {
+            $orders->matchingReference($number);
+        }
+
+        return view('finance.invoices', ['orders' => $orders->paginate(25)->withQueryString(), 'number' => $number]);
+    }
+
+    public function document(string $reference, string $document): View
+    {
+        $order = Order::where($document.'_uuid', $reference)->firstOrFail();
+        abort_if($document === 'receipt' && ! $order->isPaid(), 404);
+        $order->load(['customerInfo', 'user', 'orderItems.product', 'orderItems.variant']);
+
+        return view('orders.receipt', [
+            'order' => $order,
+            'isReceipt' => $document === 'receipt',
+            'backUrl' => route('finance.invoices'),
         ]);
     }
 
@@ -143,36 +168,55 @@ class FinanceController extends Controller
         return [$start, $end];
     }
 
+    private function salesLines(?CarbonImmutable $start, ?CarbonImmutable $end): Builder
+    {
+        $orders = Order::sale()
+            ->when($start, fn ($q) => $q->where('created_at', '>=', $start))
+            ->when($end, fn ($q) => $q->where('created_at', '<', $end))
+            ->select('id', 'exchange_rate');
+
+        $store = DB::table('order_items as i')
+            ->joinSub($orders, 'o', 'i.order_id', '=', 'o.id')
+            ->leftJoin('products as p', 'p.id', '=', 'i.product_id')
+            ->leftJoin('product_variants as v', 'v.id', '=', 'i.product_variant_id')
+            ->selectRaw('i.product_id, i.quantity, i.total * o.exchange_rate as income,
+                COALESCE(i.unit_cost, v.purchase_price, p.purchase_price, 0) * i.quantity as spend,
+                0 as is_external');
+
+        // External prices are already in the base currency. Use the sale date, not the entry date.
+        $external = DB::table('external_sales as e')
+            ->leftJoin('products as p', 'p.id', '=', 'e.product_id')
+            ->leftJoin('product_variants as v', 'v.id', '=', 'e.product_variant_id')
+            ->when($start, fn ($q) => $q->where('e.sold_at', '>=', $start->toDateString()))
+            ->when($end, fn ($q) => $q->where('e.sold_at', '<', $end->toDateString()))
+            ->selectRaw('e.product_id, e.quantity, e.total_amount as income,
+                COALESCE(e.unit_cost, v.purchase_price, p.purchase_price, 0) * e.quantity as spend,
+                1 as is_external');
+
+        return DB::query()->fromSub($store->unionAll($external), 'sales');
+    }
+
     /**
      * @return array<string, mixed>
      */
     private function summaryStats(?CarbonImmutable $start, ?CarbonImmutable $end): array
     {
-        $saleOrderIds = Order::sale()
-            ->when($start, fn ($q) => $q->where('created_at', '>=', $start))
-            ->when($end, fn ($q) => $q->where('created_at', '<', $end))
-            ->select('id');
-
-        $totals = OrderItem::query()
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->leftJoin('products', 'products.id', '=', 'order_items.product_id')
-            ->leftJoin('product_variants', 'product_variants.id', '=', 'order_items.product_variant_id')
-            ->whereIn('order_items.order_id', $saleOrderIds)
-            ->selectRaw('
-                COALESCE(SUM(order_items.total * orders.exchange_rate), 0) as item_income,
-                COALESCE(SUM(COALESCE(order_items.unit_cost, product_variants.purchase_price, products.purchase_price, 0) * order_items.quantity), 0) as total_spend,
-                COALESCE(SUM(order_items.quantity), 0) as units_sold
-            ')
+        $totals = $this->salesLines($start, $end)
+            ->selectRaw('SUM(CASE WHEN is_external = 0 THEN income ELSE 0 END) as store_income,
+                SUM(CASE WHEN is_external = 1 THEN income ELSE 0 END) as external_income,
+                SUM(is_external) as external_count, SUM(spend) as total_spend, SUM(quantity) as units_sold')
             ->first();
 
-        $grossOrderIncome = (float) Order::sale()
+        $orders = Order::sale()
             ->when($start, fn ($q) => $q->where('created_at', '>=', $start))
             ->when($end, fn ($q) => $q->where('created_at', '<', $end))
-            ->selectRaw('COALESCE(SUM(total_amount * exchange_rate), 0) as total')
-            ->value('total');
+            ->selectRaw('COUNT(*) as orders_count, SUM(total_amount * exchange_rate) as gross_income')
+            ->first();
 
-        $totalSpend = (float) ($totals->total_spend ?? 0);
-        $totalIncome = $grossOrderIncome > 0 ? $grossOrderIncome : (float) ($totals->item_income ?? 0);
+        // Keep delivery charges in store income without counting the same items twice.
+        $totalSpend = (float) $totals->total_spend;
+        $storeIncome = $orders->gross_income > 0 ? $orders->gross_income : $totals->store_income;
+        $totalIncome = (float) $storeIncome + (float) $totals->external_income;
         $netProfit = $totalIncome - $totalSpend;
         $margin = $totalIncome > 0 ? round(($netProfit / $totalIncome) * 100, 1) : 0.0;
 
@@ -180,18 +224,14 @@ class FinanceController extends Controller
             ->selectRaw('COALESCE(SUM(CAST(available_qty AS DECIMAL(12,2)) * COALESCE(purchase_price, 0)), 0) as val')
             ->value('val');
 
-        $ordersCount = (int) Order::sale()
-            ->when($start, fn ($q) => $q->where('created_at', '>=', $start))
-            ->when($end, fn ($q) => $q->where('created_at', '<', $end))
-            ->count();
-
         return [
             'total_income' => $totalIncome,
             'total_spend' => $totalSpend,
             'net_profit' => $netProfit,
             'margin' => $margin,
             'units_sold' => (int) ($totals->units_sold ?? 0),
-            'orders_count' => $ordersCount,
+            'orders_count' => (int) $orders->orders_count,
+            'external_count' => (int) $totals->external_count,
             'inventory_value' => $inventoryValue,
         ];
     }
@@ -203,22 +243,11 @@ class FinanceController extends Controller
         ?int $categoryId,
         string $sort
     ) {
-        $saleOrdersSub = Order::sale()
-            ->when($start, fn ($q) => $q->where('created_at', '>=', $start))
-            ->when($end, fn ($q) => $q->where('created_at', '<', $end))
-            ->select('id', 'exchange_rate');
-
-        $salesAgg = DB::table('order_items')
-            ->joinSub($saleOrdersSub, 'so', fn ($join) => $join->on('order_items.order_id', '=', 'so.id'))
-            ->leftJoin('products as p_cost', 'p_cost.id', '=', 'order_items.product_id')
-            ->leftJoin('product_variants as pv_cost', 'pv_cost.id', '=', 'order_items.product_variant_id')
-            ->groupBy('order_items.product_id')
-            ->selectRaw('
-                order_items.product_id,
-                SUM(order_items.quantity) as units_sold,
-                SUM(order_items.total * so.exchange_rate) as total_income,
-                SUM(COALESCE(order_items.unit_cost, pv_cost.purchase_price, p_cost.purchase_price, 0) * order_items.quantity) as total_spend
-            ');
+        $salesAgg = $this->salesLines($start, $end)
+            ->groupBy('product_id')
+            ->selectRaw('product_id, SUM(quantity) as units_sold,
+                SUM(CASE WHEN is_external = 1 THEN quantity ELSE 0 END) as external_units,
+                SUM(income) as total_income, SUM(spend) as total_spend');
 
         $query = Product::query()
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
@@ -232,6 +261,7 @@ class FinanceController extends Controller
                 CAST(products.available_qty AS DECIMAL(12,0)) as available_qty,
                 categories.name as category_name,
                 COALESCE(sa.units_sold, 0) as units_sold,
+                COALESCE(sa.external_units, 0) as external_units,
                 COALESCE(sa.total_income, 0) as total_income,
                 COALESCE(sa.total_spend, 0) as total_spend,
                 (COALESCE(sa.total_income, 0) - COALESCE(sa.total_spend, 0)) as net_profit,

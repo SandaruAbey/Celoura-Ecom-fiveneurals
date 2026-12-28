@@ -1,139 +1,73 @@
 @php
-    $selectedCategory = (array) request('categories', []);
-    $selectedCategory = count($selectedCategory) === 1 ? reset($selectedCategory) : null;
     $isStaff = auth()->check() && ! auth()->user()->hasRole('user');
     $isCustomer = auth()->check() && auth()->user()->hasRole('user');
     $phoneHref = $config?->support_phone ? 'tel:' . preg_replace('/[^0-9+]/', '', $config->support_phone) : null;
-    $nestCatIcons = [
-        'assets/nest/imgs/theme/icons/category-1.svg',
-        'assets/nest/imgs/theme/icons/category-2.svg',
-        'assets/nest/imgs/theme/icons/category-3.svg',
-        'assets/nest/imgs/theme/icons/category-4.svg',
-        'assets/nest/imgs/theme/icons/category-5.svg',
-        'assets/nest/imgs/theme/icons/category-6.svg',
-        'assets/nest/imgs/theme/icons/category-7.svg',
-        'assets/nest/imgs/theme/icons/category-8.svg',
-        'assets/nest/imgs/theme/icons/category-9.svg',
-        'assets/nest/imgs/theme/icons/category-10.svg',
-    ];
+    $supportEmail = $config?->support_email ?: 'celoura.rc@gmail.com';
+    $megaMenuBanner = \App\Models\StorefrontPromo::activeByGroup()->get('mega_menu')?->first();
+    $logoSrc = brand()->storefrontLogoUrl();
+    $miniCartTotal = $miniCartItems->sum(fn ($item) => (float) ($item->price ?? $item->product?->sellingPrice() ?? 0) * (int) $item->quantity);
 @endphp
 
-<header class="header-area header-style-1 header-height-2 no-print">
-    <!-- Top Info Bar (Desktop) -->
-    <div class="header-top header-top-ptb-1 d-none d-lg-block">
+<header class="header no-print">
+    <!-- Header Top -->
+    <div class="header-top">
         <div class="container">
-            <div class="row align-items-center">
-                <div class="col-xl-3 col-lg-4">
-                    <div class="header-info">
-                        <ul>
-                            <li><a href="{{ route('about') }}">About Us</a></li>
-                            <li><a href="{{ $isCustomer ? route('my.profile') : ($isStaff ? route('dashboard') : route('login')) }}">My Account</a></li>
-                            @if ($isCustomer)
-                                <li><a href="{{ route('my.orders') }}">Order Tracking</a></li>
-                            @endif
-                            <li><a href="{{ route('contact') }}">Contact</a></li>
-                        </ul>
+            <div class="header-top-wrapper">
+                <div class="row align-items-center">
+                    <div class="col-12 col-md-6 col-lg-6 col-xl-5">
+                        <div class="header-top-left">
+                            <ul class="header-top-list">
+                                <li>
+                                    <a href="mailto:{{ $supportEmail }}">
+                                        <i class="fa-regular fa-envelope me-1"></i><span class="support-email-address">{{ $supportEmail }}</span><span class="support-email-label">Email</span>
+                                    </a>
+                                </li>
+                                @if ($config?->support_phone)
+                                    <li>
+                                        <a href="{{ $phoneHref }}">
+                                            <i class="fa-solid fa-headset me-1"></i>{{ $config->support_phone }}
+                                        </a>
+                                    </li>
+                                @endif
+                                <li class="help d-none d-xl-inline-block">
+                                    <a href="{{ route('contact') }}">
+                                        <i class="fa-regular fa-circle-question me-1"></i>Need Help?
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-                <div class="col-xl-5 col-lg-4">
-                    <div class="text-center">
-                        <span class="text-brand fw-600">100% Secure delivery &bull; Fresh arrivals daily at Vendra</span>
-                    </div>
-                </div>
-                <div class="col-xl-4 col-lg-4">
-                    <div class="header-info header-info-right">
-                        <ul>
-                            @if ($config?->support_phone)
-                                <li>Need help? Call Us: <a href="{{ $phoneHref }}"><strong class="text-brand">{{ $config->support_phone }}</strong></a></li>
-                            @endif
-                            <li>@include('layouts.partials.currency-switcher', ['place' => 'bar'])</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Middle Bar: Logo, Search, Actions (Desktop) -->
-    <div class="header-middle header-middle-ptb-1 d-none d-lg-block">
-        <div class="container">
-            <div class="header-wrap">
-                <div class="logo logo-width-1">
-                    <a href="/" class="vendra-brand-link" aria-label="Vendra Home">
-                        <img class="vendra-brand-mark" src="{{ brand()->storefrontLogoUrl() }}" alt="Vendra" />
-                        <span class="vendra-brand-text-wrap">
-                            <span class="vendra-brand-name">Vendra</span>
-                            <span class="vendra-brand-tag">Smart Commerce</span>
-                        </span>
-                    </a>
-                </div>
-                <div class="header-right">
-                    <div class="search-style-2 search-container">
-                        <form method="GET" action="{{ route('search') }}" role="search">
-                            <select class="vendra-search-cat" id="sfSearchCategorySelect" aria-label="Filter by category" @if ($selectedCategory) name="categories[]" @endif>
-                                <option value="">All Categories</option>
-                                @foreach ($navCategories as $navCategory)
-                                    <option value="{{ $navCategory->name }}" @selected($selectedCategory === $navCategory->name)>{{ $navCategory->name }}</option>
-                                @endforeach
-                            </select>
-                            <input type="search" name="q" id="searchInput"
-                                value="{{ is_string(request('q')) ? request('q') : '' }}"
-                                placeholder="Search for items..." aria-label="Search products" autocomplete="off" />
-                            <button type="submit" class="vendra-search-submit" aria-label="Search">
-                                <i class="fi-rs-search"></i>
-                            </button>
-                        </form>
-                        <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
-                    </div>
-
-                    <div class="header-action-right">
-                        <div class="header-action-2">
-                            <div class="header-action-icon-2">
-                                <a class="mini-cart-icon" href="{{ route('cart') }}" aria-label="Cart">
-                                    <img alt="Cart" src="{{ asset('assets/nest/imgs/theme/icons/icon-cart.svg') }}" />
-                                    <span class="pro-count blue" id="cartCount" data-cart-badge @if ($cartItemCount < 1) hidden @endif>{{ $cartItemCount }}</span>
-                                </a>
-                                <a href="{{ route('cart') }}"><span class="lable">Cart</span></a>
-                                @unless ($isStaff)
-                                    <div class="cart-dropdown-wrap cart-dropdown-hm2" id="sfMiniCart">
-                                        @include('layouts.partials.mini-cart')
-                                    </div>
-                                @endunless
-                            </div>
-
-                            <div class="header-action-icon-2">
-                                <a href="{{ $isCustomer ? route('my.profile') : ($isStaff ? route('dashboard') : route('login')) }}" aria-label="Account">
-                                    <img alt="Account" src="{{ asset('assets/nest/imgs/theme/icons/icon-user.svg') }}" />
-                                </a>
-                                <a href="{{ $isCustomer ? route('my.profile') : ($isStaff ? route('dashboard') : route('login')) }}">
-                                    <span class="lable ml-0">Account</span>
-                                </a>
-                                <div class="cart-dropdown-wrap cart-dropdown-hm2 account-dropdown">
-                                    @auth
-                                        <p class="account-user-heading">{{ auth()->user()->name }}</p>
-                                        <ul>
-                                            @if ($isStaff)
-                                                <li><a href="{{ route('dashboard') }}"><i class="fi fi-rs-settings-sliders mr-10"></i>Dashboard</a></li>
-                                            @endif
-                                            @if ($isCustomer)
-                                                <li><a href="{{ route('my.profile') }}"><i class="fi fi-rs-user mr-10"></i>My Account</a></li>
-                                                <li><a href="{{ route('my.orders') }}"><i class="fi fi-rs-location-alt mr-10"></i>Order Tracking</a></li>
-                                            @endif
-                                            <li>
-                                                <form method="POST" action="{{ route('logout') }}">
-                                                    @csrf
-                                                    <button type="submit"><i class="fi fi-rs-sign-out mr-10"></i>Sign out</button>
-                                                </form>
-                                            </li>
-                                        </ul>
+                    <div class="col-12 col-md-6 col-lg-6 col-xl-7">
+                        <div class="header-top-right">
+                            <ul class="header-top-list">
+                                <li>
+                                    @if ($isCustomer)
+                                        <a href="{{ route('my.profile') }}"><i class="fa-regular fa-user me-1"></i>{{ auth()->user()->name }}</a>
+                                    @elseif ($isStaff)
+                                        <a href="{{ route('dashboard') }}"><i class="fa-solid fa-gauge-high me-1"></i>Dashboard</a>
                                     @else
-                                        <ul>
-                                            <li><a href="{{ route('login') }}"><i class="fi fi-rs-user mr-10"></i>Login</a></li>
-                                            <li><a href="{{ route('register') }}"><i class="fi fi-rs-user-add mr-10"></i>Register</a></li>
-                                        </ul>
-                                    @endauth
-                                </div>
-                            </div>
+                                        <a href="{{ route('login') }}"><i class="fa-solid fa-right-to-bracket me-1"></i>Login</a>
+                                    @endif
+                                </li>
+                                <li>@include('layouts.partials.currency-switcher', ['place' => 'bar'])</li>
+                                <li class="social d-none d-md-inline-block">
+                                    <div class="header-top-social">
+                                        <span>Follow Us:</span>
+                                        @if ($config?->facebook_url)
+                                            <a href="{{ $config->facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                                        @endif
+                                        @if ($config?->instagram_url)
+                                            <a href="{{ $config->instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                                        @endif
+                                        @if ($config?->twitter_url)
+                                            <a href="{{ $config->twitter_url }}" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+                                        @endif
+                                        @if ($config?->whatsapp_number)
+                                            <a href="https://wa.me/{{ $config->whatsapp_number }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                                        @endif
+                                    </div>
+                                </li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -141,209 +75,204 @@
         </div>
     </div>
 
-    <!-- Bottom Sticky Navigation Bar (Desktop + Mobile Header Bar) -->
-    <div class="header-bottom header-bottom-bg-color sticky-bar" id="sfNav">
-        <div class="container">
-            <div class="header-wrap header-space-between position-relative">
-                <!-- Mobile Burger (Left) -->
-                <div class="header-action-icon-2 d-block d-lg-none">
-                    <button type="button" class="burger-icon burger-icon-white border-0 bg-transparent p-0"
-                        data-mobile-menu-open aria-label="Open menu">
-                        <span class="burger-icon-top"></span>
-                        <span class="burger-icon-mid"></span>
-                        <span class="burger-icon-bottom"></span>
+    <!-- Main Navigation -->
+    <div class="main-navigation" id="celouraMainNav">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container position-relative">
+                <a class="navbar-brand celoura-brand-link" href="{{ url('/') }}" aria-label="CelouraOnline Home">
+                    <img src="{{ $logoSrc }}" alt="CelouraOnline — Beauty, Style, Everyday Luxury" class="celoura-brand-logo" />
+                </a>
+
+                <div class="mobile-menu-right d-flex d-lg-none align-items-center gap-2">
+                    <div class="mobile-menu-btn d-flex align-items-center gap-2">
+                        <a href="#" class="nav-right-link js-open-search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
+                        @unless ($isStaff)
+                            <a href="{{ route('cart') }}" class="nav-right-link" aria-label="Shopping Cart">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                                <span data-cart-count data-cart-badge @if ($cartItemCount < 1) hidden @endif>{{ $cartItemCount }}</span>
+                            </a>
+                        @endunless
+                    </div>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
+                        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
                     </button>
                 </div>
 
-                <!-- Mobile Centered Vendra Logo -->
-                <div class="logo logo-width-1 d-block d-lg-none">
-                    <a href="/" class="vendra-brand-link" aria-label="Vendra Home">
-                        <img class="vendra-brand-mark" src="{{ brand()->storefrontLogoUrl() }}" alt="Vendra" />
-                        <span class="vendra-brand-name">Vendra</span>
-                    </a>
-                </div>
-
-                <!-- Desktop Nav -->
-                <div class="header-nav d-none d-lg-flex">
-                    <div class="main-categori-wrap d-none d-lg-block">
-                        <a class="categories-button-active" href="#" id="sfBrowseToggle" aria-expanded="false">
-                            <span class="fi-rs-apps"></span> <span class="et">Browse</span> All Categories
-                            <i class="fi-rs-angle-down"></i>
+                <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+                    <div class="offcanvas-header">
+                        <a href="{{ url('/') }}" class="celoura-brand-link" id="offcanvasNavbarLabel">
+                            <img src="{{ $logoSrc }}" alt="CelouraOnline" style="height: 62px; width: auto;" />
                         </a>
-                        <div class="categories-dropdown-wrap categories-dropdown-active-large font-heading" id="sfBrowseDropdown">
-                            <div class="categori-dropdown-inner" id="sfBrowseGrid">
-                                @forelse ($navCategories as $navCategory)
-                                    <a class="@if ($loop->index >= 10) is-extra @endif"
-                                        href="{{ route('category.filter', $navCategory->slug) }}">
-                                        @if ($navCategory->icon)
-                                            <img src="{{ asset('storage/icons/' . $navCategory->icon) }}" alt="" />
-                                        @else
-                                            <img src="{{ asset($nestCatIcons[$loop->index % count($nestCatIcons)]) }}" alt="" />
-                                        @endif
-                                        <span>{{ $navCategory->name }}</span>
-                                    </a>
-                                @empty
-                                    <p class="mb-0 text-muted font-sm">Categories are coming soon.</p>
-                                @endforelse
-                            </div>
-                            @if ($navCategories->count() > 10)
-                                <button type="button" class="more_categories" id="sfBrowseMore">
-                                    <i class="fi-rs-plus-small"></i>
-                                    <span>Show more...</span>
-                                </button>
-                            @else
-                                <a class="more_categories" href="{{ route('categories.frontend') }}">
-                                    <i class="fi-rs-apps"></i>
-                                    <span>View all categories</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                    </div>
+                    <div class="offcanvas-body">
+                        <ul class="navbar-nav justify-content-end flex-grow-1 pe-lg-4">
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}">Home</a>
+                            </li>
+
+                            <li class="nav-item mega-menu dropdown">
+                                <a class="nav-link dropdown-toggle {{ request()->is('category*', 'categories*') ? 'active' : '' }}" href="{{ route('categories.frontend') }}" data-bs-toggle="dropdown">
+                                    All Categories
                                 </a>
+                                <div class="dropdown-menu fade-down">
+                                    <div class="mega-content">
+                                        <div class="container-fluid px-lg-0">
+                                            <div class="row g-3">
+                                                <div class="col-12 col-lg-8">
+                                                    <h5 class="mega-menu-title">Shop by Category</h5>
+                                                    <div class="row g-2 celoura-nav-categories">
+                                                        @foreach ($navCategories as $navCat)
+                                                            <div class="col-12 col-lg-4">
+                                                                <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded" href="{{ route('category.filter', $navCat->slug) }}">
+                                                                    @if ($navCat->icon_class)
+                                                                        <i class="{{ $navCat->icon_class }} text-primary" style="color: var(--theme-color) !important; width: 18px; text-align: center;"></i>
+                                                                    @elseif ($navCat->icon)
+                                                                        <img src="{{ asset('storage/icons/' . $navCat->icon) }}" alt="" style="width: 18px; height: 18px; object-fit: contain;" />
+                                                                    @else
+                                                                        <i class="{{ \App\Support\CategoryIcons::fallbackForIndex($loop->index) }}" style="color: var(--theme-color); width: 18px; text-align: center;"></i>
+                                                                    @endif
+                                                                    <span>{{ $navCat->name }}</span>
+                                                                </a>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                    <div class="mt-3">
+                                                        <a href="{{ route('categories.frontend') }}" class="small fw-bold" style="color: var(--theme-color);">
+                                                            View All Categories <i class="fa-solid fa-arrow-right ms-1"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                @if ($megaMenuBanner)
+                                                    <div class="col-12 col-lg-4 d-none d-lg-block">
+                                                        <div class="mega-menu-img">
+                                                            <a href="{{ $megaMenuBanner->link_url ?: route('search') }}">
+                                                                <img src="{{ $megaMenuBanner->imageUrl() }}" alt="{{ $megaMenuBanner->title ?: 'Featured Gifts' }}" class="rounded-3 w-100" style="max-height: 240px; object-fit: cover;">
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('search*') && ! request('deals') ? 'active' : '' }}" href="{{ route('search') }}">Shop</a>
+                            </li>
+
+                            @if ($hasActiveDeals)
+                                <li class="nav-item">
+                                    <a class="nav-link {{ request('deals') ? 'active' : '' }}" href="{{ route('search', ['deals' => 1]) }}">
+                                        <i class="fa-solid fa-fire me-1" style="color: var(--theme-color);"></i>Hot Deals
+                                    </a>
+                                </li>
                             @endif
-                        </div>
-                    </div>
 
-                    <div class="main-menu main-menu-padding-1 main-menu-lh-2 d-none d-lg-block font-heading">
-                        <nav aria-label="Main navigation">
-                            <ul>
-                                @if ($hasActiveDeals)
-                                    <li class="hot-deals">
-                                        <img src="{{ asset('assets/nest/imgs/theme/icons/icon-hot.svg') }}" alt="hot deals" />
-                                        <a class="@if (request()->boolean('deals')) active @endif" href="{{ route('search', ['deals' => 1]) }}">Deals</a>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('about') ? 'active' : '' }}" href="{{ route('about') }}">About</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Contact</a>
+                            </li>
+
+                            @if ($isCustomer)
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle {{ request()->is('my-*') ? 'active' : '' }}" href="#" data-bs-toggle="dropdown">Account</a>
+                                    <ul class="dropdown-menu fade-down">
+                                        <li><a class="dropdown-item" href="{{ route('my.profile') }}"><i class="fa-regular fa-user me-2"></i>My Profile</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('my.orders') }}"><i class="fa-solid fa-box me-2"></i>My Orders</a></li>
+                                        <li>
+                                            <form method="POST" action="{{ route('logout') }}">
+                                                @csrf
+                                                <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </li>
+                            @endif
+                        </ul>
+
+                        <!-- Right Action Icons -->
+                        <div class="nav-right d-none d-lg-flex">
+                            <ul class="nav-right-list">
+                                <li>
+                                    <a href="#" class="list-link js-open-search" aria-label="Search products" title="Search">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ $isCustomer ? route('my.profile') : ($isStaff ? route('dashboard') : route('login')) }}" class="list-link" aria-label="Account" title="Account">
+                                        <i class="fa-regular fa-user"></i>
+                                    </a>
+                                </li>
+                                @unless ($isStaff)
+                                    <li class="dropdown-cart">
+                                        <a href="{{ route('cart') }}" class="list-link shop-cart" aria-label="Shopping Bag" title="Cart">
+                                            <i class="fa-solid fa-bag-shopping"></i>
+                                            <span data-cart-count data-cart-badge @if ($cartItemCount < 1) hidden @endif>{{ $cartItemCount }}</span>
+                                        </a>
+                                        <div class="dropdown-cart-menu">
+                                            <div class="dropdown-cart-header">
+                                                <span>{{ $cartItemCount }} {{ \Illuminate\Support\Str::plural('Item', $cartItemCount) }}</span>
+                                                <a href="{{ route('cart') }}">View Cart</a>
+                                            </div>
+                                            @if ($miniCartItems->isEmpty())
+                                                <div class="p-3 text-center text-muted small">Your shopping bag is empty.</div>
+                                            @else
+                                                <ul class="dropdown-cart-list">
+                                                    @foreach ($miniCartItems->take(4) as $cItem)
+                                                        @if ($cItem->product)
+                                                            <li>
+                                                                <div class="dropdown-cart-item">
+                                                                    <div class="cart-img">
+                                                                        <a href="{{ route('product.show', $cItem->product->id) }}">
+                                                                            <img src="{{ $cItem->product->image ? asset('storage/products/' . $cItem->product->image) : asset('assets/img/no-product.png') }}" alt="{{ $cItem->product->name }}">
+                                                                        </a>
+                                                                    </div>
+                                                                    <div class="cart-info">
+                                                                        <h4><a href="{{ route('product.show', $cItem->product->id) }}">{{ \Illuminate\Support\Str::limit($cItem->product->name, 26) }}</a></h4>
+                                                                        <p class="cart-qty">{{ $cItem->quantity }}x - <span class="cart-amount">{{ money()->show($cItem->price ?? $cItem->product->sellingPrice()) }}</span></p>
+                                                                    </div>
+                                                                </div>
+                                                            </li>
+                                                        @endif
+                                                    @endforeach
+                                                </ul>
+                                                <div class="dropdown-cart-bottom">
+                                                    <div class="dropdown-cart-total">
+                                                        <span>Total</span>
+                                                        <span class="total-amount">{{ money()->show($miniCartTotal) }}</span>
+                                                    </div>
+                                                    <a href="{{ route('cart.checkout') }}" class="theme-btn w-100 justify-content-center">Checkout</a>
+                                                </div>
+                                            @endif
+                                        </div>
                                     </li>
-                                @endif
-                                <li><a class="@if (request()->is('/')) active @endif" href="/">Home</a></li>
-                                <li><a class="@if (request()->is('about')) active @endif" href="{{ route('about') }}">About</a></li>
-                                <li><a class="@if ((request()->is('search*') && ! request()->boolean('deals')) || request()->is('product/*', 'category/*')) active @endif" href="{{ route('search') }}">Shop</a></li>
-                                <li><a class="@if (request()->is('categories/list')) active @endif" href="{{ route('categories.frontend') }}">Categories</a></li>
-                                @if ($isCustomer)
-                                    <li><a class="@if (request()->is('my-orders*')) active @endif" href="{{ route('my.orders') }}">My Orders</a></li>
-                                @endif
-                                @if ($isStaff)
-                                    <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                @endif
-                                <li><a class="@if (request()->is('contact')) active @endif" href="{{ route('contact') }}">Contact</a></li>
+                                @endunless
                             </ul>
-                        </nav>
-                    </div>
-                </div>
-
-                <!-- Desktop Support Hotline -->
-                @if ($phoneHref)
-                    <div class="hotline d-none d-lg-flex">
-                        <img src="{{ asset('assets/nest/imgs/theme/icons/icon-headphone.svg') }}" alt="hotline" />
-                        <p><a href="{{ $phoneHref }}" class="text-brand">{{ $config->support_phone }}</a><span>Customer Support</span></p>
-                    </div>
-                @endif
-
-                <!-- Mobile Right Actions (Account + Cart) -->
-                <div class="header-action-right d-block d-lg-none">
-                    <div class="header-action-2">
-                        <div class="header-action-icon-2">
-                            <a href="{{ $isCustomer ? route('my.profile') : ($isStaff ? route('dashboard') : route('login')) }}" aria-label="Account">
-                                <img alt="Account" src="{{ asset('assets/nest/imgs/theme/icons/icon-user.svg') }}" />
-                            </a>
-                        </div>
-                        <div class="header-action-icon-2">
-                            <a class="mini-cart-icon" href="{{ route('cart') }}" aria-label="Cart">
-                                <img alt="Cart" src="{{ asset('assets/nest/imgs/theme/icons/icon-cart.svg') }}" />
-                                <span class="pro-count white" data-cart-badge @if ($cartItemCount < 1) hidden @endif>{{ $cartItemCount }}</span>
-                            </a>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </nav>
     </div>
 </header>
 
-<!-- Mobile Slide-Out Menu Drawer -->
-<div class="mobile-header-overlay no-print" id="sfMobileOverlay"></div>
-<div class="mobile-header-active mobile-header-wrapper-style no-print" id="sfMobileDrawer">
-    <div class="mobile-header-wrapper-inner">
-        <div class="mobile-header-top">
-            <div class="mobile-header-logo">
-                <a href="/" class="vendra-brand-link">
-                    <img class="vendra-brand-mark" src="{{ brand()->storefrontLogoUrl() }}" alt="Vendra" />
-                    <span class="vendra-brand-name">Vendra</span>
-                </a>
+<!-- Search Popup -->
+<div class="search-popup no-print" id="celouraSearchPopup" role="dialog" aria-label="Search CelouraOnline">
+    <button type="button" class="close-search js-close-search" aria-label="Close search"><i class="fa-solid fa-xmark"></i></button>
+    <div class="search-popup-inner search-container">
+        <form action="{{ route('search') }}" method="GET" role="search">
+            <div class="form-group">
+                <input type="search" name="q" id="searchInput" class="form-control"
+                    value="{{ is_string(request('q')) ? request('q') : '' }}"
+                    placeholder="Search gift boxes, fancy items, women's jewelry, handbags..." autocomplete="off" required />
+                <button type="submit" aria-label="Submit search"><i class="fa-solid fa-magnifying-glass"></i></button>
             </div>
-            <div class="mobile-menu-close close-style-wrap close-style-position-inherit">
-                <button type="button" class="close-style search-close" data-mobile-menu-close aria-label="Close menu">
-                    <i class="icon-top"></i>
-                    <i class="icon-bottom"></i>
-                </button>
-            </div>
-        </div>
-        <div class="mobile-header-content-area">
-            <div class="mobile-search search-style-3 mobile-header-border">
-                <form method="GET" action="{{ route('search') }}" role="search">
-                    <input type="search" name="qmobile" value="{{ is_string(request('q')) ? request('q') : (is_string(request('qmobile')) ? request('qmobile') : '') }}" placeholder="Search for items..." aria-label="Search products" />
-                    <button type="submit" aria-label="Search"><i class="fi-rs-search"></i></button>
-                </form>
-            </div>
-
-            <div class="mobile-menu-wrap mobile-header-border">
-                <nav aria-label="Mobile navigation">
-                    <ul class="mobile-menu font-heading">
-                        <li><a class="@if (request()->is('/')) active @endif" href="/">Home</a></li>
-                        <li><a class="@if (request()->is('search*')) active @endif" href="{{ route('search') }}">Shop All Products</a></li>
-                        <li><a class="@if (request()->is('categories/list')) active @endif" href="{{ route('categories.frontend') }}">Categories</a></li>
-                        @if ($hasActiveDeals)
-                            <li><a class="@if (request()->boolean('deals')) active @endif" href="{{ route('search', ['deals' => 1]) }}">Hot Deals</a></li>
-                        @endif
-                        <li><a class="@if (request()->is('cart*')) active @endif" href="{{ route('cart') }}">Cart ({{ $cartItemCount }})</a></li>
-                        <li><a class="@if (request()->is('about')) active @endif" href="{{ route('about') }}">About Us</a></li>
-                        <li><a class="@if (request()->is('contact')) active @endif" href="{{ route('contact') }}">Contact</a></li>
-                        @auth
-                            @if ($isStaff)
-                                <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                            @endif
-                            @if ($isCustomer)
-                                <li><a class="@if (request()->is('my-profile*')) active @endif" href="{{ route('my.profile') }}">My Account</a></li>
-                                <li><a class="@if (request()->is('my-orders*')) active @endif" href="{{ route('my.orders') }}">My Orders</a></li>
-                            @endif
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="mobile-logout-btn">Sign out</button>
-                                </form>
-                            </li>
-                        @else
-                            <li><a href="{{ route('login') }}">Log In</a></li>
-                            <li><a href="{{ route('register') }}">Register</a></li>
-                        @endauth
-                    </ul>
-                </nav>
-            </div>
-
-            @if ($navCategories->isNotEmpty())
-                <div class="mobile-header-border pb-15 mb-15">
-                    <h6 class="mb-10">Shop by Category</h6>
-                    <div class="d-flex flex-wrap gap-2">
-                        @foreach ($navCategories->take(10) as $navCategory)
-                            <a href="{{ route('category.filter', $navCategory->slug) }}" class="badge bg-light text-dark border fw-600 px-3 py-2 text-decoration-none">
-                                {{ $navCategory->name }}
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
-            <div class="mobile-header-info-wrap">
-                <div class="single-mobile-header-info">
-                    @include('layouts.partials.currency-switcher', ['place' => 'header'])
-                </div>
-                @if ($phoneHref)
-                    <div class="single-mobile-header-info">
-                        <a href="{{ $phoneHref }}"><i class="fi-rs-headphones"></i> {{ $config->support_phone }}</a>
-                    </div>
-                @endif
-                @if ($config?->support_email)
-                    <div class="single-mobile-header-info">
-                        <a href="mailto:{{ $config->support_email }}"><i class="fi-rs-envelope"></i> {{ $config->support_email }}</a>
-                    </div>
-                @endif
-            </div>
-
-            <div class="site-copyright mt-20">&copy; {{ date('Y') }} Vendra. All rights reserved.</div>
-        </div>
+        </form>
+        <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
     </div>
 </div>

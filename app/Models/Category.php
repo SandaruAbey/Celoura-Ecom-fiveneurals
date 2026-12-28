@@ -11,6 +11,7 @@ class Category extends Model
         'slug',
         'description',
         'icon',
+        'icon_class',
         'is_active',
         'created_by',
     ];

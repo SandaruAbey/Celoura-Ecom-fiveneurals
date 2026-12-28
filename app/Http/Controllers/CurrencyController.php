@@ -16,7 +16,7 @@ class CurrencyController extends Controller
 {
     public function index()
     {
-        $currencies = Currency::query()->orderByDesc('is_base')->orderBy('position')->orderBy('id')->get();
+        $currencies = Currency::query()->orderByDesc('is_base')->orderBy('position')->orderBy('id')->paginate(20)->withQueryString();
         $orderCounts = Order::query()->selectRaw('currency, COUNT(*) as orders')->groupBy('currency')->pluck('orders', 'currency');
 
         return view('configurations.currencies.index', [

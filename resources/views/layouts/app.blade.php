@@ -35,6 +35,7 @@
     <!-- Page CSS -->
     @stack('styles')
 
+    <link rel="stylesheet" href="{{ asset('assets/css/toasts.css') }}?v={{ filemtime(public_path('assets/css/toasts.css')) }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v={{ filemtime(public_path('assets/css/admin.css')) }}" />
 
     @php
@@ -117,6 +118,7 @@
 </head>
 
 <body>
+    <x-admin-toasts :status-messages="['profile-updated' => __('Profile saved.'), 'password-updated' => __('Password updated.')]" />
     <!-- Layout wrapper -->
     <div class="layout-wrapper layout-content-navbar">
         <div class="layout-container">
@@ -174,6 +176,33 @@
                         @endif
                     @endcan
 
+                    @can('external_sale_management')
+                        @if (systemControl()->featureEnabled('external_sales'))
+                            @can('view_external_sale_management')
+                                <li class="menu-item {{ Request::is('external-sales') || Request::is('external-sales/create') || Request::is('external-sales/*/edit') ? 'active' : '' }}">
+                                    <a href="{{ route('external-sales.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-store'></i>
+                                        <div data-i18n="Support">External Sales</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('external_sales'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
+                            @can('report_external_sale_management')
+                                <li class="menu-item {{ Request::is('external-sales/report*') ? 'active' : '' }}">
+                                    <a href="{{ route('external-sales.report') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-bar-chart-alt-2'></i>
+                                        <div data-i18n="Support">Platform Report</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('external_sales'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
+                        @endif
+                    @endcan
+
                     @can('product_management')
                         @if (systemControl()->featureEnabled('products'))
                             <li class="menu-item {{ Request::is('products*') ? 'active' : '' }}">
@@ -185,6 +214,22 @@
                                     @endunless
                                 </a>
                             </li>
+                        @endif
+                    @endcan
+
+                    @can('review_management')
+                        @if (systemControl()->featureEnabled('reviews'))
+                            @can('view_review_management')
+                                <li class="menu-item {{ Request::is('admin/reviews*') ? 'active' : '' }}">
+                                    <a href="{{ route('admin.reviews.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-comment-dots'></i>
+                                        <div data-i18n="Support">Reviews &amp; Comments</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('reviews'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
                         @endif
                     @endcan
 
@@ -251,7 +296,7 @@
                             </li>
 
                             @can('view_finance_management')
-                                <li class="menu-item {{ Request::is('finance*') ? 'active' : '' }}">
+                                <li class="menu-item {{ request()->routeIs('finance.index') ? 'active' : '' }}">
                                     <a href="{{ route('finance.index') }}" class="menu-link">
                                         <i class='menu-icon bx bx-wallet'></i>
                                         <div data-i18n="Support">Spend &amp; Income</div>
@@ -259,6 +304,9 @@
                                             <span class="ad-sidebar-off-pill ms-auto">Off</span>
                                         @endunless
                                     </a>
+                                </li>
+                                <li class="menu-item {{ request()->routeIs('finance.invoices') ? 'active' : '' }}">
+                                    <a href="{{ route('finance.invoices') }}" class="menu-link"><i class="menu-icon bx bx-receipt"></i><div>Invoices &amp; Receipts</div></a>
                                 </li>
                             @endcan
                         @endif
@@ -282,19 +330,54 @@
                         @endif
                     @endcan
 
-                    @can('search_tracking_management')
-                        @if (systemControl()->featureEnabled('search_terms'))
-                            <li class="menu-item {{ Request::is('search-trackings*') ? 'active' : '' }}">
-                                <a href="{{route('search-terms')}}" class="menu-link">
-                                    <i class='menu-icon bx bx-search-alt'></i>
-                                    <div data-i18n="Support">Search Terms</div>
-                                    @unless (systemControl()->isFeatureEnabledRaw('search_terms'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
-                                    @endunless
-                                </a>
-                            </li>
+                    @can('sales_platform_management')
+                        @if (systemControl()->featureEnabled('external_sales'))
+                            @can('view_sales_platform_management')
+                                <li class="menu-item {{ Request::is('sales-platforms*') ? 'active' : '' }}">
+                                    <a href="{{ route('sales-platforms.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-store-alt'></i>
+                                        <div data-i18n="Support">Sales Platforms</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('external_sales'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
                         @endif
                     @endcan
+
+                    @can('storefront_promo_management')
+                        @if (systemControl()->featureEnabled('storefront_promos'))
+                            @can('view_storefront_promo_management')
+                                <li class="menu-item {{ Request::is('storefront-promos*') ? 'active' : '' }}">
+                                    <a href="{{ route('storefront-promos.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bx-images'></i>
+                                        <div data-i18n="Support">Storefront Promos</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('storefront_promos'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
+                        @endif
+                    @endcan
+
+                    @can('courier_management')
+                        @if (systemControl()->featureEnabled('couriers'))
+                            @can('view_courier_management')
+                                <li class="menu-item {{ Request::is('couriers*') ? 'active' : '' }}">
+                                    <a href="{{ route('couriers.index') }}" class="menu-link">
+                                        <i class='menu-icon bx bxs-truck'></i>
+                                        <div data-i18n="Support">Courier Services</div>
+                                        @unless (systemControl()->isFeatureEnabledRaw('couriers'))
+                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        @endunless
+                                    </a>
+                                </li>
+                            @endcan
+                        @endif
+                    @endcan
+
 
                     <li class="menu-header small text-uppercase">
                         <span class="menu-header-text">SYSTEM</span>
@@ -320,9 +403,8 @@
                                 <a href="/notifications" class="menu-link">
                                     <i class='menu-icon bx bxs-bell'></i>
                                     <div data-i18n="Support">Notifications</div>
-                                    @if (count($unreadCount) > 0)
-                                        <div class="badge bg-danger rounded-pill ms-auto">{{ count($unreadCount) }}</div>
-                                    @elseif (! systemControl()->isFeatureEnabledRaw('notifications'))
+                                    <div data-unread-count class="badge bg-danger rounded-pill ms-auto" @if (!$unreadCount) hidden @endif>{{ $unreadCount }}</div>
+                                    @if (!$unreadCount && ! systemControl()->isFeatureEnabledRaw('notifications'))
                                         <span class="ad-sidebar-off-pill ms-auto">Off</span>
                                     @endif
                                 </a>
@@ -439,7 +521,7 @@
                                 <div class="ad-nav-search-wrap" data-search-url="{{ route('dashboard.search') }}">
                                     <div class="ad-nav-search d-flex align-items-center">
                                         <i class="bx bx-search" aria-hidden="true"></i>
-                                        <input type="search" id="adGlobalSearchInput" placeholder="Search orders, products, customers..." aria-label="Search dashboard" autocomplete="off" />
+                                        <input type="search" id="adGlobalSearchInput" placeholder="Search orders, invoices, receipts, products?" aria-label="Search dashboard" autocomplete="off" />
                                         <button type="button" id="adGlobalSearchClear" class="ad-nav-search-clear" aria-label="Clear search" hidden>
                                             <i class="bx bx-x" aria-hidden="true"></i>
                                         </button>
@@ -463,96 +545,18 @@
 
                                 <!-- Notification -->
                                 @can('notification_management')
-                                    <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-1 me-xl-0">
+                                    @if (systemControl()->featureEnabled('notifications'))
+                                    <li data-opened-at="{{ now()->timestamp }}" data-notification-feed="{{ route('notifications.menu') }}" class="nav-item dropdown-notifications navbar-dropdown dropdown me-1 me-xl-0">
                                         <a class="nav-link dropdown-toggle hide-arrow ad-nav-icon-btn" href="javascript:void(0);"
                                             data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Notifications" aria-label="Notifications">
                                             <i class="bx bx-bell fs-5"></i>
-                                            @if (count($unreadCount) > 0)
-                                                <span class="ad-nav-badge-dot"></span>
-                                            @endif
+                                            <span class="ad-nav-badge-dot" @if (!$unreadCount) hidden @endif></span>
                                         </a>
                                         <div class="dropdown-menu dropdown-menu-end ad-notif-dropdown">
-                                            <div class="ad-notif-head">
-                                                <div class="ad-notif-head-title">
-                                                    <span>Notifications</span>
-                                                    @if (count($unreadCount) > 0)
-                                                        <span class="ad-notif-pill">{{ count($unreadCount) }} new</span>
-                                                    @endif
-                                                </div>
-                                                @if (count($unreadCount) > 0)
-                                                    <form action="{{ route('notifications.readAll') }}" method="POST" class="m-0">
-                                                        @csrf
-                                                        <button type="submit" class="ad-notif-mark-all" title="Mark all as read">
-                                                            <i class="bx bx-check-double" aria-hidden="true"></i>
-                                                            <span>Mark all read</span>
-                                                        </button>
-                                                    </form>
-                                                @endif
-                                            </div>
-
-                                            <div class="ad-notif-list">
-                                                @forelse ($notifications as $notification)
-                                                    @php
-                                                        $senderName = $notification->data['sender']['name'] ?? 'System';
-                                                        $senderInitial = mb_strtoupper(mb_substr(trim((string) $senderName), 0, 1)) ?: 'S';
-                                                        $notifCat = $notification->data['category'] ?? 'general';
-                                                        $catIconMap = [
-                                                            'promotion' => ['bx-purchase-tag-alt', 'is-promo'],
-                                                            'announcement' => ['bx-bullhorn', 'is-announce'],
-                                                            'order' => ['bx-shopping-bag', 'is-order'],
-                                                            'system' => ['bx-shield-quarter', 'is-system'],
-                                                        ];
-                                                        $catVisual = $catIconMap[$notifCat] ?? null;
-                                                    @endphp
-                                                    <div class="ad-notif-item">
-                                                        <div class="ad-notif-avatar {{ $catVisual ? $catVisual[1] : '' }}" aria-hidden="true">
-                                                            @if ($catVisual)
-                                                                <i class="bx {{ $catVisual[0] }}"></i>
-                                                            @else
-                                                                <span>{{ $senderInitial }}</span>
-                                                            @endif
-                                                        </div>
-                                                        <div class="ad-notif-body">
-                                                            <div class="ad-notif-item-top">
-                                                                <span class="ad-notif-item-title">{{ $notification->data['title'] ?? 'Notification' }}</span>
-                                                                <span class="ad-notif-unread-dot" title="Unread"></span>
-                                                            </div>
-                                                            <p class="ad-notif-item-msg">{{ \Illuminate\Support\Str::limit($notification->data['message'] ?? '', 95, '...') }}</p>
-                                                            <div class="ad-notif-item-meta">
-                                                                <span>{{ $senderName }} · {{ $notification->created_at->diffForHumans() }}</span>
-                                                                <form action="{{ route('notifications.markAsRead', $notification->id) }}" method="POST" class="m-0">
-                                                                    @csrf
-                                                                    <button type="submit" class="ad-notif-item-read" title="Mark as read">
-                                                                        <i class="bx bx-check"></i>
-                                                                    </button>
-                                                                </form>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @empty
-                                                    <div class="ad-notif-empty">
-                                                        <div class="ad-notif-empty-icon">
-                                                            <i class="bx bx-bell-off" aria-hidden="true"></i>
-                                                        </div>
-                                                        <p class="ad-notif-empty-title">All caught up</p>
-                                                        <p class="ad-notif-empty-sub">You have no unread notifications.</p>
-                                                    </div>
-                                                @endforelse
-                                            </div>
-
-                                            <div class="ad-notif-footer">
-                                                <a href="{{ route('notifications.index') }}" class="ad-notif-footer-link">
-                                                    <span>View all notifications</span>
-                                                    <i class="bx bx-chevron-right" aria-hidden="true"></i>
-                                                </a>
-                                                @can('manual_notification_management')
-                                                    <a href="{{ route('notifications.index', ['tab' => 'compose']) }}" class="ad-notif-footer-compose" title="Send notification">
-                                                        <i class="bx bx-send" aria-hidden="true"></i>
-                                                    </a>
-                                                @endcan
-                                            </div>
+                                            @include('layouts.partials.notification-menu')
                                         </div>
                                     </li>
+                                    @endif
                                 @endcan
                                 <!--/ Notification -->
 
@@ -584,8 +588,7 @@
                                 © {{ now()->year }} {{ brand()->siteName() }}. All rights reserved.
                             </div>
                             <div>
-                                Developed by
-                                <a href="https://www.fiveneurals.com/" target="_blank" rel="noopener" class="footer-link fw-semibold">FiveNeurals</a>
+                                @include('layouts.partials.credit')
                             </div>
                         </div>
                     </footer>
@@ -779,6 +782,10 @@
     @endif
 
     <!-- Page JS -->
+    @can('notification_management')
+        <template id="new-order-toast"><x-toast type="info" /></template>
+        <script src="{{ asset('assets/js/admin-order-alerts.js') }}" defer></script>
+    @endcan
     @stack('scripts')
 </body>
 

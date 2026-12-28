@@ -233,12 +233,12 @@ class Product extends Model
 
     public function reviews()
     {
-        return $this->hasMany(Review::class)->approved()->latest();
+        return $this->hasMany(Review::class)->whereNull('parent_id')->approved()->latest();
     }
 
     public function allReviews()
     {
-        return $this->hasMany(Review::class)->latest();
+        return $this->hasMany(Review::class)->whereNull('parent_id')->latest();
     }
 
     public function getAverageRatingAttribute()

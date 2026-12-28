@@ -66,8 +66,8 @@ class PayHereService
             'return_url' => route('payment.return'),
             'cancel_url' => route('payment.cancel'),
             'notify_url' => route('payment.notify'),
-            'order_id' => $order->id,
-            'items' => 'Order #' . $order->id,
+            'order_id' => $order->order_uuid,
+            'items' => $order->orderNumber(),
             // Charged in the currency the order was placed in. The merchant account must accept it.
             'currency' => $order->currency,
             'amount' => number_format((float) $order->total_amount, 2, '.', ''),
@@ -78,7 +78,7 @@ class PayHereService
             'address' => $customerInfo->address,
             'city' => $customerInfo->city,
             'country' => $customerInfo->country,
-            'hash' => $this->generateHash($order->id, $order->total_amount, $order->currency)
+            'hash' => $this->generateHash($order->order_uuid, $order->total_amount, $order->currency)
         ];
     }
 }

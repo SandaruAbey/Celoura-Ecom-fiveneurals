@@ -20,6 +20,16 @@ class NotificationController extends Controller
         protected NotificationService $notificationService
     ) {}
 
+    public function menu(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $data = \App\View\Components\AppLayout::notificationMenu($request->user());
+
+        return response()->json([
+            'count' => $data['unreadCount'],
+            'html' => view('layouts.partials.notification-menu', $data)->render(),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
     public function index(Request $request): View
     {
         $user = $request->user();

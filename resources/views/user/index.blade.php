@@ -19,7 +19,6 @@
 @endphp
 
 <x-app-layout>
-    <x-admin-toasts />
 
     <div class="ad-page">
         <header class="ad-page-head">

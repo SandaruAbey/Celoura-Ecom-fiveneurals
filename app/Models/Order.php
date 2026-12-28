@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
@@ -54,6 +55,11 @@ class Order extends Model
         'sub_total_amount',
         'delivery_option_id',
         'delivery_option_name',
+        'courier_id',
+        'courier_name',
+        'tracking_number',
+        'courier_tracking_url',
+        'courier_notes',
         'stock_reserved',
         'cancellation_reason',
     ];
@@ -69,6 +75,16 @@ class Order extends Model
     public function paymentConfirmedBy()
     {
         return $this->belongsTo(User::class, 'payment_confirmed_by');
+    }
+
+    public function courier()
+    {
+        return $this->belongsTo(Courier::class);
+    }
+
+    public function hasTracking(): bool
+    {
+        return filled($this->courier_name) || filled($this->tracking_number) || filled($this->courier_tracking_url) || filled($this->courier_notes);
     }
 
     public function isDirectPayment(): bool
@@ -103,6 +119,62 @@ class Order extends Model
     {
         return $this->payment_status === 'paid'
             || in_array($this->payment_option, ['cash_on_delivery', 'direct_payment'], true);
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Order $order) {
+            $order->forceFill(self::newPublicReferences());
+        });
+    }
+
+    public static function newPublicReferences(): array
+    {
+        return [
+            'order_uuid' => (string) Str::uuid(),
+            'invoice_uuid' => (string) Str::uuid(),
+            'receipt_uuid' => (string) Str::uuid(),
+            'reference_code' => strtoupper(implode('-', str_split(bin2hex(random_bytes(6)), 4))),
+        ];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'order_uuid';
+    }
+
+    public function orderNumber(): string
+    {
+        return 'ORD-'.$this->reference_code;
+    }
+
+    public function invoiceNumber(): string
+    {
+        return 'INV-'.$this->reference_code;
+    }
+
+    public function receiptNumber(): string
+    {
+        return 'RCP-'.$this->reference_code;
+    }
+
+    public function scopeMatchingReference($query, string $value)
+    {
+        $value = strtoupper(trim($value));
+        if (Str::isUuid($value)) {
+            $uuid = strtolower($value);
+            return $query->where(function ($q) use ($uuid) {
+                $q->where('order_uuid', $uuid)->orWhere('invoice_uuid', $uuid)
+                    ->orWhere(fn ($receipt) => $receipt->where('receipt_uuid', $uuid)->where('payment_status', 'paid'));
+            });
+        }
+
+        if (! preg_match('/^(ORD|INV|RCP)-([A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4})$/', $value, $parts)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where('reference_code', $parts[2])
+            ->when($parts[1] === 'RCP', fn ($q) => $q->where('payment_status', 'paid'));
     }
 
     public function isPaid(): bool
