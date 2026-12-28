@@ -10,7 +10,8 @@
     <title>{{ brand()->siteName() }} | @stack('title')</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/img/branding/favicon.svg') }}" />
+    <link rel="icon" type="image/png" href="{{ asset('assets/img/branding/favicon.png') }}?v={{ filemtime(public_path('assets/img/branding/favicon.png')) }}" />
+    <link rel="apple-touch-icon" href="{{ asset('assets/img/branding/favicon.png') }}?v={{ filemtime(public_path('assets/img/branding/favicon.png')) }}" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
