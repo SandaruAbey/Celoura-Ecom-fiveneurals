@@ -116,9 +116,9 @@ class OrderManagementTest extends TestCase
             ->assertSee('Product no longer in the store')
             ->assertSee('sam@example.com')
             ->assertSee('Mark as shipped')
-            ->assertSee('ad-print-header')
-            ->assertSee('ad-order-item-num')
-            ->assertSee('ad-print-footer')
+            ->assertSee('adm-print-header')
+            ->assertSee('adm-order-item-num')
+            ->assertSee('adm-print-footer')
             ->assertSee('FiveNeurals')
             ->assertDontSee('storage/products/');
 

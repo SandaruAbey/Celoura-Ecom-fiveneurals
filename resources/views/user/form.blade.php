@@ -11,18 +11,18 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <a class="ad-back" href="{{ route('users.index') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Staff</a>
-                <h1 class="ad-page-title">{{ $editing ? $member->name : 'Invite staff' }}</h1>
+                <a class="adm-back" href="{{ route('users.index') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Staff</a>
+                <h1 class="adm-page-title">{{ $editing ? $member->name : 'Invite staff' }}</h1>
                 @if ($editing)
-                    <p class="ad-page-sub text-break">{{ $member->email }}</p>
+                    <p class="adm-page-sub text-break">{{ $member->email }}</p>
                 @endif
             </div>
         </header>
 
-        <form class="ad-form-grid" method="POST" novalidate id="adEditForm"
+        <form class="adm-form-grid" method="POST" novalidate id="adEditForm"
             data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}"
             action="{{ $editing ? route('users.update', $member->id) : route('users.store') }}">
             @csrf
@@ -30,7 +30,7 @@
                 @method('PUT')
             @endif
 
-            <div class="card ad-panel">
+            <div class="card adm-panel">
                 <div class="mb-4">
                     <label class="form-label" for="staffName">Name <span class="starRequired" aria-hidden="true">*</span></label>
                     <input class="form-control @error('name') is-invalid @enderror" type="text" id="staffName" name="name" value="{{ old('name', $member->name) }}"
@@ -79,17 +79,17 @@
                     </div>
                 </div>
 
-                <div class="ad-form-card-footer">
+                <div class="adm-form-card-footer">
                     <a class="btn btn-secondary" href="{{ route('users.index') }}">Cancel</a>
                     <button class="btn btn-primary" type="submit">{{ $editing ? 'Save changes' : 'Send invitation' }}</button>
                 </div>
             </div>
 
-            <div class="ad-form-side">
+            <div class="adm-form-side">
                 @if ($editing)
-                    <div class="card ad-panel">
-                        <h2 class="ad-panel-title mb-3">Access</h2>
-                        <dl class="ad-order-facts mb-3">
+                    <div class="card adm-panel">
+                        <h2 class="adm-panel-title mb-3">Access</h2>
+                        <dl class="adm-order-facts mb-3">
                             <div><dt>Status</dt><dd>
                                 @if ($member->is_blocked)
                                     <span class="badge bg-danger">Suspended</span>
@@ -104,7 +104,7 @@
                         </dl>
 
                         @if ($blocked)
-                            <p class="ad-panel-note mb-0">{{ $blocked }}</p>
+                            <p class="adm-panel-note mb-0">{{ $blocked }}</p>
                         @else
                             <div class="d-grid gap-2">
                                 @if ($member->invited_at && $me->can('create_user_management'))
@@ -122,9 +122,9 @@
                         @endif
                     </div>
                 @else
-                    <div class="card ad-panel">
-                        <h2 class="ad-panel-title mb-2">How invitations work</h2>
-                        <ul class="ad-invite-tips mb-0">
+                    <div class="card adm-panel">
+                        <h2 class="adm-panel-title mb-2">How invitations work</h2>
+                        <ul class="adm-invite-tips mb-0">
                             <li>
                                 <i class="bx bx-envelope" aria-hidden="true"></i>
                                 <span>An email invitation with a secure password setup link is sent right away.</span>
@@ -141,7 +141,7 @@
                         @can('role_management')
                             @if (systemControl()->featureEnabled('roles'))
                                 <div class="mt-3 pt-3 border-top">
-                                    <a class="ad-panel-link" href="{{ route('roles.index') }}">
+                                    <a class="adm-panel-link" href="{{ route('roles.index') }}">
                                         Manage roles &amp; permissions <i class="bx bx-right-arrow-alt" aria-hidden="true"></i>
                                     </a>
                                 </div>

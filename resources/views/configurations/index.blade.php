@@ -8,16 +8,16 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Configurations</h1>
-                <p class="ad-page-sub">How the store works for customers. Each section saves on its own.</p>
+                <h1 class="adm-page-title">Configurations</h1>
+                <p class="adm-page-sub">How the store works for customers. Each section saves on its own.</p>
             </div>
         </header>
 
-        <div class="ad-settings">
-            <nav class="ad-settings-nav" aria-label="Configuration sections">
+        <div class="adm-settings">
+            <nav class="adm-settings-nav" aria-label="Configuration sections">
                 <ul>
                     @foreach ($sections as $key => [$navLabel, $navIcon, $navHint])
                         <li>
@@ -36,7 +36,7 @@
                 </ul>
             </nav>
 
-            <div class="ad-settings-body">
+            <div class="adm-settings-body">
                 @include('configurations.sections.'.$section)
             </div>
         </div>
@@ -46,7 +46,7 @@
         <script src="{{ asset('assets/js/admin-forms.js') }}?v={{ filemtime(public_path('assets/js/admin-forms.js')) }}"></script>
         <script>
             // On narrow screens the menu scrolls sideways: bring the open section into view.
-            document.querySelector('.ad-settings-nav a.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+            document.querySelector('.adm-settings-nav a.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
         </script>
     @endpush
 </x-app-layout>

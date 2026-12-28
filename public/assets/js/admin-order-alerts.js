@@ -12,11 +12,11 @@
         if (!container) {
             container = document.createElement('div');
             container.id = 'toast-container';
-            container.className = 'ad-toasts dashboard-toasts';
+            container.className = 'adm-toasts dashboard-toasts';
             document.body.append(container);
         }
         const toast = document.querySelector('#new-order-toast').content.firstElementChild.cloneNode(true);
-        toast.querySelector('.ad-toast-text').textContent = title;
+        toast.querySelector('.adm-toast-text').textContent = title;
         container.append(toast);
         toast.addEventListener('hidden.bs.toast', () => toast.remove(), { once: true });
         bootstrap.Toast.getOrCreateInstance(toast).show();
@@ -32,13 +32,13 @@
             const incoming = document.createElement('template');
             incoming.innerHTML = html;
             for (const item of incoming.content.querySelectorAll('[data-notification]')) {
-                const order = item.querySelector('a.ad-notif-item-title');
+                const order = item.querySelector('a.adm-notif-item-title');
                 if (order && !seen.has(item.dataset.notification) && Number(item.dataset.created) >= Number(bell.dataset.openedAt)) {
                     announce(order.textContent);
                 }
                 seen.add(item.dataset.notification);
             }
-            bell.querySelector('.ad-nav-badge-dot').hidden = count === 0;
+            bell.querySelector('.adm-nav-badge-dot').hidden = count === 0;
             if (sidebarCount) {
                 sidebarCount.textContent = count;
                 sidebarCount.hidden = count === 0;

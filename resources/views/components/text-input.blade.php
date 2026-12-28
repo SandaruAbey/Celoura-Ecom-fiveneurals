@@ -2,9 +2,9 @@
 
 @if ($attributes->get('type') === 'password')
     {{-- Password fields get a show or hide button. --}}
-    <div class="input-group ad-password">
+    <div class="input-group adm-password">
         <input @disabled($disabled) {{ $attributes->merge(['class' => 'form-control']) }}>
-        <button class="btn btn-outline-secondary ad-password-toggle" type="button" aria-label="Show password" aria-pressed="false" @disabled($disabled)>
+        <button class="btn btn-outline-secondary adm-password-toggle" type="button" aria-label="Show password" aria-pressed="false" @disabled($disabled)>
             <i class="bx bx-show" aria-hidden="true"></i>
         </button>
     </div>
@@ -12,7 +12,7 @@
     @once
         <script>
             document.addEventListener('click', function (event) {
-                const button = event.target.closest('.ad-password-toggle');
+                const button = event.target.closest('.adm-password-toggle');
                 if (! button) {
                     return;
                 }

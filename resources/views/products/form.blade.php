@@ -11,13 +11,13 @@
     $dealValue = old('deal_ends_at', $product?->deal_ends_at?->format('Y-m-d\TH:i'));
 @endphp
 
-<form class="ad-form-grid" method="POST" enctype="multipart/form-data" novalidate id="adEditForm"
+<form class="adm-form-grid" method="POST" enctype="multipart/form-data" novalidate id="adEditForm"
     data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}" data-ad-save-label="{{ $product ? 'Save changes' : 'Add product' }}"
     action="{{ $product ? route('products.update', $product->id) : route('products.store') }}">
     @csrf
 
-    <div class="ad-form-main">
-        <div class="card ad-panel">
+    <div class="adm-form-main">
+        <div class="card adm-panel">
             <div class="mb-4">
                 <label class="form-label" for="productName">Name <span class="starRequired" aria-hidden="true">*</span></label>
                 <input class="form-control @error('name') is-invalid @enderror" type="text" id="productName" name="name" value="{{ old('name', $product->name ?? '') }}"
@@ -44,9 +44,9 @@
             </div>
         </div>
 
-        <div class="card ad-panel">
-            <h2 class="ad-panel-title mb-3">Price</h2>
-            <p class="ad-panel-note mt-0 mb-3" id="variantPriceNote" hidden>Each option below has its own price. The store shows the lowest as "From".</p>
+        <div class="card adm-panel">
+            <h2 class="adm-panel-title mb-3">Price</h2>
+            <p class="adm-panel-note mt-0 mb-3" id="variantPriceNote" hidden>Each option below has its own price. The store shows the lowest as "From".</p>
             <div class="row g-3">
                 <div class="col-sm-6" data-simple-only>
                     <label class="form-label" for="productPrice">Price <span class="starRequired" aria-hidden="true">*</span></label>
@@ -102,16 +102,16 @@
 
         @include('products.variants')
 
-        <div class="card ad-panel">
-            <h2 class="ad-panel-title mb-3">More photos</h2>
+        <div class="card adm-panel">
+            <h2 class="adm-panel-title mb-3">More photos</h2>
 
             @if ($product && $product->images->isNotEmpty())
-                <ul class="ad-photos" aria-label="Current photos">
+                <ul class="adm-photos" aria-label="Current photos">
                     @foreach ($product->images as $photo)
                         <li>
-                            <label class="ad-photo">
+                            <label class="adm-photo">
                                 <img src="{{ asset('storage/products/sub-images/'.$photo->image_path) }}" alt="" loading="lazy">
-                                <span class="ad-photo-remove">
+                                <span class="adm-photo-remove">
                                     <input class="form-check-input" type="checkbox" name="remove_images[]" value="{{ $photo->id }}" @checked(in_array($photo->id, $removing))>
                                     Remove
                                 </span>
@@ -121,7 +121,7 @@
                 </ul>
             @endif
 
-            <ul class="ad-photos" id="newPhotos" aria-label="Photos to add" hidden></ul>
+            <ul class="adm-photos" id="newPhotos" aria-label="Photos to add" hidden></ul>
 
             <label class="form-label" for="productPhotos">Add photos</label>
             <input class="form-control @error('sub_images') is-invalid @enderror @error('sub_images.*') is-invalid @enderror" type="file" id="productPhotos" name="sub_images[]" multiple
@@ -137,8 +137,8 @@
             <div class="form-text" id="productPhotosHelp">Up to 10 at a time. JPG, PNG or WebP, up to 6 MB each.</div>
         </div>
 
-        <div class="card ad-panel">
-            <label class="ad-panel-title d-block mb-1" for="productRelated">Related products</label>
+        <div class="card adm-panel">
+            <label class="adm-panel-title d-block mb-1" for="productRelated">Related products</label>
             <p class="form-text mt-0 mb-2" id="productRelatedHelp">Shown on this product's page. If you choose none, the store shows others from the same category.</p>
             <select class="form-select" id="productRelated" name="related_products[]" multiple aria-describedby="productRelatedHelp">
                 @foreach ($otherProducts as $other)
@@ -148,16 +148,16 @@
         </div>
     </div>
 
-    <div class="ad-form-side">
-        <div class="card ad-panel">
+    <div class="adm-form-side">
+        <div class="card adm-panel">
             <x-admin-image-field id="productImage" name="image" label="Main photo" :current="$mainImage" remove-name="remove_image" remove-label="Remove this photo" :max-mb="6" />
 
             @if ($aiUrl)
-                <div class="ad-ai-note mt-3" id="aiHint" hidden>
+                <div class="adm-ai-note mt-3" id="aiHint" hidden>
                     <i class="bx bx-bot" aria-hidden="true"></i>
                     <span>Add a photo and AI will suggest the details.</span>
                 </div>
-                <div class="ad-ai-note mt-3" id="aiLoading" role="status" hidden>
+                <div class="adm-ai-note mt-3" id="aiLoading" role="status" hidden>
                     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
                     <span>Looking at the photo...</span>
                 </div>
@@ -165,17 +165,17 @@
         </div>
 
         @if ($aiUrl)
-            <div class="card ad-panel" id="aiSuggestions" hidden>
-                <div class="ad-panel-head">
-                    <h2 class="ad-panel-title">AI suggestions</h2>
+            <div class="card adm-panel" id="aiSuggestions" hidden>
+                <div class="adm-panel-head">
+                    <h2 class="adm-panel-title">AI suggestions</h2>
                     <button class="btn-close" type="button" id="aiDismiss" aria-label="Dismiss suggestions"></button>
                 </div>
-                <dl class="ad-ai-list" id="aiSuggestionList"></dl>
+                <dl class="adm-ai-list" id="aiSuggestionList"></dl>
                 <button class="btn btn-secondary w-100" type="button" id="aiApply">Use these details</button>
             </div>
         @endif
 
-        <div class="card ad-panel">
+        <div class="card adm-panel">
             <div class="mb-4">
                 <label class="form-label" for="productCategoryField">Category <span class="starRequired" aria-hidden="true">*</span></label>
                 <select class="form-select @error('category_id') is-invalid @enderror" id="productCategoryField" name="category_id" required @error('category_id') aria-describedby="productCategoryError" aria-invalid="true" @enderror>
@@ -189,7 +189,7 @@
                 @enderror
             </div>
 
-            <p class="ad-panel-note mb-0" id="variantStockNote" hidden>Stock is set for each option under Options.</p>
+            <p class="adm-panel-note mb-0" id="variantStockNote" hidden>Stock is set for each option under Options.</p>
             <div data-simple-only>
                 <label class="form-label" for="productQuantity">Stock <span class="starRequired" aria-hidden="true">*</span></label>
                 <input class="form-control @error('available_qty') is-invalid @enderror" type="number" id="productQuantity" name="available_qty" value="{{ old('available_qty', $product ? (int) $product->available_qty : '') }}"
@@ -201,7 +201,7 @@
             </div>
         </div>
 
-        <div class="card ad-panel">
+        <div class="card adm-panel">
             <input type="hidden" name="is_active" value="0">
             <div class="form-check form-switch mb-1">
                 <input class="form-check-input" type="checkbox" role="switch" id="productActive" name="is_active" value="1" aria-describedby="productActiveHelp" @checked($active)>
@@ -218,7 +218,7 @@
         </div>
     </div>
 
-    <div class="ad-form-actions">
+    <div class="adm-form-actions">
         <a class="btn btn-secondary" href="{{ route('products') }}">Cancel</a>
         <button class="btn btn-primary" type="submit">{{ $product ? 'Save changes' : 'Add product' }}</button>
     </div>
@@ -315,7 +315,7 @@
                         tr.dataset.options = combo.map((option) => option.id).join(',');
                         const name = document.createElement('th');
                         name.scope = 'row';
-                        name.className = 'ad-variant-name';
+                        name.className = 'adm-variant-name';
                         name.textContent = label;
                         tr.append(name);
                         tr.append(cell(key, 'price', { min: '0.01', step: '0.01', required: '', inputmode: 'decimal', 'aria-label': `Price for ${label}` }));
@@ -366,14 +366,14 @@
                         : 'Choose a category to see its options.';
                     groupsBox.replaceChildren(...list.map((group) => {
                         const fieldset = document.createElement('fieldset');
-                        fieldset.className = 'ad-variant-group';
+                        fieldset.className = 'adm-variant-group';
                         const legend = document.createElement('legend');
                         legend.textContent = group.name;
                         const chips = document.createElement('div');
-                        chips.className = 'ad-variant-chips';
+                        chips.className = 'adm-variant-chips';
                         group.options.forEach((option) => {
                             const label = document.createElement('label');
-                            label.className = 'ad-variant-chip';
+                            label.className = 'adm-variant-chip';
                             const box = document.createElement('input');
                             box.type = 'checkbox';
                             box.checked = chosen.has(option.id);
@@ -437,7 +437,7 @@
                 list.replaceChildren(...(message ? [] : files).map((file) => {
                     const item = document.createElement('li');
                     const image = document.createElement('img');
-                    image.className = 'ad-photo-new';
+                    image.className = 'adm-photo-new';
                     image.alt = '';
                     image.src = URL.createObjectURL(file);
                     item.append(image);

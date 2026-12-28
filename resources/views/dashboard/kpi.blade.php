@@ -84,45 +84,45 @@
     $linkUrl = $url ?? $cfg['url'];
 @endphp
 
-<article class="ad-kpi ad-kpi-card">
-    <div class="ad-kpi-top">
-        <div class="ad-kpi-title-wrap">
-            <span class="ad-kpi-icon-box" style="background-color: {{ $cfg['bg'] }}; color: {{ $cfg['color'] }};">
+<article class="adm-kpi adm-kpi-card">
+    <div class="adm-kpi-top">
+        <div class="adm-kpi-title-wrap">
+            <span class="adm-kpi-icon-box" style="background-color: {{ $cfg['bg'] }}; color: {{ $cfg['color'] }};">
                 <i class="bx {{ $cfg['icon'] }}"></i>
             </span>
-            <h2 class="ad-kpi-label ad-kpi-title">{{ $label }}</h2>
+            <h2 class="adm-kpi-label adm-kpi-title">{{ $label }}</h2>
         </div>
-        <a href="{{ $linkUrl }}" class="ad-kpi-arrow-link" aria-label="Open {{ $label }}">
+        <a href="{{ $linkUrl }}" class="adm-kpi-arrow-link" aria-label="Open {{ $label }}">
             <i class="bx bx-up-arrow-alt" style="transform: rotate(45deg);"></i>
         </a>
     </div>
 
-    <div class="ad-kpi-bottom">
-        <div class="ad-kpi-stat">
-            <span class="ad-kpi-value ad-kpi-num">{{ $display }}</span>
-            <div class="ad-kpi-delta ad-kpi-delta-wrap">
+    <div class="adm-kpi-bottom">
+        <div class="adm-kpi-stat">
+            <span class="adm-kpi-value adm-kpi-num">{{ $display }}</span>
+            <div class="adm-kpi-delta adm-kpi-delta-wrap">
                 @if ($change === null)
-                    <span class="ad-delta is-flat">{{ ($metric['value'] ?? 0) > 0 ? 'New' : 'No activity' }}</span>
+                    <span class="adm-delta is-flat">{{ ($metric['value'] ?? 0) > 0 ? 'New' : 'No activity' }}</span>
                 @else
-                    <span class="ad-delta is-{{ $direction }}">
+                    <span class="adm-delta is-{{ $direction }}">
                         @if ($direction === 'up')
-                            <span class="ad-delta-symbol">▲</span> +{{ abs($change) }}%
+                            <span class="adm-delta-symbol">▲</span> +{{ abs($change) }}%
                         @elseif ($direction === 'down')
-                            <span class="ad-delta-symbol">▼</span> −{{ abs($change) }}%
+                            <span class="adm-delta-symbol">▼</span> −{{ abs($change) }}%
                         @else
                             0%
                         @endif
                     </span>
                 @endif
-                <span class="ad-kpi-compare">vs previous {{ $periodLabel }}</span>
+                <span class="adm-kpi-compare">vs previous {{ $periodLabel }}</span>
             </div>
         </div>
 
-        <div class="ad-kpi-dotbar {{ $hasData ? '' : 'is-empty' }}" style="--kpi-dot-color: {{ $cfg['dot'] }};" aria-hidden="true">
+        <div class="adm-kpi-dotbar {{ $hasData ? '' : 'is-empty' }}" style="--kpi-dot-color: {{ $cfg['dot'] }};" aria-hidden="true">
             @foreach ($dotCols as $filled)
-                <span class="ad-kpi-dotcol">
+                <span class="adm-kpi-dotcol">
                     @for ($r = 0; $r < $filled; $r++)
-                        <span class="ad-kpi-dot"></span>
+                        <span class="adm-kpi-dot"></span>
                     @endfor
                 </span>
             @endforeach

@@ -15,33 +15,33 @@
                 <div class="row g-3">
                     <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label" for="hexInput">Side Menu Background</label>
-                        <div class="ad-color-field">
-                            <input type="color" class="ad-color-swatch" data-sync-target="hexInput" value="{{ brand()->navBgColor() }}" aria-label="Pick side menu background color">
-                            <input id="hexInput" type="text" class="form-control ad-color-hex" name="navColor" value="{{ brand()->navBgColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="hexInput" value="{{ brand()->navBgColor() }}" aria-label="Pick side menu background color">
+                            <input id="hexInput" type="text" class="form-control adm-color-hex" name="navColor" value="{{ brand()->navBgColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
 
                     <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label" for="navTextColor">Side Menu Text</label>
-                        <div class="ad-color-field">
-                            <input type="color" class="ad-color-swatch" data-sync-target="navTextColor" value="{{ brand()->navTextColor() }}" aria-label="Pick side menu text color">
-                            <input id="navTextColor" type="text" class="form-control ad-color-hex" name="navTextColor" value="{{ brand()->navTextColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="navTextColor" value="{{ brand()->navTextColor() }}" aria-label="Pick side menu text color">
+                            <input id="navTextColor" type="text" class="form-control adm-color-hex" name="navTextColor" value="{{ brand()->navTextColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
 
                     <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label" for="navBrandTextColor">Top Brand Title Text</label>
-                        <div class="ad-color-field">
-                            <input type="color" class="ad-color-swatch" data-sync-target="navBrandTextColor" value="{{ brand()->navBrandTextColor() }}" aria-label="Pick top brand title text color">
-                            <input id="navBrandTextColor" type="text" class="form-control ad-color-hex" name="navBrandTextColor" value="{{ brand()->navBrandTextColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="navBrandTextColor" value="{{ brand()->navBrandTextColor() }}" aria-label="Pick top brand title text color">
+                            <input id="navBrandTextColor" type="text" class="form-control adm-color-hex" name="navBrandTextColor" value="{{ brand()->navBrandTextColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
 
                     <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label" for="accentColor">Admin Accent Color</label>
-                        <div class="ad-color-field">
-                            <input type="color" class="ad-color-swatch" data-sync-target="accentColor" value="{{ brand()->accentColor() }}" aria-label="Pick admin accent color">
-                            <input id="accentColor" type="text" class="form-control ad-color-hex" name="accentColor" value="{{ brand()->accentColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="accentColor" value="{{ brand()->accentColor() }}" aria-label="Pick admin accent color">
+                            <input id="accentColor" type="text" class="form-control adm-color-hex" name="accentColor" value="{{ brand()->accentColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
                 </div>
@@ -55,17 +55,17 @@
                 <div class="row g-3">
                     <div class="col-12 col-sm-6">
                         <label class="form-label" for="sitePrimaryColor">Website Header, Footer &amp; Headings</label>
-                        <div class="ad-color-field">
-                            <input type="color" class="ad-color-swatch" data-sync-target="sitePrimaryColor" value="{{ brand()->sitePrimaryColor() }}" aria-label="Pick website primary dark color">
-                            <input id="sitePrimaryColor" type="text" class="form-control ad-color-hex" name="sitePrimaryColor" value="{{ brand()->sitePrimaryColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="sitePrimaryColor" value="{{ brand()->sitePrimaryColor() }}" aria-label="Pick website primary dark color">
+                            <input id="sitePrimaryColor" type="text" class="form-control adm-color-hex" name="sitePrimaryColor" value="{{ brand()->sitePrimaryColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
 
                     <div class="col-12 col-sm-6">
                         <label class="form-label" for="siteAccentColor">Website Buttons &amp; Highlights</label>
-                        <div class="ad-color-field">
-                            <input type="color" class="ad-color-swatch" data-sync-target="siteAccentColor" value="{{ brand()->siteAccentColor() }}" aria-label="Pick website accent color">
-                            <input id="siteAccentColor" type="text" class="form-control ad-color-hex" name="siteAccentColor" value="{{ brand()->siteAccentColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="siteAccentColor" value="{{ brand()->siteAccentColor() }}" aria-label="Pick website accent color">
+                            <input id="siteAccentColor" type="text" class="form-control adm-color-hex" name="siteAccentColor" value="{{ brand()->siteAccentColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
                 </div>
@@ -79,25 +79,25 @@
                 <div class="row g-3 mb-3">
                     <div class="col-12 col-sm-4">
                         <label class="form-label" for="emailHeaderBg">Email Header Background</label>
-                        <div class="ad-color-field">
-                            <input type="color" class="ad-color-swatch" data-sync-target="emailHeaderBg" value="{{ brand()->emailHeaderBg() }}" aria-label="Pick email header background">
-                            <input id="emailHeaderBg" type="text" class="form-control ad-color-hex" name="emailHeaderBg" value="{{ brand()->emailHeaderBg() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="emailHeaderBg" value="{{ brand()->emailHeaderBg() }}" aria-label="Pick email header background">
+                            <input id="emailHeaderBg" type="text" class="form-control adm-color-hex" name="emailHeaderBg" value="{{ brand()->emailHeaderBg() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
 
                     <div class="col-12 col-sm-4">
                         <label class="form-label" for="emailHeaderText">Email Header Text</label>
-                        <div class="ad-color-field">
-                            <input type="color" class="ad-color-swatch" data-sync-target="emailHeaderText" value="{{ brand()->emailHeaderText() }}" aria-label="Pick email header text color">
-                            <input id="emailHeaderText" type="text" class="form-control ad-color-hex" name="emailHeaderText" value="{{ brand()->emailHeaderText() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="emailHeaderText" value="{{ brand()->emailHeaderText() }}" aria-label="Pick email header text color">
+                            <input id="emailHeaderText" type="text" class="form-control adm-color-hex" name="emailHeaderText" value="{{ brand()->emailHeaderText() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
 
                     <div class="col-12 col-sm-4">
                         <label class="form-label" for="emailAccentColor">Email Buttons &amp; Accents</label>
-                        <div class="ad-color-field">
-                            <input type="color" class="ad-color-swatch" data-sync-target="emailAccentColor" value="{{ brand()->emailAccentColor() }}" aria-label="Pick email accent color">
-                            <input id="emailAccentColor" type="text" class="form-control ad-color-hex" name="emailAccentColor" value="{{ brand()->emailAccentColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="emailAccentColor" value="{{ brand()->emailAccentColor() }}" aria-label="Pick email accent color">
+                            <input id="emailAccentColor" type="text" class="form-control adm-color-hex" name="emailAccentColor" value="{{ brand()->emailAccentColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
                 </div>

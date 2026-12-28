@@ -60,12 +60,12 @@
         let dirty = form.dataset.adUnsaved === 'dirty';
 
         const bar = document.createElement('div');
-        bar.className = 'ad-unsaved';
+        bar.className = 'adm-unsaved';
         bar.setAttribute('role', 'region');
         bar.setAttribute('aria-label', 'Unsaved changes');
         bar.hidden = true;
         const text = document.createElement('span');
-        text.className = 'ad-unsaved-text';
+        text.className = 'adm-unsaved-text';
         text.textContent = 'Unsaved changes';
         const discard = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-secondary btn-sm', textContent: 'Discard' });
         const save = Object.assign(document.createElement('button'), { type: 'submit', className: 'btn btn-primary btn-sm', textContent: form.dataset.adSaveLabel || 'Save changes' });
@@ -77,7 +77,7 @@
             if (saved === null) return;
             dirty = form.dataset.adUnsaved === 'dirty' || snapshot() !== saved;
             bar.hidden = !dirty;
-            document.body.classList.toggle('ad-has-unsaved', dirty);
+            document.body.classList.toggle('adm-has-unsaved', dirty);
         };
         // Rows added by a script and Select2 (which only fires jQuery events) are caught too.
         form.addEventListener('input', check);

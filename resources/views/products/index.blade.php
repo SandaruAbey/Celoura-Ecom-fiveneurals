@@ -12,15 +12,15 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Products</h1>
-                <p class="ad-page-sub">
+                <h1 class="adm-page-title">Products</h1>
+                <p class="adm-page-sub">
                     {{ number_format($total) }} {{ Str::plural('product', $total) }}@if ($hidden > 0), {{ number_format($hidden) }} hidden @endif
                 </p>
             </div>
-            <div class="ad-page-actions">
+            <div class="adm-page-actions">
                 <a class="btn btn-secondary" href="{{ route('products.export', request()->query()) }}">
                     <i class="bx bx-download me-1" aria-hidden="true"></i>Export CSV
                 </a>
@@ -32,14 +32,14 @@
             </div>
         </header>
 
-        <section class="card ad-panel" aria-label="All products">
-            <form class="ad-toolbar" method="GET" action="{{ route('products') }}" role="search">
-                <div class="ad-search">
+        <section class="card adm-panel" aria-label="All products">
+            <form class="adm-toolbar" method="GET" action="{{ route('products') }}" role="search">
+                <div class="adm-search">
                     <label class="visually-hidden" for="productSearch">Search products</label>
                     <i class="bx bx-search" aria-hidden="true"></i>
                     <input class="form-control" type="search" id="productSearch" name="search" value="{{ $search }}" placeholder="Search by name">
                 </div>
-                <div class="ad-filter">
+                <div class="adm-filter">
                     <label class="visually-hidden" for="productCategory">Category</label>
                     <select class="form-select" id="productCategory" name="category_id">
                         <option value="">All categories</option>
@@ -48,7 +48,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="ad-filter">
+                <div class="adm-filter">
                     <label class="visually-hidden" for="productStatus">Status</label>
                     <select class="form-select" id="productStatus" name="status">
                         <option value="">All statuses</option>
@@ -56,7 +56,7 @@
                         <option value="hidden" @selected($status === 'hidden')>Hidden</option>
                     </select>
                 </div>
-                <div class="ad-filter">
+                <div class="adm-filter">
                     <label class="visually-hidden" for="productStock">Stock</label>
                     <select class="form-select" id="productStock" name="stock_level">
                         <option value="">All stock</option>
@@ -65,7 +65,7 @@
                         <option value="out" @selected($stock === 'out')>Out of stock</option>
                     </select>
                 </div>
-                <div class="ad-filter">
+                <div class="adm-filter">
                     <label class="visually-hidden" for="productSort">Sort by</label>
                     <select class="form-select" id="productSort" name="sort">
                         @foreach ($sorts as $key => $label)
@@ -75,21 +75,21 @@
                 </div>
                 <button class="btn btn-secondary" type="submit">Search</button>
                 @if ($filtered)
-                    <a class="btn btn-link ad-clear" href="{{ route('products') }}">Clear</a>
+                    <a class="btn btn-link adm-clear" href="{{ route('products') }}">Clear</a>
                 @endif
             </form>
 
             @if ($products->isNotEmpty())
                 <div class="table-responsive">
-                    <table class="table ad-table ad-table-fit align-middle mb-0">
+                    <table class="table adm-table adm-table-fit align-middle mb-0">
                         <thead>
                             <tr>
                                 <th scope="col">Product</th>
-                                <th scope="col" class="ad-hide-md text-end">Price</th>
-                                <th scope="col" class="ad-hide-md">Stock</th>
-                                <th scope="col" class="ad-hide-xl">Rating</th>
-                                <th scope="col" class="ad-col-switch">On store</th>
-                                <th scope="col" class="text-end ad-col-actions"><span class="visually-hidden">Actions</span></th>
+                                <th scope="col" class="adm-hide-md text-end">Price</th>
+                                <th scope="col" class="adm-hide-md">Stock</th>
+                                <th scope="col" class="adm-hide-xl">Rating</th>
+                                <th scope="col" class="adm-col-switch">On store</th>
+                                <th scope="col" class="text-end adm-col-actions"><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -102,20 +102,20 @@
                                 @endphp
                                 <tr>
                                     <td>
-                                        <div class="ad-product">
+                                        <div class="adm-product">
                                             @if ($product->image)
                                                 <img src="{{ asset('storage/products/'.$product->image) }}" alt="" width="44" height="44" loading="lazy">
                                             @else
-                                                <span class="ad-thumb-empty" aria-hidden="true"><i class="bx bx-package"></i></span>
+                                                <span class="adm-thumb-empty" aria-hidden="true"><i class="bx bx-package"></i></span>
                                             @endif
-                                            <div class="ad-product-info">
+                                            <div class="adm-product-info">
                                                 @if ($canEdit && $manageable)
-                                                    <a class="ad-product-name" href="{{ route('products.edit', $product->id) }}">{{ $product->name }}</a>
+                                                    <a class="adm-product-name" href="{{ route('products.edit', $product->id) }}">{{ $product->name }}</a>
                                                 @else
-                                                    <span class="ad-product-name">{{ $product->name }}</span>
+                                                    <span class="adm-product-name">{{ $product->name }}</span>
                                                 @endif
-                                                <span class="ad-product-meta">{{ $product->category->name ?? 'No category' }}</span>
-                                                <span class="ad-product-meta ad-show-md">
+                                                <span class="adm-product-meta">{{ $product->category->name ?? 'No category' }}</span>
+                                                <span class="adm-product-meta adm-show-md">
                                                     {{ $money($onSale ? $product->discount_price : $product->price) }}
                                                     · {{ $quantity > 0 ? number_format($quantity).' in stock' : 'Out of stock' }}
                                                 </span>
@@ -125,22 +125,22 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="ad-hide-md text-end text-nowrap ad-num">
-                                        @if ($product->has_variants)<span class="ad-product-meta d-inline">From </span>@endif{{ $money($onSale ? $product->discount_price : $product->price) }}
+                                    <td class="adm-hide-md text-end text-nowrap adm-num">
+                                        @if ($product->has_variants)<span class="adm-product-meta d-inline">From </span>@endif{{ $money($onSale ? $product->discount_price : $product->price) }}
                                         @if ($onSale)
-                                            <span class="ad-was"><span class="visually-hidden">Was </span>{{ $money($product->price) }}</span>
+                                            <span class="adm-was"><span class="visually-hidden">Was </span>{{ $money($product->price) }}</span>
                                         @endif
                                     </td>
-                                    <td class="ad-hide-md text-nowrap">
+                                    <td class="adm-hide-md text-nowrap">
                                         @if ($product->has_variants)
                                             {{-- Each option has its own stock, set on the product's page. --}}
-                                            <span class="ad-num">{{ number_format($quantity) }}</span>
-                                            <span class="ad-product-meta d-inline">across {{ $product->variants_count }} {{ Str::plural('option', $product->variants_count) }}</span>
+                                            <span class="adm-num">{{ number_format($quantity) }}</span>
+                                            <span class="adm-product-meta d-inline">across {{ $product->variants_count }} {{ Str::plural('option', $product->variants_count) }}</span>
                                             @if ($quantity < 1)
                                                 <span class="badge bg-danger">Out</span>
                                             @endif
                                         @elseif ($canEdit && $manageable)
-                                            <form class="ad-stock" method="POST" action="{{ route('products.stock-update', $product->id) }}">
+                                            <form class="adm-stock" method="POST" action="{{ route('products.stock-update', $product->id) }}">
                                                 @csrf
                                                 <label class="visually-hidden" for="stock{{ $product->id }}">Stock for {{ $product->name }}</label>
                                                 <input class="form-control form-control-sm" type="number" id="stock{{ $product->id }}" name="available_qty" value="{{ $quantity }}" min="0" max="1000000" step="1" required data-ad-autosave>
@@ -151,25 +151,25 @@
                                                 @endif
                                             </form>
                                         @else
-                                            <span class="ad-num">{{ number_format($quantity) }}</span>
+                                            <span class="adm-num">{{ number_format($quantity) }}</span>
                                         @endif
                                     </td>
-                                    <td class="ad-hide-xl text-nowrap">
+                                    <td class="adm-hide-xl text-nowrap">
                                         @if ($product->reviews_count > 0)
-                                            <i class="bx bxs-star ad-star" aria-hidden="true"></i>
-                                            <span class="ad-num">{{ number_format($product->reviews_avg_rating, 1) }}</span>
-                                            <span class="ad-rating-count">({{ $product->reviews_count }}<span class="visually-hidden"> {{ Str::plural('review', $product->reviews_count) }}</span>)</span>
+                                            <i class="bx bxs-star adm-star" aria-hidden="true"></i>
+                                            <span class="adm-num">{{ number_format($product->reviews_avg_rating, 1) }}</span>
+                                            <span class="adm-rating-count">({{ $product->reviews_count }}<span class="visually-hidden"> {{ Str::plural('review', $product->reviews_count) }}</span>)</span>
                                         @else
-                                            <span class="ad-rating-count">No reviews</span>
+                                            <span class="adm-rating-count">No reviews</span>
                                         @endif
                                     </td>
                                     <td>
                                         @if ($canEdit && $manageable)
                                             <form method="POST" action="{{ route('products.status-update', $product->id) }}">
                                                 @csrf
-                                                <button class="ad-switch" type="submit" role="switch" aria-checked="{{ $product->is_active ? 'true' : 'false' }}"
+                                                <button class="adm-switch" type="submit" role="switch" aria-checked="{{ $product->is_active ? 'true' : 'false' }}"
                                                     aria-label="Show {{ $product->name }} on the store" title="{{ $product->is_active ? 'Hide from the store' : 'Show on the store' }}">
-                                                    <span class="ad-switch-track"></span>
+                                                    <span class="adm-switch-track"></span>
                                                 </button>
                                             </form>
                                         @else
@@ -177,11 +177,11 @@
                                         @endif
                                     </td>
                                     <td class="text-end text-nowrap">
-                                        <a class="btn btn-icon btn-secondary ad-hide-lg" href="{{ route('product.show', $product->id) }}" target="_blank" rel="noopener" aria-label="Open {{ $product->name }} on the store" title="Open on the store">
+                                        <a class="btn btn-icon btn-secondary adm-hide-lg" href="{{ route('product.show', $product->id) }}" target="_blank" rel="noopener" aria-label="Open {{ $product->name }} on the store" title="Open on the store">
                                             <i class="bx bx-link-external" aria-hidden="true"></i>
                                         </a>
                                         @if ($canEdit && $manageable)
-                                            <a class="btn btn-icon btn-primary ad-hide-xs" href="{{ route('products.edit', $product->id) }}" aria-label="Edit {{ $product->name }}" title="Edit">
+                                            <a class="btn btn-icon btn-primary adm-hide-xs" href="{{ route('products.edit', $product->id) }}" aria-label="Edit {{ $product->name }}" title="Edit">
                                                 <i class="bx bx-pencil" aria-hidden="true"></i>
                                             </a>
                                         @endif
@@ -200,16 +200,16 @@
                 </div>
 
                 @if ($products->hasPages())
-                    <div class="ad-pager">{{ $products->links() }}</div>
+                    <div class="adm-pager">{{ $products->links() }}</div>
                 @endif
             @elseif ($filtered)
-                <div class="ad-empty">
+                <div class="adm-empty">
                     <i class="bx bx-search-alt" aria-hidden="true"></i>
                     <p>No products match your search.</p>
                     <a class="btn btn-secondary" href="{{ route('products') }}">Clear search</a>
                 </div>
             @else
-                <div class="ad-empty">
+                <div class="adm-empty">
                     <i class="bx bx-package" aria-hidden="true"></i>
                     <p>No products yet. Add your first one to start selling.</p>
                     @can('create_product_management')

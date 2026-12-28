@@ -9,7 +9,7 @@
             }
             const template = document.getElementById(ok ? 'cart-toast-success' : 'cart-toast-danger');
             const toast = template.content.firstElementChild.cloneNode(true);
-            toast.querySelector('.ad-toast-text').textContent = message;
+            toast.querySelector('.adm-toast-text').textContent = message;
             container.appendChild(toast);
             new bootstrap.Toast(toast).show();
             toast.addEventListener('hidden.bs.toast', function () {

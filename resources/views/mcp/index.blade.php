@@ -19,21 +19,21 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h1 class="ad-page-title">AI / MCP Access</h1>
+                    <h1 class="adm-page-title">AI / MCP Access</h1>
                     <span class="badge {{ $mcpEnabled ? 'bg-success' : 'bg-secondary' }}">
                         {{ $mcpEnabled ? 'MCP Active' : 'MCP Disabled' }}
                     </span>
                     <span class="badge bg-light text-dark">Read-Only · JSON-RPC 2.0</span>
                 </div>
-                <p class="ad-page-sub">
+                <p class="adm-page-sub">
                     Connect external LLMs (Claude, Cursor, Antigravity, custom AI agents) to read your store's Orders, Finance, and Product Stock using scoped Bearer tokens.
                 </p>
             </div>
-            <div class="ad-page-actions">
+            <div class="adm-page-actions">
                 @if (systemControl()->featureEnabled('csv_exports'))
                     <a class="btn btn-secondary" href="{{ route('mcp.audit.export') }}">
                         <i class="bx bx-download me-1" aria-hidden="true"></i>Export Audit CSV
@@ -60,11 +60,11 @@
 
         {{-- One-time Plaintext Token Reveal Banner --}}
         @if ($newToken)
-            <section class="card ad-panel" style="border-color: var(--ad-accent, #F26B1D); background: #FFFBF7;">
+            <section class="card adm-panel" style="border-color: var(--ad-accent, #F26B1D); background: #FFFBF7;">
                 <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
                     <div>
-                        <h2 class="ad-panel-title mb-1">Copy your new MCP Bearer Token ({{ $newTokenName }})</h2>
-                        <p class="ad-panel-note mt-0 mb-2">For security, this token is stored as a SHA-256 hash and will <strong>never be displayed again</strong>.</p>
+                        <h2 class="adm-panel-title mb-1">Copy your new MCP Bearer Token ({{ $newTokenName }})</h2>
+                        <p class="adm-panel-note mt-0 mb-2">For security, this token is stored as a SHA-256 hash and will <strong>never be displayed again</strong>.</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" onclick="copyTextValue('newMcpTokenVal', this)">
                         <i class="bx bx-copy me-1" aria-hidden="true"></i>Copy token
@@ -74,14 +74,14 @@
             </section>
         @endif
 
-        <div class="ad-form-grid">
-            <div class="ad-form-main">
+        <div class="adm-form-grid">
+            <div class="adm-form-main">
                 {{-- Client Admin Scope Control --}}
-                <section class="card ad-panel">
-                    <div class="ad-panel-head mb-3">
+                <section class="card adm-panel">
+                    <div class="adm-panel-head mb-3">
                         <div>
-                            <h2 class="ad-panel-title">Allowed Read-Only Data Scopes</h2>
-                            <p class="ad-panel-note mt-1 mb-0">
+                            <h2 class="adm-panel-title">Allowed Read-Only Data Scopes</h2>
+                            <p class="adm-panel-note mt-1 mb-0">
                                 Choose which store data LLMs may read through MCP. Only scopes permitted by both your subscription plan (Super Admin) and your store settings below are exposed.
                             </p>
                         </div>
@@ -89,16 +89,16 @@
 
                     <form method="POST" action="{{ route('mcp.scopes.update') }}">
                         @csrf
-                        <div class="ad-feature-grid mb-3">
+                        <div class="adm-feature-grid mb-3">
                             @foreach ($scopeDefinitions as $scopeKey => $meta)
                                 @php
                                     $superAllowed = $superScopes[$scopeKey] ?? false;
                                     $clientEnabled = $clientScopes[$scopeKey] ?? false;
                                     $effective = $superAllowed && $clientEnabled && $mcpEnabled;
                                 @endphp
-                                <label class="ad-feature-card {{ $superAllowed && $clientEnabled ? 'is-enabled' : 'is-disabled' }}" for="client_mcp_{{ $scopeKey }}">
-                                    <div class="ad-feature-head">
-                                        <span class="ad-feature-icon"><i class="bx {{ $meta['icon'] }}" aria-hidden="true"></i></span>
+                                <label class="adm-feature-card {{ $superAllowed && $clientEnabled ? 'is-enabled' : 'is-disabled' }}" for="client_mcp_{{ $scopeKey }}">
+                                    <div class="adm-feature-head">
+                                        <span class="adm-feature-icon"><i class="bx {{ $meta['icon'] }}" aria-hidden="true"></i></span>
                                         <div class="form-check form-switch m-0">
                                             <input class="form-check-input" type="checkbox" role="switch" id="client_mcp_{{ $scopeKey }}"
                                                 name="scopes[{{ $scopeKey }}]" value="1"
@@ -106,7 +106,7 @@
                                                 @disabled(! $superAllowed || ! $canUpdate)>
                                         </div>
                                     </div>
-                                    <div class="ad-feature-title d-flex align-items-center gap-2 flex-wrap">
+                                    <div class="adm-feature-title d-flex align-items-center gap-2 flex-wrap">
                                         <span>{{ $meta['label'] }}</span>
                                         @if (! $superAllowed)
                                             <span class="badge bg-secondary">Locked by plan</span>
@@ -114,7 +114,7 @@
                                             <span class="badge bg-success">Live</span>
                                         @endif
                                     </div>
-                                    <div class="ad-feature-desc">{{ $meta['description'] }}</div>
+                                    <div class="adm-feature-desc">{{ $meta['description'] }}</div>
                                     <div class="mt-1" style="font-size: 11.5px; color: #71717A;">
                                         Tools: <code>{{ implode(', ', $meta['tools']) }}</code>
                                     </div>
@@ -133,17 +133,17 @@
                 </section>
 
                 {{-- API Tokens Table --}}
-                <section class="card ad-panel">
-                    <div class="ad-panel-head mb-3">
+                <section class="card adm-panel">
+                    <div class="adm-panel-head mb-3">
                         <div>
-                            <h2 class="ad-panel-title">Scoped Bearer Tokens</h2>
-                            <p class="ad-panel-note mt-1 mb-0">Tokens are SHA-256 hashed at rest, rate-limited per minute, and strictly read-only.</p>
+                            <h2 class="adm-panel-title">Scoped Bearer Tokens</h2>
+                            <p class="adm-panel-note mt-1 mb-0">Tokens are SHA-256 hashed at rest, rate-limited per minute, and strictly read-only.</p>
                         </div>
                     </div>
 
                     @if ($tokens->isNotEmpty())
                         <div class="table-responsive">
-                            <table class="table ad-table align-middle mb-0">
+                            <table class="table adm-table align-middle mb-0">
                                 <thead>
                                     <tr>
                                         <th>Name / Prefix</th>
@@ -175,7 +175,7 @@
                                             <td class="text-nowrap">
                                                 @if ($tok->last_used_at)
                                                     <div>{{ $tok->last_used_at->diffForHumans() }}</div>
-                                                    <div class="ad-product-meta">{{ $tok->last_used_ip }}</div>
+                                                    <div class="adm-product-meta">{{ $tok->last_used_ip }}</div>
                                                 @else
                                                     <span class="text-muted">Never</span>
                                                 @endif
@@ -188,7 +188,7 @@
                                                 @else
                                                     <span class="badge bg-success">Active</span>
                                                     @if ($tok->expires_at)
-                                                        <div class="ad-product-meta">Exp {{ $tok->expires_at->format('j M Y') }}</div>
+                                                        <div class="adm-product-meta">Exp {{ $tok->expires_at->format('j M Y') }}</div>
                                                     @endif
                                                 @endif
                                             </td>
@@ -209,7 +209,7 @@
                         </div>
                         {{ $tokens->links('pagination::bootstrap-5') }}
                     @else
-                        <div class="ad-empty">
+                        <div class="adm-empty">
                             <i class="bx bx-key" aria-hidden="true"></i>
                             <p>No MCP API tokens issued yet. Create one on the right to connect your LLM client.</p>
                         </div>
@@ -217,17 +217,17 @@
                 </section>
 
                 {{-- Audit Log --}}
-                <section class="card ad-panel">
-                    <div class="ad-panel-head mb-3">
+                <section class="card adm-panel">
+                    <div class="adm-panel-head mb-3">
                         <div>
-                            <h2 class="ad-panel-title">MCP Access Audit Log</h2>
-                            <p class="ad-panel-note mt-1 mb-0">Every LLM handshake and read-only tool call is logged for security auditing.</p>
+                            <h2 class="adm-panel-title">MCP Access Audit Log</h2>
+                            <p class="adm-panel-note mt-1 mb-0">Every LLM handshake and read-only tool call is logged for security auditing.</p>
                         </div>
                     </div>
 
                     @if ($auditLogs->isNotEmpty())
                         <div class="table-responsive">
-                            <table class="table ad-table align-middle mb-0">
+                            <table class="table adm-table align-middle mb-0">
                                 <thead>
                                     <tr>
                                         <th>Time</th>
@@ -246,7 +246,7 @@
                                             <td>
                                                 <code style="font-size: 12px;">{{ $log->tool_name ?: $log->method }}</code>
                                                 @if ($log->error_message)
-                                                    <div class="ad-product-meta text-danger">{{ $log->error_message }}</div>
+                                                    <div class="adm-product-meta text-danger">{{ $log->error_message }}</div>
                                                 @endif
                                             </td>
                                             <td>{{ $log->scope ? ucfirst($log->scope) : '—' }}</td>
@@ -255,7 +255,7 @@
                                                     {{ strtoupper($log->status) }} ({{ $log->http_status }})
                                                 </span>
                                             </td>
-                                            <td class="text-end text-nowrap ad-num">{{ $log->duration_ms }} ms</td>
+                                            <td class="text-end text-nowrap adm-num">{{ $log->duration_ms }} ms</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -263,12 +263,12 @@
                         </div>
 
                         @if ($auditLogs->hasPages())
-                            <div class="ad-pager">
+                            <div class="adm-pager">
                                 {{ $auditLogs->links('pagination::bootstrap-5') }}
                             </div>
                         @endif
                     @else
-                        <div class="ad-empty">
+                        <div class="adm-empty">
                             <i class="bx bx-history" aria-hidden="true"></i>
                             <p>No MCP calls recorded yet.</p>
                         </div>
@@ -277,11 +277,11 @@
             </div>
 
             {{-- Right Column: Issue New Token & Connection Snippet --}}
-            <div class="ad-form-side">
+            <div class="adm-form-side">
                 @if ($canUpdate)
-                    <section class="card ad-panel">
-                        <h2 class="ad-panel-title mb-1">Issue New MCP Token</h2>
-                        <p class="ad-panel-note mt-0 mb-3">Create a dedicated read-only Bearer token per LLM client so you can revoke access independently.</p>
+                    <section class="card adm-panel">
+                        <h2 class="adm-panel-title mb-1">Issue New MCP Token</h2>
+                        <p class="adm-panel-note mt-0 mb-3">Create a dedicated read-only Bearer token per LLM client so you can revoke access independently.</p>
 
                         <form method="POST" action="{{ route('mcp.tokens.store') }}">
                             @csrf
@@ -330,14 +330,14 @@
                     </section>
                 @endif
 
-                <section class="card ad-panel">
+                <section class="card adm-panel">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                        <h2 class="ad-panel-title mb-0">LLM Client Setup</h2>
+                        <h2 class="adm-panel-title mb-0">LLM Client Setup</h2>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextValue('mcpConfigSnippet', this)">
                             <i class="bx bx-copy me-1" aria-hidden="true"></i>Copy
                         </button>
                     </div>
-                    <p class="ad-panel-note mt-0 mb-2">Endpoint URL (Streamable HTTP / JSON-RPC 2.0):</p>
+                    <p class="adm-panel-note mt-0 mb-2">Endpoint URL (Streamable HTTP / JSON-RPC 2.0):</p>
                     <input type="text" class="form-control font-monospace mb-3" style="font-size: 12px;" value="{{ $endpointUrl }}" readonly onclick="this.select()">
 
                     <label class="form-label" for="mcpConfigSnippet">MCP JSON Config (Claude / Cursor / Antigravity)</label>

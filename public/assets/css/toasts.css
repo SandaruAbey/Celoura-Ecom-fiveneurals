@@ -1,7 +1,7 @@
 .storefront-toasts { --toast-accent: #f82ba9; --toast-tint: #feedf7; }
 .dashboard-toasts { --toast-accent: #ff6815; --toast-tint: #ffede2; }
 
-.ad-toasts {
+.adm-toasts {
     position: fixed;
     top: 76px;
     right: 24px;
@@ -12,7 +12,7 @@
     width: min(400px, calc(100vw - 32px));
 }
 
-.ad-toast {
+.adm-toast {
     display: flex;
     pointer-events: auto;
     align-items: center;
@@ -31,7 +31,7 @@
     font-weight: 500;
 }
 
-.ad-toast-badge {
+.adm-toast-badge {
     width: 30px;
     height: 30px;
     border-radius: 999px;
@@ -43,13 +43,13 @@
     color: var(--toast-accent);
 }
 
-.ad-toast-icon {
+.adm-toast-icon {
     flex-shrink: 0;
     width: 18px;
     height: 18px;
 }
 
-.ad-toast-text {
+.adm-toast-text {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
@@ -57,7 +57,7 @@
     color: #17171A;
 }
 
-.ad-toast .btn-close {
+.adm-toast .btn-close {
     flex-shrink: 0;
     margin: 0;
     opacity: 0.45;
@@ -65,20 +65,20 @@
     height: 0.7em;
 }
 
-.ad-toast .btn-close:hover {
+.adm-toast .btn-close:hover {
     opacity: 0.9;
 }
 
 @media (max-width: 575.98px) {
-    .ad-toasts {
+    .adm-toasts {
         right: 16px;
     }
 }
 
-.ad-toast:not(.show):not(.showing) {
+.adm-toast:not(.show):not(.showing) {
     display: none;
 }
 
 @media print {
-    .ad-toasts { display: none; }
+    .adm-toasts { display: none; }
 }

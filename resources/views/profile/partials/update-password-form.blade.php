@@ -9,7 +9,7 @@
         </p>
     </header>
 
-    <form method="post" action="{{ route('password.update') }}" class="ad-form mt-4">
+    <form method="post" action="{{ route('password.update') }}" class="adm-form mt-4">
         @csrf
         @method('put')
 

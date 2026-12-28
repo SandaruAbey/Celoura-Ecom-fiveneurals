@@ -12,14 +12,14 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Roles &amp; Permissions</h1>
-                <p class="ad-page-sub">Manage roles and fine-grained module permissions across your team.</p>
+                <h1 class="adm-page-title">Roles &amp; Permissions</h1>
+                <p class="adm-page-sub">Manage roles and fine-grained module permissions across your team.</p>
             </div>
             @if ($canCreateRoles)
-                <div class="ad-page-actions">
+                <div class="adm-page-actions">
                     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRoleModal">
                         <i class="bx bx-plus me-1" aria-hidden="true"></i>Add role
                     </button>
@@ -28,7 +28,7 @@
         </header>
 
         @can('view_role_management')
-            <section class="ad-roles-grid" aria-label="System roles">
+            <section class="adm-roles-grid" aria-label="System roles">
                 @foreach ($roles as $role)
                     @php
                         $assignedNames = $role->permissions->pluck('name')->flip();
@@ -39,32 +39,32 @@
                         $canEditThisRole = $canUpdateRoles && ! $isOwnRole && ! $lockedAdmin && ! $lockedSuper;
                     @endphp
 
-                    <article class="card ad-role-card">
-                        <div class="ad-role-card-top">
-                            <span class="ad-role-users-meta">
+                    <article class="card adm-role-card">
+                        <div class="adm-role-card-top">
+                            <span class="adm-role-users-meta">
                                 {{ number_format($role->users->count()) }} {{ Str::plural('member', $role->users->count()) }}
                             </span>
                             @if ($role->users->isNotEmpty())
-                                <div class="ad-role-avatars" aria-hidden="true">
+                                <div class="adm-role-avatars" aria-hidden="true">
                                     @foreach ($role->users->take(5) as $member)
                                         @php
                                             $initial = mb_strtoupper(mb_substr(trim((string) $member->name), 0, 1)) ?: 'U';
                                             $tint = $avatarTints[$member->id % count($avatarTints)];
                                         @endphp
-                                        <span class="ad-role-avatar" style="background-color: {{ $tint }};" title="{{ $member->name }}">
+                                        <span class="adm-role-avatar" style="background-color: {{ $tint }};" title="{{ $member->name }}">
                                             {{ $initial }}
                                         </span>
                                     @endforeach
                                     @if ($role->users->count() > 5)
-                                        <span class="ad-role-avatar is-more">+{{ $role->users->count() - 5 }}</span>
+                                        <span class="adm-role-avatar is-more">+{{ $role->users->count() - 5 }}</span>
                                     @endif
                                 </div>
                             @endif
                         </div>
 
-                        <div class="ad-role-card-body">
+                        <div class="adm-role-card-body">
                             <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h2 class="ad-role-name">{{ ucfirst($role->name) }}</h2>
+                                <h2 class="adm-role-name">{{ ucfirst($role->name) }}</h2>
                                 @if ($role->name === 'superadmin')
                                     <span class="badge bg-primary">Platform</span>
                                 @elseif ($role->name === 'admin')
@@ -73,12 +73,12 @@
                                     <span class="badge bg-light text-dark">Customer</span>
                                 @endif
                             </div>
-                            <p class="ad-role-perm-summary">
+                            <p class="adm-role-perm-summary">
                                 {{ number_format($permCount) }} {{ Str::plural('permission', $permCount) }} enabled
                             </p>
                         </div>
 
-                        <div class="ad-role-card-foot">
+                        <div class="adm-role-card-foot">
                             <button type="button" class="btn btn-secondary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#viewRoleModal-{{ $role->id }}">
                                 <i class="bx {{ $canEditThisRole ? 'bx-slider-alt' : 'bx-show' }} me-1" aria-hidden="true"></i>
                                 {{ $canEditThisRole ? 'Manage permissions' : 'View permissions' }}
@@ -109,7 +109,7 @@
 
                                 <div class="modal-body">
                                     @if ($canEditThisRole)
-                                        <div class="ad-perm-toolbar mb-3">
+                                        <div class="adm-perm-toolbar mb-3">
                                             <span class="text-muted" style="font-size: 12.5px;">
                                                 <strong class="js-perm-count">{{ $permCount }}</strong> permissions selected
                                             </span>
@@ -120,15 +120,15 @@
                                         </div>
                                     @endif
 
-                                    <div class="ad-perm-list">
+                                    <div class="adm-perm-list">
                                         @foreach ($modules as $key => $actions)
                                             @php
                                                 $modName = str_replace(' ', '_', strtolower($key));
                                                 $modChecked = $assignedNames->has($modName);
                                             @endphp
-                                            <div class="ad-perm-module" data-module="{{ $modName }}">
-                                                <div class="ad-perm-module-head">
-                                                    <label class="ad-perm-module-label" for="mod_{{ $role->id }}_{{ $modName }}">
+                                            <div class="adm-perm-module" data-module="{{ $modName }}">
+                                                <div class="adm-perm-module-head">
+                                                    <label class="adm-perm-module-label" for="mod_{{ $role->id }}_{{ $modName }}">
                                                         {{ ucwords(str_replace('_', ' ', $key)) }}
                                                     </label>
                                                     <div class="form-check form-switch m-0">
@@ -145,13 +145,13 @@
                                                 </div>
 
                                                 @if (! empty($actions))
-                                                    <div class="ad-perm-actions">
+                                                    <div class="adm-perm-actions">
                                                         @foreach ($actions as $action)
                                                             @php
                                                                 $childName = $action . '_' . $modName;
                                                                 $childChecked = $assignedNames->has($childName);
                                                             @endphp
-                                                            <label class="ad-perm-pill" for="act_{{ $role->id }}_{{ $childName }}">
+                                                            <label class="adm-perm-pill" for="act_{{ $role->id }}_{{ $childName }}">
                                                                 <input
                                                                     class="js-child-perm"
                                                                     type="checkbox"
@@ -225,7 +225,7 @@
                     // Parent switch toggles all child checkboxes in its module
                     modal.querySelectorAll('.js-parent-perm').forEach((parent) => {
                         parent.addEventListener('change', () => {
-                            const mod = parent.closest('.ad-perm-module');
+                            const mod = parent.closest('.adm-perm-module');
                             mod.querySelectorAll('.js-child-perm:not(:disabled)').forEach((child) => {
                                 child.checked = parent.checked;
                             });
@@ -236,7 +236,7 @@
                     // Checking any child checkbox automatically enables the parent module switch
                     modal.querySelectorAll('.js-child-perm').forEach((child) => {
                         child.addEventListener('change', () => {
-                            const mod = child.closest('.ad-perm-module');
+                            const mod = child.closest('.adm-perm-module');
                             const parent = mod.querySelector('.js-parent-perm:not(:disabled)');
                             if (parent && child.checked) {
                                 parent.checked = true;

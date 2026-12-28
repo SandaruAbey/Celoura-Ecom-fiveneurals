@@ -11,15 +11,15 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Categories</h1>
-                <p class="ad-page-sub">
+                <h1 class="adm-page-title">Categories</h1>
+                <p class="adm-page-sub">
                     {{ number_format($total) }} {{ Str::plural('category', $total) }}@if ($hidden > 0), {{ number_format($hidden) }} hidden @endif
                 </p>
             </div>
-            <div class="ad-page-actions">
+            <div class="adm-page-actions">
                 <a class="btn btn-secondary" href="{{ route('categories.export', request()->query()) }}">
                     <i class="bx bx-download me-1" aria-hidden="true"></i>Export CSV
                 </a>
@@ -31,14 +31,14 @@
             </div>
         </header>
 
-        <section class="card ad-panel" aria-label="All categories">
-            <form class="ad-toolbar" method="GET" action="{{ route('categories') }}" role="search">
-                <div class="ad-search">
+        <section class="card adm-panel" aria-label="All categories">
+            <form class="adm-toolbar" method="GET" action="{{ route('categories') }}" role="search">
+                <div class="adm-search">
                     <label class="visually-hidden" for="categorySearch">Search categories</label>
                     <i class="bx bx-search" aria-hidden="true"></i>
                     <input class="form-control" type="search" id="categorySearch" name="search" value="{{ $search }}" placeholder="Search by name or web address">
                 </div>
-                <div class="ad-filter">
+                <div class="adm-filter">
                     <label class="visually-hidden" for="categoryStatus">Status</label>
                     <select class="form-select" id="categoryStatus" name="status">
                         <option value="">All statuses</option>
@@ -48,21 +48,21 @@
                 </div>
                 <button class="btn btn-secondary" type="submit">Search</button>
                 @if ($filtered)
-                    <a class="btn btn-link ad-clear" href="{{ route('categories') }}">Clear</a>
+                    <a class="btn btn-link adm-clear" href="{{ route('categories') }}">Clear</a>
                 @endif
             </form>
 
             @if ($categories->isNotEmpty())
                 <div class="table-responsive">
-                    <table class="table ad-table ad-table-fit align-middle mb-0">
+                    <table class="table adm-table adm-table-fit align-middle mb-0">
                         <thead>
                             <tr>
                                 <th scope="col">Category</th>
-                                <th scope="col" class="ad-hide-md">Web address</th>
-                                <th scope="col" class="text-end ad-hide-sm">Products</th>
-                                <th scope="col" class="ad-col-switch">On store</th>
-                                <th scope="col" class="ad-hide-lg">Added</th>
-                                <th scope="col" class="text-end ad-col-actions"><span class="visually-hidden">Actions</span></th>
+                                <th scope="col" class="adm-hide-md">Web address</th>
+                                <th scope="col" class="text-end adm-hide-sm">Products</th>
+                                <th scope="col" class="adm-col-switch">On store</th>
+                                <th scope="col" class="adm-hide-lg">Added</th>
+                                <th scope="col" class="text-end adm-col-actions"><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -70,33 +70,33 @@
                                 @php $manageable = $category->canBeManagedBy(auth()->user()); @endphp
                                 <tr>
                                     <td>
-                                        <div class="ad-product">
+                                        <div class="adm-product">
                                             @if ($category->icon)
                                                 <img src="{{ asset('storage/icons/'.$category->icon) }}" alt="" width="44" height="44" loading="lazy">
                                             @else
-                                                <span class="ad-thumb-empty" aria-hidden="true"><i class="bx bx-category"></i></span>
+                                                <span class="adm-thumb-empty" aria-hidden="true"><i class="bx bx-category"></i></span>
                                             @endif
-                                            <div class="ad-product-info">
+                                            <div class="adm-product-info">
                                                 @if ($canEdit && $manageable)
-                                                    <a class="ad-product-name" href="{{ route('categories.edit', $category->id) }}">{{ $category->name }}</a>
+                                                    <a class="adm-product-name" href="{{ route('categories.edit', $category->id) }}">{{ $category->name }}</a>
                                                 @else
-                                                    <span class="ad-product-name">{{ $category->name }}</span>
+                                                    <span class="adm-product-name">{{ $category->name }}</span>
                                                 @endif
                                                 @if ($category->description)
-                                                    <span class="ad-product-meta ad-hide-sm">{{ Str::limit($category->description, 70) }}</span>
+                                                    <span class="adm-product-meta adm-hide-sm">{{ Str::limit($category->description, 70) }}</span>
                                                 @endif
-                                                <span class="ad-product-meta ad-show-sm">{{ number_format($category->products_count) }} {{ Str::plural('product', $category->products_count) }}</span>
+                                                <span class="adm-product-meta adm-show-sm">{{ number_format($category->products_count) }} {{ Str::plural('product', $category->products_count) }}</span>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="ad-hide-md">
+                                    <td class="adm-hide-md">
                                         @if ($category->is_active)
-                                            <a class="ad-slug" href="{{ route('category.filter', $category->slug) }}" target="_blank" rel="noopener" title="Open on the store">/{{ $category->slug }}</a>
+                                            <a class="adm-slug" href="{{ route('category.filter', $category->slug) }}" target="_blank" rel="noopener" title="Open on the store">/{{ $category->slug }}</a>
                                         @else
-                                            <span class="ad-slug is-plain">/{{ $category->slug }}</span>
+                                            <span class="adm-slug is-plain">/{{ $category->slug }}</span>
                                         @endif
                                     </td>
-                                    <td class="text-end ad-num ad-hide-sm">
+                                    <td class="text-end adm-num adm-hide-sm">
                                         @if ($canSeeProducts && $category->products_count > 0)
                                             <a href="{{ route('products', ['category_id' => $category->id]) }}" aria-label="{{ $category->products_count }} products in {{ $category->name }}">{{ number_format($category->products_count) }}</a>
                                         @else
@@ -107,21 +107,21 @@
                                         @if ($canEdit && $manageable)
                                             <form method="POST" action="{{ route('categories.status-update', $category->id) }}">
                                                 @csrf
-                                                <button class="ad-switch" type="submit" role="switch" aria-checked="{{ $category->is_active ? 'true' : 'false' }}"
+                                                <button class="adm-switch" type="submit" role="switch" aria-checked="{{ $category->is_active ? 'true' : 'false' }}"
                                                     aria-label="Show {{ $category->name }} on the store" title="{{ $category->is_active ? 'Hide from the store' : 'Show on the store' }}">
-                                                    <span class="ad-switch-track"></span>
+                                                    <span class="adm-switch-track"></span>
                                                 </button>
                                             </form>
                                         @else
                                             <span class="badge {{ $category->is_active ? 'bg-success' : 'bg-secondary' }}">{{ $category->is_active ? 'On store' : 'Hidden' }}</span>
                                         @endif
                                     </td>
-                                    <td class="ad-hide-lg text-nowrap">
+                                    <td class="adm-hide-lg text-nowrap">
                                         <time datetime="{{ $category->created_at->toDateString() }}">{{ $category->created_at->format('j M Y') }}</time>
                                     </td>
                                     <td class="text-end text-nowrap">
                                         @if ($canEdit && $manageable)
-                                            <a class="btn btn-icon btn-primary ad-hide-xs" href="{{ route('categories.edit', $category->id) }}" aria-label="Edit {{ $category->name }}" title="Edit">
+                                            <a class="btn btn-icon btn-primary adm-hide-xs" href="{{ route('categories.edit', $category->id) }}" aria-label="Edit {{ $category->name }}" title="Edit">
                                                 <i class="bx bx-pencil" aria-hidden="true"></i>
                                             </a>
                                         @endif
@@ -141,16 +141,16 @@
                 </div>
 
                 @if ($categories->hasPages())
-                    <div class="ad-pager">{{ $categories->links() }}</div>
+                    <div class="adm-pager">{{ $categories->links() }}</div>
                 @endif
             @elseif ($filtered)
-                <div class="ad-empty">
+                <div class="adm-empty">
                     <i class="bx bx-search-alt" aria-hidden="true"></i>
                     <p>No categories match your search.</p>
                     <a class="btn btn-secondary" href="{{ route('categories') }}">Clear search</a>
                 </div>
             @else
-                <div class="ad-empty">
+                <div class="adm-empty">
                     <i class="bx bx-category" aria-hidden="true"></i>
                     <p>No categories yet. Add your first one to start listing products.</p>
                     @can('create_category_management')

@@ -16,15 +16,15 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">{{ $isEdit ? 'Edit External Sale' : 'Record External Sale' }}</h1>
-                <p class="ad-page-sub">
+                <h1 class="adm-page-title">{{ $isEdit ? 'Edit External Sale' : 'Record External Sale' }}</h1>
+                <p class="adm-page-sub">
                     {{ $isEdit ? 'Updating this entry will automatically re-sync product inventory.' : 'Record a sale made on another online marketplace and automatically deduct stock.' }}
                 </p>
             </div>
-            <div class="ad-page-actions">
+            <div class="adm-page-actions">
                 <a href="{{ route('external-sales.index') }}" class="btn btn-secondary">
                     <i class="bx bx-arrow-back me-1" aria-hidden="true"></i>Back to External Sales
                 </a>
@@ -50,7 +50,7 @@
             </div>
         @endif
 
-        <section class="card ad-panel">
+        <section class="card adm-panel">
             <form method="POST" action="{{ $isEdit ? route('external-sales.update', $sale) : route('external-sales.store') }}">
                 @csrf
                 @if ($isEdit)

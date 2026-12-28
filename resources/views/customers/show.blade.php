@@ -13,26 +13,26 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head ad-person-top">
-            <div class="ad-person-head">
+    <div class="adm-page">
+        <header class="adm-page-head adm-person-top">
+            <div class="adm-person-head">
                 <x-admin-avatar :user="$customer" :size="56" />
                 <div>
-                    <a class="ad-back" href="{{ route('customers') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Customers</a>
-                    <h1 class="ad-page-title d-flex flex-wrap align-items-center gap-2">
+                    <a class="adm-back" href="{{ route('customers') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Customers</a>
+                    <h1 class="adm-page-title d-flex flex-wrap align-items-center gap-2">
                         {{ $customer->name }}
                         @if ($customer->is_blocked)
-                            <span class="badge bg-danger ad-title-badge">Blocked</span>
+                            <span class="badge bg-danger adm-title-badge">Blocked</span>
                         @endif
                         @if ($awaitingApproval)
-                            <span class="badge bg-warning ad-title-badge">Awaiting approval</span>
+                            <span class="badge bg-warning adm-title-badge">Awaiting approval</span>
                         @endif
                     </h1>
-                    <p class="ad-page-sub">Customer since {{ $customer->created_at->format('j M Y') }}</p>
+                    <p class="adm-page-sub">Customer since {{ $customer->created_at->format('j M Y') }}</p>
                 </div>
             </div>
             @if ($canBlock)
-                <div class="ad-page-actions">
+                <div class="adm-page-actions">
                     @if ($awaitingApproval)
                         <form method="POST" action="{{ route('customers.approve', $customer->id) }}">
                             @csrf
@@ -46,52 +46,52 @@
             @endif
         </header>
 
-        <section class="ad-stat-row" aria-label="Summary">
-            <div class="card ad-panel ad-stat">
-                <span class="ad-stat-label">Orders</span>
-                <span class="ad-stat-value">{{ number_format($stats['orders']) }}</span>
+        <section class="adm-stat-row" aria-label="Summary">
+            <div class="card adm-panel adm-stat">
+                <span class="adm-stat-label">Orders</span>
+                <span class="adm-stat-value">{{ number_format($stats['orders']) }}</span>
                 @if ($stats['cancelled'] > 0)
-                    <span class="ad-stat-note">{{ $stats['cancelled'] }} cancelled</span>
+                    <span class="adm-stat-note">{{ $stats['cancelled'] }} cancelled</span>
                 @endif
             </div>
-            <div class="card ad-panel ad-stat">
-                <span class="ad-stat-label">Total spent</span>
-                <span class="ad-stat-value">{{ $money($stats['spent']) }}</span>
+            <div class="card adm-panel adm-stat">
+                <span class="adm-stat-label">Total spent</span>
+                <span class="adm-stat-value">{{ $money($stats['spent']) }}</span>
             </div>
-            <div class="card ad-panel ad-stat">
-                <span class="ad-stat-label">Average order</span>
-                <span class="ad-stat-value">{{ $stats['average'] !== null ? $money($stats['average']) : '—' }}</span>
+            <div class="card adm-panel adm-stat">
+                <span class="adm-stat-label">Average order</span>
+                <span class="adm-stat-value">{{ $stats['average'] !== null ? $money($stats['average']) : '—' }}</span>
             </div>
-            <div class="card ad-panel ad-stat">
-                <span class="ad-stat-label">Last order</span>
-                <span class="ad-stat-value">{{ $stats['last']?->format('j M Y') ?? '—' }}</span>
+            <div class="card adm-panel adm-stat">
+                <span class="adm-stat-label">Last order</span>
+                <span class="adm-stat-value">{{ $stats['last']?->format('j M Y') ?? '—' }}</span>
                 @if ($stats['last'])
-                    <span class="ad-stat-note">{{ $stats['last']->diffForHumans() }}</span>
+                    <span class="adm-stat-note">{{ $stats['last']->diffForHumans() }}</span>
                 @endif
             </div>
         </section>
 
-        <div class="ad-form-grid ad-person-grid">
-            <section class="card ad-panel" aria-labelledby="ordersTitle">
-                <div class="ad-panel-head mb-3">
-                    <h2 class="ad-panel-title" id="ordersTitle">Orders</h2>
+        <div class="adm-form-grid adm-person-grid">
+            <section class="card adm-panel" aria-labelledby="ordersTitle">
+                <div class="adm-panel-head mb-3">
+                    <h2 class="adm-panel-title" id="ordersTitle">Orders</h2>
                     @if ($canSeeOrders && $orders->isNotEmpty())
-                        <a class="ad-panel-link" href="{{ route('orders', ['search' => $customer->email]) }}">Open in Orders</a>
+                        <a class="adm-panel-link" href="{{ route('orders', ['search' => $customer->email]) }}">Open in Orders</a>
                     @endif
                 </div>
 
                 @if ($orders->isEmpty())
-                    <div class="ad-empty ad-empty-sm">
+                    <div class="adm-empty adm-empty-sm">
                         <i class="bx bx-receipt" aria-hidden="true"></i>
                         <p>No orders yet.</p>
                     </div>
                 @else
                     <div class="table-responsive">
-                        <table class="table ad-table align-middle mb-0">
+                        <table class="table adm-table align-middle mb-0">
                             <thead>
                                 <tr>
                                     <th scope="col">Order</th>
-                                    <th scope="col" class="ad-hide-md">Items</th>
+                                    <th scope="col" class="adm-hide-md">Items</th>
                                     <th scope="col" class="text-end">Total</th>
                                     <th scope="col">Status</th>
                                 </tr>
@@ -102,14 +102,14 @@
                                     <tr>
                                         <td class="text-nowrap">
                                             @if ($canSeeOrders)
-                                                <a class="ad-order-link stretched-link" href="{{ route('orders.show', $order->order_uuid) }}">{{ $order->orderNumber() }}</a>
+                                                <a class="adm-order-link stretched-link" href="{{ route('orders.show', $order->order_uuid) }}">{{ $order->orderNumber() }}</a>
                                             @else
-                                                <span class="ad-order-link">{{ $order->orderNumber() }}</span>
+                                                <span class="adm-order-link">{{ $order->orderNumber() }}</span>
                                             @endif
-                                            <span class="ad-product-meta">{{ $order->created_at->format('j M Y') }}</span>
+                                            <span class="adm-product-meta">{{ $order->created_at->format('j M Y') }}</span>
                                         </td>
-                                        <td class="ad-hide-md">{{ $order->order_items_count }} {{ Str::plural('item', $order->order_items_count) }}</td>
-                                        <td class="text-end ad-num text-nowrap">{{ $order->money($order->total_amount) }}</td>
+                                        <td class="adm-hide-md">{{ $order->order_items_count }} {{ Str::plural('item', $order->order_items_count) }}</td>
+                                        <td class="text-end adm-num text-nowrap">{{ $order->money($order->total_amount) }}</td>
                                         <td>
                                             @if (! $order->isPlaced())
                                                 <span class="badge bg-light text-dark" title="Card payment never finished">Unfinished payment</span>
@@ -127,22 +127,22 @@
                     </div>
 
                     @if ($orders->hasPages())
-                        <div class="ad-pager">
+                        <div class="adm-pager">
                             {{ $orders->links('pagination::bootstrap-5') }}
                         </div>
                     @endif
                 @endif
             </section>
 
-            <div class="ad-form-side">
-                <section class="card ad-panel" aria-labelledby="contactTitle">
-                    <h2 class="ad-panel-title mb-3" id="contactTitle">Contact</h2>
-                    <ul class="ad-order-contact">
+            <div class="adm-form-side">
+                <section class="card adm-panel" aria-labelledby="contactTitle">
+                    <h2 class="adm-panel-title mb-3" id="contactTitle">Contact</h2>
+                    <ul class="adm-order-contact">
                         <li>
                             <i class="bx bx-envelope" aria-hidden="true"></i>
                             <a href="mailto:{{ $customer->email }}">{{ $customer->email }}</a>
                         </li>
-                        <li class="ad-product-meta">
+                        <li class="adm-product-meta">
                             <i class="bx {{ $customer->email_verified_at ? 'bx-check-circle' : 'bx-error-circle' }}" aria-hidden="true"></i>
                             {{ $customer->email_verified_at ? 'Email verified' : 'Email not verified' }}
                         </li>
@@ -155,11 +155,11 @@
                     </ul>
                 </section>
 
-                <section class="card ad-panel" aria-labelledby="addressTitle">
-                    <h2 class="ad-panel-title mb-1" id="addressTitle">Address</h2>
+                <section class="card adm-panel" aria-labelledby="addressTitle">
+                    <h2 class="adm-panel-title mb-1" id="addressTitle">Address</h2>
                     @if ($address?->address)
-                        <p class="ad-panel-note mt-0 mb-3">{{ $addressFromOrder ? 'From their latest order. They have not saved one.' : 'Saved on their account.' }}</p>
-                        <address class="mb-0 ad-address">
+                        <p class="adm-panel-note mt-0 mb-3">{{ $addressFromOrder ? 'From their latest order. They have not saved one.' : 'Saved on their account.' }}</p>
+                        <address class="mb-0 adm-address">
                             {{ trim(($address->first_name ?? '').' '.($address->last_name ?? '')) ?: $customer->name }}<br>
                             {{ $address->address }}<br>
                             {{ collect([$address->city, $address->state, $address->zip])->filter()->join(', ') }}
@@ -168,14 +168,14 @@
                             @endif
                         </address>
                     @else
-                        <p class="ad-panel-note mt-2 mb-0">No address yet.</p>
+                        <p class="adm-panel-note mt-2 mb-0">No address yet.</p>
                     @endif
                 </section>
 
                 @if ($customer->is_blocked)
-                    <section class="card ad-panel ad-panel-warn">
-                        <h2 class="ad-panel-title mb-1">Blocked</h2>
-                        <p class="ad-panel-note mb-0">This customer cannot sign in or order. Past orders are not affected.</p>
+                    <section class="card adm-panel adm-panel-warn">
+                        <h2 class="adm-panel-title mb-1">Blocked</h2>
+                        <p class="adm-panel-note mb-0">This customer cannot sign in or order. Past orders are not affected.</p>
                     </section>
                 @endif
             </div>

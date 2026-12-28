@@ -18,13 +18,13 @@
     $optionErrors = collect($errors->get('options'))->merge(collect($errors->get('options.*'))->flatten())->unique()->values();
 @endphp
 
-<form class="ad-form-grid" method="POST" novalidate id="adEditForm"
+<form class="adm-form-grid" method="POST" novalidate id="adEditForm"
     data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}" data-ad-save-label="{{ $variation ? 'Save changes' : 'Add variation' }}"
     action="{{ $variation ? route('variations.update', $variation->id) : route('variations.store') }}">
     @csrf
 
-    <div class="ad-form-main ad-form-side">
-        <div class="card ad-panel">
+    <div class="adm-form-main adm-form-side">
+        <div class="card adm-panel">
             <div class="mb-4">
                 <label class="form-label" for="variationName">Name <span class="starRequired" aria-hidden="true">*</span></label>
                 <input class="form-control @error('name') is-invalid @enderror" type="text" id="variationName" name="name" value="{{ old('name', $variation->name ?? '') }}"
@@ -47,11 +47,11 @@
             </div>
         </div>
 
-        <div class="card ad-panel">
-            <div class="ad-panel-head mb-1">
-                <h2 class="ad-panel-title" id="optionsTitle">Options</h2>
+        <div class="card adm-panel">
+            <div class="adm-panel-head mb-1">
+                <h2 class="adm-panel-title" id="optionsTitle">Options</h2>
             </div>
-            <p class="ad-panel-note mt-0 mb-3">Customers see them in this order. Renaming one keeps it on every product that uses it.</p>
+            <p class="adm-panel-note mt-0 mb-3">Customers see them in this order. Renaming one keeps it on every product that uses it.</p>
 
             @if ($optionErrors->isNotEmpty())
                 <div class="alert alert-danger py-2 mb-3" role="alert" id="optionsError">
@@ -63,16 +63,16 @@
                 </div>
             @endif
 
-            <ol class="ad-option-list" id="optionList" aria-labelledby="optionsTitle">
+            <ol class="adm-option-list" id="optionList" aria-labelledby="optionsTitle">
                 @foreach ($optionRows as $row)
-                    <li class="ad-option-row" data-products="{{ $row['products'] }}">
+                    <li class="adm-option-row" data-products="{{ $row['products'] }}">
                         <input type="hidden" data-field="id" value="{{ $row['id'] }}">
-                        <span class="ad-option-num" aria-hidden="true"></span>
+                        <span class="adm-option-num" aria-hidden="true"></span>
                         <input class="form-control" type="text" data-field="name" value="{{ $row['name'] }}" maxlength="60" autocomplete="off" placeholder="100g">
                         @if ($row['products'] > 0)
-                            <span class="ad-option-use" title="Sold in {{ $row['products'] }} {{ Str::plural('product', $row['products']) }}">{{ $row['products'] }} {{ Str::plural('product', $row['products']) }}</span>
+                            <span class="adm-option-use" title="Sold in {{ $row['products'] }} {{ Str::plural('product', $row['products']) }}">{{ $row['products'] }} {{ Str::plural('product', $row['products']) }}</span>
                         @endif
-                        <span class="ad-option-tools">
+                        <span class="adm-option-tools">
                             <button class="btn btn-icon btn-secondary" type="button" data-move="-1"><i class="bx bx-chevron-up" aria-hidden="true"></i></button>
                             <button class="btn btn-icon btn-secondary" type="button" data-move="1"><i class="bx bx-chevron-down" aria-hidden="true"></i></button>
                             <button class="btn btn-icon btn-danger" type="button" data-remove><i class="bx bx-trash" aria-hidden="true"></i></button>
@@ -82,11 +82,11 @@
             </ol>
 
             <template id="optionTemplate">
-                <li class="ad-option-row" data-products="0">
+                <li class="adm-option-row" data-products="0">
                     <input type="hidden" data-field="id" value="">
-                    <span class="ad-option-num" aria-hidden="true"></span>
+                    <span class="adm-option-num" aria-hidden="true"></span>
                     <input class="form-control" type="text" data-field="name" value="" maxlength="60" autocomplete="off" placeholder="250g">
-                    <span class="ad-option-tools">
+                    <span class="adm-option-tools">
                         <button class="btn btn-icon btn-secondary" type="button" data-move="-1"><i class="bx bx-chevron-up" aria-hidden="true"></i></button>
                         <button class="btn btn-icon btn-secondary" type="button" data-move="1"><i class="bx bx-chevron-down" aria-hidden="true"></i></button>
                         <button class="btn btn-icon btn-danger" type="button" data-remove><i class="bx bx-trash" aria-hidden="true"></i></button>
@@ -99,8 +99,8 @@
         </div>
     </div>
 
-    <div class="ad-form-side">
-        <div class="card ad-panel">
+    <div class="adm-form-side">
+        <div class="card adm-panel">
             <fieldset>
                 <legend class="form-label mb-1">Categories</legend>
                 <p class="form-text mt-0 mb-3">Products in these categories can be sold in these options.</p>
@@ -108,12 +108,12 @@
                     <div class="alert alert-danger py-2 mb-3" role="alert">{{ $message }}</div>
                 @enderror
                 @if ($categories->isEmpty())
-                    <p class="ad-panel-note mb-0">No categories yet.</p>
+                    <p class="adm-panel-note mb-0">No categories yet.</p>
                 @else
-                    <div class="ad-variant-chips">
+                    <div class="adm-variant-chips">
                         @foreach ($categories as $category)
                             @php $locked = $lockedCategories->contains($category->id); @endphp
-                            <label class="ad-variant-chip {{ $locked ? 'is-locked' : '' }}" @if ($locked) title="Products here are sold in these options" @endif>
+                            <label class="adm-variant-chip {{ $locked ? 'is-locked' : '' }}" @if ($locked) title="Products here are sold in these options" @endif>
                                 @if ($locked)
                                     <input type="hidden" name="categories[]" value="{{ $category->id }}">
                                     <input type="checkbox" checked disabled>
@@ -122,7 +122,7 @@
                                 @endif
                                 {{ $category->name }}
                                 @unless ($category->is_active)
-                                    <span class="ad-variant-chip-note">hidden</span>
+                                    <span class="adm-variant-chip-note">hidden</span>
                                 @endunless
                             </label>
                         @endforeach
@@ -134,7 +134,7 @@
             </fieldset>
         </div>
 
-        <div class="card ad-panel">
+        <div class="card adm-panel">
             <input type="hidden" name="is_active" value="0">
             <div class="form-check form-switch mb-1">
                 <input class="form-check-input" type="checkbox" role="switch" id="variationActive" name="is_active" value="1" aria-describedby="variationActiveHelp" @checked($active)>
@@ -144,12 +144,12 @@
         </div>
 
         @if ($variation)
-            <div class="card ad-panel">
-                <h2 class="ad-panel-title mb-2">Used by</h2>
+            <div class="card adm-panel">
+                <h2 class="adm-panel-title mb-2">Used by</h2>
                 @if ($products->isEmpty())
-                    <p class="ad-panel-note mb-0">No products are sold in these options yet.</p>
+                    <p class="adm-panel-note mb-0">No products are sold in these options yet.</p>
                 @else
-                    <ul class="ad-used-list">
+                    <ul class="adm-used-list">
                         @foreach ($products->take(8) as $product)
                             <li>
                                 @can('update_product_management')
@@ -161,14 +161,14 @@
                         @endforeach
                     </ul>
                     @if ($products->count() > 8)
-                        <p class="ad-panel-note mt-2 mb-0">and {{ $products->count() - 8 }} more.</p>
+                        <p class="adm-panel-note mt-2 mb-0">and {{ $products->count() - 8 }} more.</p>
                     @endif
                 @endif
             </div>
         @endif
     </div>
 
-    <div class="ad-form-actions">
+    <div class="adm-form-actions">
         <a class="btn btn-secondary" href="{{ route('variations') }}">Cancel</a>
         <button class="btn btn-primary" type="submit">{{ $variation ? 'Save changes' : 'Add variation' }}</button>
     </div>
@@ -189,7 +189,7 @@
                 rows.forEach((row, index) => {
                     const label = nameOf(row);
                     const used = Number(row.dataset.products);
-                    row.querySelector('.ad-option-num').textContent = index + 1;
+                    row.querySelector('.adm-option-num').textContent = index + 1;
                     row.querySelector('[data-field="id"]').name = `options[${index}][id]`;
                     const name = row.querySelector('[data-field="name"]');
                     name.name = `options[${index}][name]`;
@@ -219,7 +219,7 @@
             list.addEventListener('click', (event) => {
                 const button = event.target.closest('button');
                 if (!button || button.disabled) return;
-                const row = button.closest('.ad-option-row');
+                const row = button.closest('.adm-option-row');
 
                 if (button.hasAttribute('data-remove')) {
                     const next = row.nextElementSibling || row.previousElementSibling;
@@ -245,7 +245,7 @@
             list.addEventListener('keydown', (event) => {
                 if (event.key !== 'Enter' || !event.target.matches('[data-field="name"]')) return;
                 event.preventDefault();
-                const row = event.target.closest('.ad-option-row');
+                const row = event.target.closest('.adm-option-row');
                 if (row === list.lastElementChild) {
                     document.getElementById('addOption').click();
                 } else {

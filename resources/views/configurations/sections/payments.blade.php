@@ -7,12 +7,12 @@
     ];
 @endphp
 
-<form class="ad-settings-body" method="POST" action="{{ route('configurations.payments') }}" id="adEditForm" novalidate data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}">
+<form class="adm-settings-body" method="POST" action="{{ route('configurations.payments') }}" id="adEditForm" novalidate data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}">
     @csrf
     @method('PUT')
-    <section class="card ad-panel">
-        <h2 class="ad-panel-title mb-1">Payments</h2>
-        <p class="ad-panel-note mt-0 mb-4">The ways to pay offered at checkout. The name is what customers see, such as "Card payment" or "Direct Bank Transfer".</p>
+    <section class="card adm-panel">
+        <h2 class="adm-panel-title mb-1">Payments</h2>
+        <p class="adm-panel-note mt-0 mb-4">The ways to pay offered at checkout. The name is what customers see, such as "Card payment" or "Direct Bank Transfer".</p>
 
         @error('payments')
             <div class="alert alert-danger py-2 mb-3" role="alert">{{ $message }}</div>
@@ -20,7 +20,7 @@
 
         @foreach ($paymentOptions as $option)
             @php $prefix = "payments.{$option->id}"; @endphp
-            <div class="ad-setting-row">
+            <div class="adm-setting-row">
                 <div class="form-check form-switch m-0">
                     <input type="hidden" name="payments[{{ $option->id }}][is_active]" value="0">
                     <input class="form-check-input" type="checkbox" role="switch" id="pay{{ $option->id }}" name="payments[{{ $option->id }}][is_active]" value="1"

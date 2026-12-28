@@ -5,9 +5,9 @@
     $amount = fn ($value) => $value === null ? '' : rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
 @endphp
 
-<section class="card ad-panel">
-    <h2 class="ad-panel-title mb-1">Delivery</h2>
-    <p class="ad-panel-note mt-0 mb-0">
+<section class="card adm-panel">
+    <h2 class="adm-panel-title mb-1">Delivery</h2>
+    <p class="adm-panel-note mt-0 mb-0">
         Each zone is a group of countries with its own delivery options. At checkout, customers only see the options for their country.
         Fees are in {{ $base->code }} and shown in the customer's currency. A country in no zone uses "Rest of the world".
         If its zone has no options switched on, checkout tells the customer you do not deliver there yet.
@@ -20,17 +20,17 @@
         $newBag = $errors->getBag("newOption{$zone->id}");
         $activeCount = $zone->options->where('is_active', true)->count();
     @endphp
-    <section class="card ad-panel" aria-labelledby="zoneTitle{{ $zone->id }}">
-        <div class="ad-panel-head mb-1">
-            <h2 class="ad-panel-title" id="zoneTitle{{ $zone->id }}">{{ $zone->name }}</h2>
+    <section class="card adm-panel" aria-labelledby="zoneTitle{{ $zone->id }}">
+        <div class="adm-panel-head mb-1">
+            <h2 class="adm-panel-title" id="zoneTitle{{ $zone->id }}">{{ $zone->name }}</h2>
             @if ($activeCount === 0)
                 <span class="badge bg-warning">No delivery</span>
             @endif
         </div>
-        <p class="ad-panel-note mt-0 mb-3">{{ $zone->countryNames() }}</p>
+        <p class="adm-panel-note mt-0 mb-3">{{ $zone->countryNames() }}</p>
 
         @if ($canEdit)
-            <details class="ad-zone-edit mb-3" @if ($zoneBag->any()) open @endif>
+            <details class="adm-zone-edit mb-3" @if ($zoneBag->any()) open @endif>
                 <summary>Edit zone</summary>
                 <form class="mt-3" method="POST" action="{{ route('configurations.zones.update', $zone->id) }}" novalidate>
                     @csrf
@@ -44,7 +44,7 @@
                     @unless ($zone->is_rest_of_world)
                         <div class="mb-3">
                             <label class="form-label" for="zoneCountries{{ $zone->id }}">Countries</label>
-                            <select class="form-select ad-country-select {{ $zoneBag->has('countries') ? 'is-invalid' : '' }}" id="zoneCountries{{ $zone->id }}" name="countries[]" multiple>
+                            <select class="form-select adm-country-select {{ $zoneBag->has('countries') ? 'is-invalid' : '' }}" id="zoneCountries{{ $zone->id }}" name="countries[]" multiple>
                                 @foreach ($countryNames as $code => $countryName)
                                     <option value="{{ $code }}" @selected(in_array($code, $zoneBag->any() ? (array) old('countries', []) : ($zone->countries ?? []), true))>{{ $countryName }}</option>
                                 @endforeach
@@ -66,7 +66,7 @@
 
         @forelse ($zone->options as $option)
             @php $bag = $errors->getBag("delivery{$option->id}"); @endphp
-            <form class="ad-setting-row" method="POST" action="{{ route('configurations.delivery-fee.update', $option->id) }}" novalidate>
+            <form class="adm-setting-row" method="POST" action="{{ route('configurations.delivery-fee.update', $option->id) }}" novalidate>
                 @csrf
                 @method('PUT')
                 <div class="form-check form-switch m-0">
@@ -110,11 +110,11 @@
                 </div>
             </form>
         @empty
-            <p class="ad-panel-note mb-0">No delivery options yet, so customers here cannot check out.</p>
+            <p class="adm-panel-note mb-0">No delivery options yet, so customers here cannot check out.</p>
         @endforelse
 
         @if ($canCreate)
-            <details class="ad-zone-edit mt-3" @if ($newBag->any()) open @endif>
+            <details class="adm-zone-edit mt-3" @if ($newBag->any()) open @endif>
                 <summary>Add a delivery option to {{ $zone->name }}</summary>
                 <form class="d-flex flex-wrap gap-3 align-items-start mt-3" method="POST" action="{{ route('configurations.delivery-fee.store') }}" novalidate>
                     @csrf
@@ -151,9 +151,9 @@
 
 @if ($canCreate)
     @php $newZone = $errors->getBag('newZone'); @endphp
-    <section class="card ad-panel" aria-labelledby="addZoneTitle">
-        <h2 class="ad-panel-title mb-1" id="addZoneTitle">Add a zone</h2>
-        <p class="ad-panel-note mt-0 mb-3">For countries with their own delivery fees, such as Australia.</p>
+    <section class="card adm-panel" aria-labelledby="addZoneTitle">
+        <h2 class="adm-panel-title mb-1" id="addZoneTitle">Add a zone</h2>
+        <p class="adm-panel-note mt-0 mb-3">For countries with their own delivery fees, such as Australia.</p>
         <form method="POST" action="{{ route('configurations.zones.store') }}" novalidate>
             @csrf
             <div class="row g-3">
@@ -164,7 +164,7 @@
                 </div>
                 <div class="col-md-8">
                     <label class="form-label" for="newZoneCountries">Countries</label>
-                    <select class="form-select ad-country-select {{ $newZone->has('countries') ? 'is-invalid' : '' }}" id="newZoneCountries" name="countries[]" multiple>
+                    <select class="form-select adm-country-select {{ $newZone->has('countries') ? 'is-invalid' : '' }}" id="newZoneCountries" name="countries[]" multiple>
                         @foreach ($countryNames as $code => $countryName)
                             <option value="{{ $code }}" @selected(in_array($code, $newZone->any() ? (array) old('countries', []) : [], true))>{{ $countryName }}</option>
                         @endforeach
@@ -208,7 +208,7 @@
                 document.getElementById('deleteDeliveryText').textContent = data.text;
             });
             if (window.jQuery && jQuery.fn.select2) {
-                jQuery('.ad-country-select').select2({ width: '100%', placeholder: 'Choose countries' });
+                jQuery('.adm-country-select').select2({ width: '100%', placeholder: 'Choose countries' });
             }
         })();
     </script>

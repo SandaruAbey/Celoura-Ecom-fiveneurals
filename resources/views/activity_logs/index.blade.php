@@ -2,20 +2,20 @@
     Activity Logs
 @endpush
 <x-app-layout>
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Activity Logs</h1>
-                <p class="ad-page-sub">Track actions and system events performed across the store.</p>
+                <h1 class="adm-page-title">Activity Logs</h1>
+                <p class="adm-page-sub">Track actions and system events performed across the store.</p>
             </div>
-            <div class="ad-page-actions">
+            <div class="adm-page-actions">
                 <a class="btn btn-secondary" href="{{ route('activity.logs.export', request()->query()) }}">
                     <i class="bx bx-download me-1" aria-hidden="true"></i>Export CSV
                 </a>
             </div>
         </header>
 
-        <div class="card ad-panel">
+        <div class="card adm-panel">
             <div class="card-body p-0">
                 <form method="GET" action="{{ route('activity.logs') }}" class="mb-4">
                     <div class="row g-3">
@@ -73,7 +73,7 @@
                 </form>
 
                 <div class="table-responsive">
-                    <table class="table ad-table align-middle mb-0">
+                    <table class="table adm-table align-middle mb-0">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -106,7 +106,7 @@
                 </div>
 
                 @if ($logs->hasPages())
-                    <div class="ad-pager">
+                    <div class="adm-pager">
                         {{ $logs->links('pagination::bootstrap-5') }}
                     </div>
                 @endif

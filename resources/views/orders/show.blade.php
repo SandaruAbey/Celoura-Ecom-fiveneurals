@@ -28,7 +28,7 @@
 
 <x-app-layout>
 
-    <div class="ad-page ad-order-page">
+    <div class="adm-page adm-order-page">
         {{-- Print-only Invoice Brand Header (Uses Email Template Branding Colors) --}}
         @php
             $invHeaderBg = brand()->emailHeaderBg();
@@ -37,7 +37,7 @@
         @endphp
         <style>
             @media print {
-                .ad-print-header {
+                .adm-print-header {
                     background: {{ $invHeaderBg }} !important;
                     color: {{ $invHeaderText }} !important;
                     border-top: 0 !important;
@@ -46,59 +46,59 @@
                     -webkit-print-color-adjust: exact !important;
                     print-color-adjust: exact !important;
                 }
-                .ad-print-site-name,
-                .ad-print-contact,
-                .ad-print-doc-meta {
+                .adm-print-site-name,
+                .adm-print-contact,
+                .adm-print-doc-meta {
                     color: {{ $invHeaderText }} !important;
                 }
-                .ad-print-doc-label {
+                .adm-print-doc-label {
                     background: {{ $invAccent }} !important;
                     color: #FFFFFF !important;
                     padding: 4px 12px !important;
                     border-radius: 999px !important;
                     display: inline-block !important;
                 }
-                .ad-order-sum .is-total dd,
-                .ad-order-item-num {
+                .adm-order-sum .is-total dd,
+                .adm-order-item-num {
                     color: {{ $invAccent }} !important;
                 }
-                .ad-print-footer {
+                .adm-print-footer {
                     border-top: 2px solid {{ $invAccent }} !important;
                 }
             }
         </style>
-        <div class="ad-print-header">
-            <div class="ad-print-brand">
+        <div class="adm-print-header">
+            <div class="adm-print-brand">
                 @if (brand()->logoUrl())
-                    <img src="{{ brand()->logoUrl() }}" alt="{{ brand()->siteName() }}" class="ad-print-logo">
+                    <img src="{{ brand()->logoUrl() }}" alt="{{ brand()->siteName() }}" class="adm-print-logo">
                 @endif
                 <div>
-                    <div class="ad-print-site-name">{{ brand()->siteName() }}</div>
+                    <div class="adm-print-site-name">{{ brand()->siteName() }}</div>
                     @if ($config && ($config->support_email || $config->support_phone))
-                        <div class="ad-print-contact">
+                        <div class="adm-print-contact">
                             {{ collect([$config->support_email, $config->support_phone])->filter()->implode(' · ') }}
                         </div>
                     @endif
                 </div>
             </div>
-            <div class="ad-print-doc">
-                <div class="ad-print-doc-label">INVOICE</div>
-                <div class="ad-print-doc-meta">{{ $order->invoiceNumber() }} &bull; Order {{ $order->orderNumber() }} · {{ $order->created_at->format('j M Y') }}</div>
+            <div class="adm-print-doc">
+                <div class="adm-print-doc-label">INVOICE</div>
+                <div class="adm-print-doc-meta">{{ $order->invoiceNumber() }} &bull; Order {{ $order->orderNumber() }} · {{ $order->created_at->format('j M Y') }}</div>
             </div>
         </div>
 
-        <header class="ad-page-head">
+        <header class="adm-page-head">
             <div>
-                <a class="ad-back ad-no-print" href="{{ route('orders') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Orders</a>
-                <div class="ad-order-title">
-                    <h1 class="ad-page-title">Order {{ $order->orderNumber() }}</h1>
+                <a class="adm-back adm-no-print" href="{{ route('orders') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Orders</a>
+                <div class="adm-order-title">
+                    <h1 class="adm-page-title">Order {{ $order->orderNumber() }}</h1>
                     <div class="text-muted">Invoice {{ $order->invoiceNumber() }}</div>
                     <span class="badge {{ $badge }}">{{ $statusLabel }}</span>
                     <span class="badge {{ $order->isPaid() ? 'bg-success' : 'bg-warning' }}">{{ $order->isPaid() ? 'Paid' : 'Not paid' }}</span>
                 </div>
-                <p class="ad-page-sub">Placed {{ $order->created_at->format('j M Y \a\t g:i A') }}@unless ($placed) · card payment not finished @endunless</p>
+                <p class="adm-page-sub">Placed {{ $order->created_at->format('j M Y \a\t g:i A') }}@unless ($placed) · card payment not finished @endunless</p>
             </div>
-            <div class="ad-page-actions ad-no-print">
+            <div class="adm-page-actions adm-no-print">
                 <a class="btn btn-secondary" href="{{ route('my.orders.receipt', $order->isPaid() ? $order->receipt_uuid : $order->invoice_uuid) }}" target="_blank" rel="noopener">
                     <i class="bx bx-receipt me-1" aria-hidden="true"></i>Invoice / Receipt
                 </a>
@@ -121,43 +121,43 @@
             </div>
         </header>
 
-        <div class="ad-form-grid">
-            <div class="ad-form-main">
-                <section class="card ad-panel" aria-labelledby="orderItemsTitle">
-                    <h2 class="ad-panel-title mb-3" id="orderItemsTitle">
+        <div class="adm-form-grid">
+            <div class="adm-form-main">
+                <section class="card adm-panel" aria-labelledby="orderItemsTitle">
+                    <h2 class="adm-panel-title mb-3" id="orderItemsTitle">
                         {{ $order->orderItems->sum('quantity') }} {{ Str::plural('item', $order->orderItems->sum('quantity')) }}
                     </h2>
-                    <ul class="ad-order-items">
+                    <ul class="adm-order-items">
                         @foreach ($order->orderItems as $item)
                             @php
                                 $options = collect(json_decode($item->variation ?: '[]', true) ?: [])->pluck('name')->filter()->implode(' · ');
                             @endphp
-                            <li class="ad-order-item">
-                                <span class="ad-order-item-num" aria-label="Item {{ $loop->iteration }}">{{ $loop->iteration }}</span>
-                                <div class="ad-order-item-info">
+                            <li class="adm-order-item">
+                                <span class="adm-order-item-num" aria-label="Item {{ $loop->iteration }}">{{ $loop->iteration }}</span>
+                                <div class="adm-order-item-info">
                                     @if ($item->product)
                                         @can('update_product_management')
-                                            <a class="ad-product-name" href="{{ route('products.edit', $item->product->id) }}">{{ $item->product->name }}</a>
+                                            <a class="adm-product-name" href="{{ route('products.edit', $item->product->id) }}">{{ $item->product->name }}</a>
                                         @else
-                                            <span class="ad-product-name">{{ $item->product->name }}</span>
+                                            <span class="adm-product-name">{{ $item->product->name }}</span>
                                         @endcan
                                     @else
-                                        <span class="ad-product-name">Product no longer in the store</span>
+                                        <span class="adm-product-name">Product no longer in the store</span>
                                     @endif
                                     @if ($options !== '')
-                                        <span class="ad-product-meta">{{ $options }}</span>
+                                        <span class="adm-product-meta">{{ $options }}</span>
                                     @endif
                                 </div>
-                                <span class="ad-order-item-qty">{{ $money($item->price) }} × {{ $item->quantity }}</span>
-                                <span class="ad-num ad-order-item-total">{{ $money($item->total) }}</span>
+                                <span class="adm-order-item-qty">{{ $money($item->price) }} × {{ $item->quantity }}</span>
+                                <span class="adm-num adm-order-item-total">{{ $money($item->total) }}</span>
                             </li>
                         @endforeach
                     </ul>
 
-                    <dl class="ad-order-sum">
+                    <dl class="adm-order-sum">
                         <div><dt>Subtotal</dt><dd>{{ $money($order->sub_total_amount) }}</dd></div>
                         <div>
-                            <dt>Delivery @if ($order->delivery_option_name)<span class="ad-product-meta">({{ $order->delivery_option_name }})</span>@endif</dt>
+                            <dt>Delivery @if ($order->delivery_option_name)<span class="adm-product-meta">({{ $order->delivery_option_name }})</span>@endif</dt>
                             <dd>{{ (float) $order->delivery_fee > 0 ? $money($order->delivery_fee) : 'Free' }}</dd>
                         </div>
                         <div class="is-total"><dt>Total</dt><dd>{{ $money($order->total_amount) }}</dd></div>
@@ -167,11 +167,11 @@
                     </dl>
                 </section>
 
-                <section class="card ad-panel" aria-labelledby="orderPaymentTitle">
-                    <div class="ad-panel-head mb-3">
-                        <h2 class="ad-panel-title" id="orderPaymentTitle">Payment</h2>
+                <section class="card adm-panel" aria-labelledby="orderPaymentTitle">
+                    <div class="adm-panel-head mb-3">
+                        <h2 class="adm-panel-title" id="orderPaymentTitle">Payment</h2>
                         @if ($canUpdate && $placed && ! $order->isDirectPayment())
-                            <form class="ad-no-print" method="POST" action="{{ route('orders.payment', $order->order_uuid) }}">
+                            <form class="adm-no-print" method="POST" action="{{ route('orders.payment', $order->order_uuid) }}">
                                 @csrf
                                 <input type="hidden" name="payment_status" value="{{ $order->isPaid() ? 'pending' : 'paid' }}">
                                 <button class="btn btn-sm {{ $order->isPaid() ? 'btn-link' : 'btn-primary' }}" type="submit">
@@ -180,7 +180,7 @@
                             </form>
                         @endif
                     </div>
-                    <dl class="ad-order-facts">
+                    <dl class="adm-order-facts">
                         <div><dt>Method</dt><dd>{{ $order->isDirectPayment() ? 'Direct Bank Transfer' : ($order->paymentLabel() ?: 'Not recorded') }}</dd></div>
                         <div>
                             <dt>Status</dt>
@@ -205,7 +205,7 @@
                                 <div><dt>Transfer date</dt><dd>{{ $order->direct_payment_date->format('j M Y') }}</dd></div>
                             @endif
                             @if ($order->direct_payment_amount !== null)
-                                <div><dt>Amount transferred</dt><dd class="ad-num">{{ $money($order->direct_payment_amount) }}</dd></div>
+                                <div><dt>Amount transferred</dt><dd class="adm-num">{{ $money($order->direct_payment_amount) }}</dd></div>
                             @endif
                             @if ($order->direct_payment_reference)
                                 <div><dt>Reference number</dt><dd class="fw-medium">{{ $order->direct_payment_reference }}</dd></div>
@@ -228,28 +228,28 @@
                             $slipUrl = asset('storage/' . $order->direct_payment_slip);
                             $slipIsPdf = str_ends_with(strtolower($order->direct_payment_slip), '.pdf');
                         @endphp
-                        <div class="ad-direct-slip-box mt-3 pt-3 border-top">
+                        <div class="adm-direct-slip-box mt-3 pt-3 border-top">
                             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                                 <span class="fw-semibold" style="font-size: 13px; color: #17171A;">Payment Slip</span>
-                                <a href="{{ $slipUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-secondary ad-no-print">
+                                <a href="{{ $slipUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-secondary adm-no-print">
                                     <i class="bx bx-link-external me-1" aria-hidden="true"></i>Open full slip
                                 </a>
                             </div>
                             @if ($slipIsPdf)
-                                <a href="{{ $slipUrl }}" target="_blank" rel="noopener" class="ad-slip-pdf-link">
+                                <a href="{{ $slipUrl }}" target="_blank" rel="noopener" class="adm-slip-pdf-link">
                                     <i class="bx bxs-file-pdf" aria-hidden="true"></i>
                                     <span>View uploaded PDF payment slip</span>
                                 </a>
                             @else
                                 <a href="{{ $slipUrl }}" target="_blank" rel="noopener" class="d-inline-block">
-                                    <img src="{{ $slipUrl }}" alt="Direct payment slip for order {{ $order->orderNumber() }}" class="ad-slip-thumb" loading="lazy">
+                                    <img src="{{ $slipUrl }}" alt="Direct payment slip for order {{ $order->orderNumber() }}" class="adm-slip-thumb" loading="lazy">
                                 </a>
                             @endif
                         </div>
                     @endif
 
                     @if ($order->isDirectPayment() && $canUpdate && $placed)
-                        <form class="ad-no-print mt-3 pt-3 border-top" method="POST" action="{{ route('orders.payment', $order->order_uuid) }}">
+                        <form class="adm-no-print mt-3 pt-3 border-top" method="POST" action="{{ route('orders.payment', $order->order_uuid) }}">
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label" for="paymentRemarksField">Admin Remarks</label>
@@ -280,16 +280,16 @@
                     @endif
                 </section>
 
-                <section class="card ad-panel" aria-labelledby="orderHistoryTitle">
-                    <h2 class="ad-panel-title mb-3" id="orderHistoryTitle">History</h2>
+                <section class="card adm-panel" aria-labelledby="orderHistoryTitle">
+                    <h2 class="adm-panel-title mb-3" id="orderHistoryTitle">History</h2>
                     @if ($order->isCancelled() && $order->cancellation_reason)
-                        <p class="ad-order-reason"><strong>Reason for cancelling:</strong> {{ $order->cancellation_reason }}</p>
+                        <p class="adm-order-reason"><strong>Reason for cancelling:</strong> {{ $order->cancellation_reason }}</p>
                     @endif
-                    <ol class="ad-order-history">
+                    <ol class="adm-order-history">
                         @foreach ($history as $event)
                             <li>
-                                <span class="ad-order-history-label">{{ $event['label'] }}</span>
-                                <span class="ad-product-meta">
+                                <span class="adm-order-history-label">{{ $event['label'] }}</span>
+                                <span class="adm-product-meta">
                                     {{ $event['at']?->format('j M Y, g:i A') }}@if ($event['by']) · by {{ $event['by'] }}@endif
                                 </span>
                             </li>
@@ -298,14 +298,14 @@
                 </section>
             </div>
 
-            <div class="ad-form-side">
-                <section class="card ad-panel" aria-labelledby="orderCustomerTitle">
-                    <h2 class="ad-panel-title mb-3" id="orderCustomerTitle">Customer</h2>
-                    <p class="ad-order-name mb-1">{{ $order->customerName() }}</p>
+            <div class="adm-form-side">
+                <section class="card adm-panel" aria-labelledby="orderCustomerTitle">
+                    <h2 class="adm-panel-title mb-3" id="orderCustomerTitle">Customer</h2>
+                    <p class="adm-order-name mb-1">{{ $order->customerName() }}</p>
                     @if ($customerOrders > 0)
-                        <p class="ad-product-meta mb-3">{{ $customerOrders }} {{ Str::plural('order', $customerOrders) }} placed</p>
+                        <p class="adm-product-meta mb-3">{{ $customerOrders }} {{ Str::plural('order', $customerOrders) }} placed</p>
                     @endif
-                    <ul class="ad-order-contact">
+                    <ul class="adm-order-contact">
                         @if ($email)
                             <li><i class="bx bx-envelope" aria-hidden="true"></i><a href="mailto:{{ $email }}">{{ $email }}</a></li>
                         @endif
@@ -315,37 +315,37 @@
                     </ul>
                     @if ($order->user?->hasRole('user'))
                         @can('view_customer_management')
-                            <a class="ad-panel-link ad-no-print" href="{{ route('customers.show', $order->user_id) }}">View customer</a>
+                            <a class="adm-panel-link adm-no-print" href="{{ route('customers.show', $order->user_id) }}">View customer</a>
                         @endcan
                     @endif
                 </section>
 
-                <section class="card ad-panel" aria-labelledby="orderAddressTitle">
-                    <h2 class="ad-panel-title mb-3" id="orderAddressTitle">Shipping address</h2>
+                <section class="card adm-panel" aria-labelledby="orderAddressTitle">
+                    <h2 class="adm-panel-title mb-3" id="orderAddressTitle">Shipping address</h2>
                     @if ($info)
-                        <address class="ad-order-address mb-0">
+                        <address class="adm-order-address mb-0">
                             {{ $order->customerName() }}<br>
                             {{ $info->address }}<br>
                             {{ collect([$info->city, $info->state, $info->zip])->filter()->implode(' ') }}<br>
                             {{ $info->countryName() }}
                         </address>
                     @else
-                        <p class="ad-panel-note mb-0">No address was saved with this order.</p>
+                        <p class="adm-panel-note mb-0">No address was saved with this order.</p>
                     @endif
                 </section>
 
                 {{-- Optional Courier & Tracking Section --}}
-                <section class="card ad-panel" aria-labelledby="orderTrackingTitle">
+                <section class="card adm-panel" aria-labelledby="orderTrackingTitle">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h2 class="ad-panel-title mb-0" id="orderTrackingTitle">Courier &amp; Tracking</h2>
+                        <h2 class="adm-panel-title mb-0" id="orderTrackingTitle">Courier &amp; Tracking</h2>
                         @can('view_courier_management')
-                            <a href="{{ route('couriers.index') }}" class="small ad-no-print">Manage couriers</a>
+                            <a href="{{ route('couriers.index') }}" class="small adm-no-print">Manage couriers</a>
                         @endcan
                     </div>
-                    <p class="ad-panel-note mt-0 mb-3 ad-no-print">Optional. Shown to the customer on their order profile &amp; status emails when filled.</p>
+                    <p class="adm-panel-note mt-0 mb-3 adm-no-print">Optional. Shown to the customer on their order profile &amp; status emails when filled.</p>
 
                     @if ($canUpdate && $placed)
-                        <form method="POST" action="{{ route('orders.tracking', $order->order_uuid) }}" class="ad-no-print js-courier-form">
+                        <form method="POST" action="{{ route('orders.tracking', $order->order_uuid) }}" class="adm-no-print js-courier-form">
                             @csrf
                             <div class="mb-2">
                                 <label class="form-label small mb-1">Select Configured Courier</label>
@@ -381,21 +381,21 @@
                             <button type="submit" class="btn btn-secondary btn-sm w-100">Save Courier Details</button>
                         </form>
                     @elseif ($order->hasTracking())
-                        <dl class="ad-order-facts mb-0">
+                        <dl class="adm-order-facts mb-0">
                             @if ($order->courier_name)<div><dt>Courier</dt><dd>{{ $order->courier_name }}</dd></div>@endif
                             @if ($order->tracking_number)<div><dt>Tracking #</dt><dd>{{ $order->tracking_number }}</dd></div>@endif
                             @if ($order->courier_tracking_url)<div><dt>Track URL</dt><dd><a href="{{ $order->courier_tracking_url }}" target="_blank" rel="noopener">Open tracking</a></dd></div>@endif
                             @if ($order->courier_notes)<div><dt>Details</dt><dd>{{ $order->courier_notes }}</dd></div>@endif
                         </dl>
                     @else
-                        <p class="ad-panel-note mb-0">No courier tracking details recorded.</p>
+                        <p class="adm-panel-note mb-0">No courier tracking details recorded.</p>
                     @endif
                 </section>
 
                 @if ($canUpdate && $placed)
-                    <section class="card ad-panel ad-no-print" aria-labelledby="orderStatusTitle">
-                        <h2 class="ad-panel-title mb-1" id="orderStatusTitle">Change status</h2>
-                        <p class="ad-panel-note mt-0 mb-3">To correct a mistake. Cancelling puts the items back in stock.</p>
+                    <section class="card adm-panel adm-no-print" aria-labelledby="orderStatusTitle">
+                        <h2 class="adm-panel-title mb-1" id="orderStatusTitle">Change status</h2>
+                        <p class="adm-panel-note mt-0 mb-3">To correct a mistake. Cancelling puts the items back in stock.</p>
                         <form method="POST" action="{{ route('orders.status', $order->order_uuid) }}">
                             @csrf
                             <label class="visually-hidden" for="orderStatusField">Status</label>
@@ -419,7 +419,7 @@
         </div>
 
         {{-- Print-only Invoice Footer --}}
-        <footer class="ad-print-footer">
+        <footer class="adm-print-footer">
             <span>© {{ now()->year }} {{ brand()->siteName() }}. All rights reserved.</span>
             @include('layouts.partials.credit')
         </footer>
@@ -516,7 +516,7 @@
                     </div>
                     <div class="modal-body">
                         <p>Its items go back in stock.{{ $order->isPaid() ? ' It was paid, so refund the customer through the payment provider.' : '' }}</p>
-                        <label class="form-label" for="cancelReason">Reason <span class="ad-product-meta">(optional, shown in the email)</span></label>
+                        <label class="form-label" for="cancelReason">Reason <span class="adm-product-meta">(optional, shown in the email)</span></label>
                         <textarea class="form-control mb-3" id="cancelReason" name="cancellation_reason" rows="3" maxlength="500"></textarea>
                         <div class="form-check mb-0">
                             <input class="form-check-input" type="checkbox" id="cancelNotify" name="notify" value="1" @checked($email) @disabled(! $email)>

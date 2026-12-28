@@ -17,13 +17,13 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Platform Sales Report</h1>
-                <p class="ad-page-sub">Compare products sold on {{ brand()->siteName() }} vs. external platforms ({{ strtolower($periodLabel) }}).</p>
+                <h1 class="adm-page-title">Platform Sales Report</h1>
+                <p class="adm-page-sub">Compare products sold on {{ brand()->siteName() }} vs. external platforms ({{ strtolower($periodLabel) }}).</p>
             </div>
-            <div class="ad-page-actions d-flex gap-2 flex-wrap">
+            <div class="adm-page-actions d-flex gap-2 flex-wrap">
                 @can('view_external_sale_management')
                     <a href="{{ route('external-sales.index') }}" class="btn btn-secondary">
                         <i class="bx bx-receipt me-1" aria-hidden="true"></i>External Sales
@@ -41,7 +41,7 @@
 
         {{-- Period Switcher --}}
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <nav class="ad-segment mb-0" aria-label="Report period">
+            <nav class="adm-segment mb-0" aria-label="Report period">
                 @foreach ($periods as $key => $label)
                     <a href="{{ route('external-sales.report', array_filter([
                         'period' => $key,
@@ -71,19 +71,19 @@
         </div>
 
         {{-- 4 KPI Cards --}}
-        <section class="ad-kpis" aria-label="Platform sales overview">
-            <div class="ad-kpi-card">
-                <div class="ad-kpi-top">
-                    <div class="ad-kpi-title-wrap">
-                        <span class="ad-kpi-icon-box" style="background: {{ brand()->rgba(brand()->accentColor(), 0.12) }}; color: {{ brand()->accentColor() }};">
+        <section class="adm-kpis" aria-label="Platform sales overview">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top">
+                    <div class="adm-kpi-title-wrap">
+                        <span class="adm-kpi-icon-box" style="background: {{ brand()->rgba(brand()->accentColor(), 0.12) }}; color: {{ brand()->accentColor() }};">
                             <i class="bx bx-shopping-bag" aria-hidden="true"></i>
                         </span>
-                        <span class="ad-kpi-title">This Platform</span>
+                        <span class="adm-kpi-title">This Platform</span>
                     </div>
                 </div>
-                <div class="ad-kpi-bottom">
-                    <div class="ad-kpi-metric-wrap">
-                        <span class="ad-kpi-value">{{ number_format($channelSummary['own_units']) }} <small class="fs-6 fw-normal text-muted">units</small></span>
+                <div class="adm-kpi-bottom">
+                    <div class="adm-kpi-metric-wrap">
+                        <span class="adm-kpi-value">{{ number_format($channelSummary['own_units']) }} <small class="fs-6 fw-normal text-muted">units</small></span>
                         <span class="text-muted" style="font-size: 12px;">
                             {{ $money($channelSummary['own_revenue']) }} · {{ number_format($channelSummary['own_orders']) }} {{ Str::plural('order', $channelSummary['own_orders']) }} ({{ $channelSummary['own_share'] }}%)
                         </span>
@@ -91,18 +91,18 @@
                 </div>
             </div>
 
-            <div class="ad-kpi-card">
-                <div class="ad-kpi-top">
-                    <div class="ad-kpi-title-wrap">
-                        <span class="ad-kpi-icon-box" style="background: #FEF3C7; color: #D97706;">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top">
+                    <div class="adm-kpi-title-wrap">
+                        <span class="adm-kpi-icon-box" style="background: #FEF3C7; color: #D97706;">
                             <i class="bx bx-store" aria-hidden="true"></i>
                         </span>
-                        <span class="ad-kpi-title">Other Platforms</span>
+                        <span class="adm-kpi-title">Other Platforms</span>
                     </div>
                 </div>
-                <div class="ad-kpi-bottom">
-                    <div class="ad-kpi-metric-wrap">
-                        <span class="ad-kpi-value">{{ number_format($channelSummary['external_units']) }} <small class="fs-6 fw-normal text-muted">units</small></span>
+                <div class="adm-kpi-bottom">
+                    <div class="adm-kpi-metric-wrap">
+                        <span class="adm-kpi-value">{{ number_format($channelSummary['external_units']) }} <small class="fs-6 fw-normal text-muted">units</small></span>
                         <span class="text-muted" style="font-size: 12px;">
                             {{ $money($channelSummary['external_revenue']) }} · {{ number_format($channelSummary['external_entries']) }} {{ Str::plural('entry', $channelSummary['external_entries']) }} ({{ $channelSummary['external_share'] }}%)
                         </span>
@@ -110,35 +110,35 @@
                 </div>
             </div>
 
-            <div class="ad-kpi-card">
-                <div class="ad-kpi-top">
-                    <div class="ad-kpi-title-wrap">
-                        <span class="ad-kpi-icon-box" style="background: #E8F7EE; color: #15803D;">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top">
+                    <div class="adm-kpi-title-wrap">
+                        <span class="adm-kpi-icon-box" style="background: #E8F7EE; color: #15803D;">
                             <i class="bx bx-layer" aria-hidden="true"></i>
                         </span>
-                        <span class="ad-kpi-title">Combined Sales</span>
+                        <span class="adm-kpi-title">Combined Sales</span>
                     </div>
                 </div>
-                <div class="ad-kpi-bottom">
-                    <div class="ad-kpi-metric-wrap">
-                        <span class="ad-kpi-value">{{ number_format($channelSummary['total_units']) }} <small class="fs-6 fw-normal text-muted">units</small></span>
+                <div class="adm-kpi-bottom">
+                    <div class="adm-kpi-metric-wrap">
+                        <span class="adm-kpi-value">{{ number_format($channelSummary['total_units']) }} <small class="fs-6 fw-normal text-muted">units</small></span>
                         <span class="text-muted" style="font-size: 12px;">{{ $money($channelSummary['total_revenue']) }} across all channels</span>
                     </div>
                 </div>
             </div>
 
-            <div class="ad-kpi-card">
-                <div class="ad-kpi-top">
-                    <div class="ad-kpi-title-wrap">
-                        <span class="ad-kpi-icon-box" style="background: #F3EDFF; color: #7C3AED;">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top">
+                    <div class="adm-kpi-title-wrap">
+                        <span class="adm-kpi-icon-box" style="background: #F3EDFF; color: #7C3AED;">
                             <i class="bx bx-trophy" aria-hidden="true"></i>
                         </span>
-                        <span class="ad-kpi-title">Top External Platform</span>
+                        <span class="adm-kpi-title">Top External Platform</span>
                     </div>
                 </div>
-                <div class="ad-kpi-bottom">
-                    <div class="ad-kpi-metric-wrap">
-                        <span class="ad-kpi-value" style="font-size: 1.25rem;">
+                <div class="adm-kpi-bottom">
+                    <div class="adm-kpi-metric-wrap">
+                        <span class="adm-kpi-value" style="font-size: 1.25rem;">
                             {{ $channelSummary['top_external'] ? $channelSummary['top_external']['name'] : 'None yet' }}
                         </span>
                         <span class="text-muted" style="font-size: 12px;">
@@ -154,8 +154,8 @@
         </section>
 
         {{-- Channel Breakdown Table --}}
-        <section class="card ad-panel mb-4" aria-label="Sales breakdown by platform">
-            <div class="ad-panel-head mb-3">
+        <section class="card adm-panel mb-4" aria-label="Sales breakdown by platform">
+            <div class="adm-panel-head mb-3">
                 <h2 class="h6 mb-0 fw-semibold">Breakdown by Platform</h2>
             </div>
             <div class="table-responsive">
@@ -204,8 +204,8 @@
         </section>
 
         {{-- Product-by-Product Comparison --}}
-        <section class="card ad-panel" aria-label="Product sales by platform">
-            <div class="ad-panel-head mb-3">
+        <section class="card adm-panel" aria-label="Product sales by platform">
+            <div class="adm-panel-head mb-3">
                 <h2 class="h6 mb-0 fw-semibold">Product-wise Sales: This Platform vs. Other Platforms</h2>
             </div>
 

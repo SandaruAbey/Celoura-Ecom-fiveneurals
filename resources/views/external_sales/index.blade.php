@@ -16,13 +16,13 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">External Platform Sales</h1>
-                <p class="ad-page-sub">Log products sold on external platforms (Amazon, Daraz, etc.) to keep inventory synced in real time.</p>
+                <h1 class="adm-page-title">External Platform Sales</h1>
+                <p class="adm-page-sub">Log products sold on external platforms (Amazon, Daraz, etc.) to keep inventory synced in real time.</p>
             </div>
-            <div class="ad-page-actions d-flex gap-2 flex-wrap">
+            <div class="adm-page-actions d-flex gap-2 flex-wrap">
                 @can('report_external_sale_management')
                     <a href="{{ route('external-sales.report') }}" class="btn btn-secondary">
                         <i class="bx bx-bar-chart-alt-2 me-1" aria-hidden="true"></i>Channel Report
@@ -49,60 +49,60 @@
         </header>
 
         {{-- Summary KPI Cards --}}
-        <section class="ad-kpis" aria-label="External sales summary">
-            <div class="ad-kpi-card">
-                <div class="ad-kpi-top">
-                    <div class="ad-kpi-title-wrap">
-                        <span class="ad-kpi-icon-box" style="background: #E8F0FE; color: #2563EB;">
+        <section class="adm-kpis" aria-label="External sales summary">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top">
+                    <div class="adm-kpi-title-wrap">
+                        <span class="adm-kpi-icon-box" style="background: #E8F0FE; color: #2563EB;">
                             <i class="bx bx-receipt" aria-hidden="true"></i>
                         </span>
-                        <span class="ad-kpi-title">Recorded Sales</span>
+                        <span class="adm-kpi-title">Recorded Sales</span>
                     </div>
                 </div>
-                <div class="ad-kpi-bottom">
-                    <div class="ad-kpi-metric-wrap">
-                        <span class="ad-kpi-value">{{ number_format($summary['entries']) }}</span>
+                <div class="adm-kpi-bottom">
+                    <div class="adm-kpi-metric-wrap">
+                        <span class="adm-kpi-value">{{ number_format($summary['entries']) }}</span>
                         <span class="text-muted" style="font-size: 12px;">{{ $filtered ? 'Matching current filter' : 'Total logged entries' }}</span>
                     </div>
                 </div>
             </div>
 
-            <div class="ad-kpi-card">
-                <div class="ad-kpi-top">
-                    <div class="ad-kpi-title-wrap">
-                        <span class="ad-kpi-icon-box" style="background: #FEF3C7; color: #D97706;">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top">
+                    <div class="adm-kpi-title-wrap">
+                        <span class="adm-kpi-icon-box" style="background: #FEF3C7; color: #D97706;">
                             <i class="bx bx-package" aria-hidden="true"></i>
                         </span>
-                        <span class="ad-kpi-title">Units Deducted</span>
+                        <span class="adm-kpi-title">Units Deducted</span>
                     </div>
                 </div>
-                <div class="ad-kpi-bottom">
-                    <div class="ad-kpi-metric-wrap">
-                        <span class="ad-kpi-value">{{ number_format($summary['units']) }}</span>
+                <div class="adm-kpi-bottom">
+                    <div class="adm-kpi-metric-wrap">
+                        <span class="adm-kpi-value">{{ number_format($summary['units']) }}</span>
                         <span class="text-muted" style="font-size: 12px;">Items sold on other platforms</span>
                     </div>
                 </div>
             </div>
 
-            <div class="ad-kpi-card">
-                <div class="ad-kpi-top">
-                    <div class="ad-kpi-title-wrap">
-                        <span class="ad-kpi-icon-box" style="background: #E8F7EE; color: #15803D;">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top">
+                    <div class="adm-kpi-title-wrap">
+                        <span class="adm-kpi-icon-box" style="background: #E8F7EE; color: #15803D;">
                             <i class="bx bx-trending-up" aria-hidden="true"></i>
                         </span>
-                        <span class="ad-kpi-title">External Revenue</span>
+                        <span class="adm-kpi-title">External Revenue</span>
                     </div>
                 </div>
-                <div class="ad-kpi-bottom">
-                    <div class="ad-kpi-metric-wrap">
-                        <span class="ad-kpi-value">{{ $money($summary['revenue']) }}</span>
+                <div class="adm-kpi-bottom">
+                    <div class="adm-kpi-metric-wrap">
+                        <span class="adm-kpi-value">{{ $money($summary['revenue']) }}</span>
                         <span class="text-muted" style="font-size: 12px;">In base currency ({{ $currency->code }})</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="card ad-panel" aria-label="External sales list">
+        <section class="card adm-panel" aria-label="External sales list">
             <form method="GET" action="{{ route('external-sales.index') }}" class="row g-2 align-items-end mb-3">
                 <div class="col-md-3">
                     <label class="form-label mb-1" for="filter_search">Search</label>

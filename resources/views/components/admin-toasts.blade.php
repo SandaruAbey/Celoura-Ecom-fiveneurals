@@ -8,7 +8,7 @@
 @endphp
 
 @if ($messages || $storefront || $statusMessage)
-    <div class="ad-toasts {{ $storefront ? 'storefront-toasts' : 'dashboard-toasts' }}" id="toast-container">
+    <div class="adm-toasts {{ $storefront ? 'storefront-toasts' : 'dashboard-toasts' }}" id="toast-container">
         @if ($statusMessage)
             <x-toast type="success">{{ $statusMessage }}</x-toast>
         @endif
@@ -23,7 +23,7 @@
 
     @push('scripts')
         <script>
-            document.querySelectorAll('#toast-container .ad-toast').forEach((toast) => new bootstrap.Toast(toast).show());
+            document.querySelectorAll('#toast-container .adm-toast').forEach((toast) => new bootstrap.Toast(toast).show());
         </script>
     @endpush
 @endif

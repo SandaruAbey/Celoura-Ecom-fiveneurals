@@ -6,7 +6,7 @@
     $productErrors = collect($errors->get('products'))->merge(collect($errors->get('products.*'))->flatten())->unique()->values();
 @endphp
 
-<form class="ad-form-grid" method="POST" novalidate id="adEditForm"
+<form class="adm-form-grid" method="POST" novalidate id="adEditForm"
     data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}" data-ad-save-label="{{ $collection ? 'Save changes' : 'Add collection' }}"
     action="{{ $collection ? route('collections.update', $collection->id) : route('collections.store') }}">
     @csrf
@@ -14,8 +14,8 @@
         @method('PUT')
     @endif
 
-    <div class="ad-form-main ad-form-side">
-        <div class="card ad-panel">
+    <div class="adm-form-main adm-form-side">
+        <div class="card adm-panel">
             <div class="mb-4">
                 <label class="form-label" for="collectionName">Name <span class="starRequired" aria-hidden="true">*</span></label>
                 <input class="form-control @error('name') is-invalid @enderror" type="text" id="collectionName" name="name" value="{{ old('name', $collection->name ?? '') }}"
@@ -38,11 +38,11 @@
             </div>
         </div>
 
-        <div class="card ad-panel">
-            <div class="ad-panel-head mb-1">
-                <h2 class="ad-panel-title" id="pickedTitle">Products <span class="ad-count" id="pickedCount"></span></h2>
+        <div class="card adm-panel">
+            <div class="adm-panel-head mb-1">
+                <h2 class="adm-panel-title" id="pickedTitle">Products <span class="adm-count" id="pickedCount"></span></h2>
             </div>
-            <p class="ad-panel-note mt-0 mb-3">Shown in this order. The home page shows the first {{ \App\Models\ProductList::HOME_PRODUCTS }} that customers can see.</p>
+            <p class="adm-panel-note mt-0 mb-3">Shown in this order. The home page shows the first {{ \App\Models\ProductList::HOME_PRODUCTS }} that customers can see.</p>
 
             @if ($productErrors->isNotEmpty())
                 <div class="alert alert-danger py-2 mb-3" role="alert">
@@ -54,18 +54,18 @@
                 </div>
             @endif
 
-            <div class="ad-picker">
+            <div class="adm-picker">
                 <label class="visually-hidden" for="pickerSearch">Find a product to add</label>
-                <div class="ad-search">
+                <div class="adm-search">
                     <i class="bx bx-search" aria-hidden="true"></i>
                     <input class="form-control" type="search" id="pickerSearch" placeholder="Find a product to add" autocomplete="off"
                         role="combobox" aria-expanded="false" aria-controls="pickerResults" aria-autocomplete="list">
                 </div>
-                <ul class="ad-picker-results" id="pickerResults" role="listbox" aria-label="Products" hidden></ul>
+                <ul class="adm-picker-results" id="pickerResults" role="listbox" aria-label="Products" hidden></ul>
             </div>
 
-            <ol class="ad-picked" id="pickedList" aria-labelledby="pickedTitle"></ol>
-            <div class="ad-empty ad-empty-sm" id="pickedEmpty" hidden>
+            <ol class="adm-picked" id="pickedList" aria-labelledby="pickedTitle"></ol>
+            <div class="adm-empty adm-empty-sm" id="pickedEmpty" hidden>
                 <i class="bx bx-package" aria-hidden="true"></i>
                 <p>No products yet. Find one above to add it.</p>
             </div>
@@ -73,8 +73,8 @@
         </div>
     </div>
 
-    <div class="ad-form-side">
-        <div class="card ad-panel">
+    <div class="adm-form-side">
+        <div class="card adm-panel">
             <input type="hidden" name="is_active" value="0">
             <div class="form-check form-switch mb-1">
                 <input class="form-check-input" type="checkbox" role="switch" id="collectionActive" name="is_active" value="1" aria-describedby="collectionActiveHelp" @checked($active)>
@@ -84,7 +84,7 @@
                 The home page shows the first {{ \App\Models\ProductList::HOME_LIMIT }} collections that are switched on and have products customers can see. Change the order on the Collections page.
             </div>
             @if ($collection)
-                <p class="ad-home-state mt-3 mb-0 {{ $isOnHome ? 'is-on' : '' }}">
+                <p class="adm-home-state mt-3 mb-0 {{ $isOnHome ? 'is-on' : '' }}">
                     <i class="bx {{ $isOnHome ? 'bx-check-circle' : 'bx-info-circle' }}" aria-hidden="true"></i>
                     {{ $isOnHome ? 'On the home page now.' : 'Not on the home page now.' }}
                 </p>
@@ -92,7 +92,7 @@
         </div>
     </div>
 
-    <div class="ad-form-actions">
+    <div class="adm-form-actions">
         <a class="btn btn-secondary" href="{{ route('collections') }}">Cancel</a>
         <button class="btn btn-primary" type="submit">{{ $collection ? 'Save changes' : 'Add collection' }}</button>
     </div>
@@ -120,7 +120,7 @@
                 if (product.image) {
                     return Object.assign(document.createElement('img'), { src: product.image, alt: '', width: 40, height: 40, loading: 'lazy' });
                 }
-                const box = Object.assign(document.createElement('span'), { className: 'ad-thumb-empty' });
+                const box = Object.assign(document.createElement('span'), { className: 'adm-thumb-empty' });
                 box.innerHTML = '<i class="bx bx-package" aria-hidden="true"></i>';
                 return box;
             };
@@ -138,18 +138,18 @@
             const draw = (focus) => {
                 list.replaceChildren(...chosen.map((id, index) => {
                     const product = byId.get(id);
-                    const row = Object.assign(document.createElement('li'), { className: 'ad-picked-row' });
+                    const row = Object.assign(document.createElement('li'), { className: 'adm-picked-row' });
                     row.dataset.id = id;
                     const input = Object.assign(document.createElement('input'), { type: 'hidden', name: 'products[]', value: id });
-                    const num = Object.assign(document.createElement('span'), { className: 'ad-option-num', textContent: index + 1 });
-                    const info = Object.assign(document.createElement('span'), { className: 'ad-product-info' });
-                    info.append(Object.assign(document.createElement('span'), { className: 'ad-product-name', textContent: product.name }));
-                    const meta = Object.assign(document.createElement('span'), { className: 'ad-product-meta', textContent: product.category || 'No category' });
+                    const num = Object.assign(document.createElement('span'), { className: 'adm-option-num', textContent: index + 1 });
+                    const info = Object.assign(document.createElement('span'), { className: 'adm-product-info' });
+                    info.append(Object.assign(document.createElement('span'), { className: 'adm-product-name', textContent: product.name }));
+                    const meta = Object.assign(document.createElement('span'), { className: 'adm-product-meta', textContent: product.category || 'No category' });
                     info.append(meta);
                     if (product.hidden) {
-                        info.append(Object.assign(document.createElement('span'), { className: 'badge bg-secondary ad-picked-badge', textContent: 'Hidden from customers' }));
+                        info.append(Object.assign(document.createElement('span'), { className: 'badge bg-secondary adm-picked-badge', textContent: 'Hidden from customers' }));
                     }
-                    const tools = Object.assign(document.createElement('span'), { className: 'ad-option-tools' });
+                    const tools = Object.assign(document.createElement('span'), { className: 'adm-option-tools' });
                     const up = iconButton('bx-chevron-up', `Move ${product.name} up`, 'btn-secondary', () => move(index, -1, 'up'));
                     const down = iconButton('bx-chevron-down', `Move ${product.name} down`, 'btn-secondary', () => move(index, 1, 'down'));
                     up.disabled = index === 0;
@@ -224,18 +224,18 @@
                 const matches = data.products.filter((product) => `${product.name} ${product.category || ''}`.toLowerCase().includes(term)).slice(0, 12);
                 results.replaceChildren(...(matches.length ? matches.map((product) => {
                     const added = chosen.includes(product.id);
-                    const item = Object.assign(document.createElement('li'), { className: 'ad-picker-item', id: `pick-${product.id}` });
+                    const item = Object.assign(document.createElement('li'), { className: 'adm-picker-item', id: `pick-${product.id}` });
                     item.setAttribute('role', 'option');
                     item.setAttribute('aria-selected', 'false');
                     if (added) item.setAttribute('aria-disabled', 'true');
-                    const info = Object.assign(document.createElement('span'), { className: 'ad-product-info' });
-                    info.append(Object.assign(document.createElement('span'), { className: 'ad-product-name', textContent: product.name }));
-                    info.append(Object.assign(document.createElement('span'), { className: 'ad-product-meta', textContent: [product.category, product.hidden ? 'Hidden from customers' : ''].filter(Boolean).join(' · ') }));
-                    item.append(thumb(product), info, Object.assign(document.createElement('span'), { className: 'ad-picker-state', textContent: added ? 'Added' : 'Add' }));
+                    const info = Object.assign(document.createElement('span'), { className: 'adm-product-info' });
+                    info.append(Object.assign(document.createElement('span'), { className: 'adm-product-name', textContent: product.name }));
+                    info.append(Object.assign(document.createElement('span'), { className: 'adm-product-meta', textContent: [product.category, product.hidden ? 'Hidden from customers' : ''].filter(Boolean).join(' · ') }));
+                    item.append(thumb(product), info, Object.assign(document.createElement('span'), { className: 'adm-picker-state', textContent: added ? 'Added' : 'Add' }));
                     item.addEventListener('mousedown', (event) => event.preventDefault());
                     item.addEventListener('click', () => add(product.id));
                     return item;
-                }) : [Object.assign(document.createElement('li'), { className: 'ad-picker-none', textContent: 'No products match.' })]));
+                }) : [Object.assign(document.createElement('li'), { className: 'adm-picker-none', textContent: 'No products match.' })]));
                 results.hidden = false;
                 search.setAttribute('aria-expanded', 'true');
                 highlight(0);

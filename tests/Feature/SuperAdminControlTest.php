@@ -324,7 +324,7 @@ class SuperAdminControlTest extends TestCase
         $this->actingAs($this->superAdmin)
             ->get(route('users.create'))
             ->assertOk()
-            ->assertSee('ad-form-card-footer')
+            ->assertSee('adm-form-card-footer')
             ->assertSee('How invitations work');
     }
 
