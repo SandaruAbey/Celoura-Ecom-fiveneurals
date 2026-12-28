@@ -162,6 +162,30 @@ class OrderController extends Controller
         ]);
     }
 
+    public function paymentSlip($id)
+    {
+        $order = Order::where('order_uuid', $id)->firstOrFail();
+        $user = Auth::user();
+
+        $isOwner = $user && (int) $order->user_id === (int) $user->id;
+        $isStaffAllowed = $user && $user->can('view_order_management');
+        abort_unless($isOwner || $isStaffAllowed, 403);
+
+        $path = ltrim((string) $order->direct_payment_slip, '/');
+        abort_if($path === '' || str_contains($path, '..'), 404);
+
+        $disk = \Illuminate\Support\Facades\Storage::disk('local')->exists($path)
+            ? 'local'
+            : (\Illuminate\Support\Facades\Storage::disk('public')->exists($path) ? 'public' : null);
+
+        abort_if($disk === null, 404);
+
+        return \Illuminate\Support\Facades\Storage::disk($disk)->response($path, basename($path), [
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     /**
      * Viewing and changing an order are now one page. Kept so old links still work.
      */

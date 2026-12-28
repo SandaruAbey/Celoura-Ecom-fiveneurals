@@ -53,8 +53,8 @@ Route::post('/currency', function (\Illuminate\Http\Request $request) {
     return back()->withCookie($cookie);
 })->middleware('throttle:30,1')->name('currency.switch');
 Route::get('/category/{slug}', [WelcomeController::class, 'categoryFilter'])->name('category.filter');
-Route::get('/search', [WelcomeController::class, 'search'])->name('search');
-Route::get('/search/suggestions', [WelcomeController::class, 'suggestions'])->name('search.suggestions');
+Route::get('/search', [WelcomeController::class, 'search'])->name('search')->middleware('throttle:60,1');
+Route::get('/search/suggestions', [WelcomeController::class, 'suggestions'])->name('search.suggestions')->middleware('throttle:60,1');
 Route::get('/on-pending', [WelcomeController::class, 'onPending'])->middleware('guest');
 Route::get('/cart', [WelcomeController::class, 'cart'])->name('cart')->middleware('check.shopper');
 // Adding changes data, so it is POST. The GET route only catches old links and bookmarks.
@@ -62,7 +62,7 @@ Route::get('/cart/add/{id}', fn ($id) => redirect()->route('product.show', $id))
 Route::post('/cart/add/{id}', [WelcomeController::class, 'addToCart'])->name('cart.add')->middleware(['check.shopper', 'throttle:60,1']);
 Route::post('/cart/add-single-page/{id}', [WelcomeController::class, 'addToCartSinglePage'])->name('cart.add-single-page')->middleware(['check.shopper', 'throttle:60,1']);
 Route::get('/categories/list', [WelcomeController::class, 'categoriesList'])->name('categories.frontend');
-Route::post('/subscribe', [WelcomeController::class, 'subscribe'])->name('subscribe');
+Route::post('/subscribe', [WelcomeController::class, 'subscribe'])->name('subscribe')->middleware('throttle:10,1');
 Route::get('/send-verify-email/{email}', [WelcomeController::class, 'verifyEmail'])->name('send-verify-email');
 
 // Route::post('/payment/notify', [WelcomeController::class, 'paymentNotify'])->name('payment.notify');
@@ -71,8 +71,8 @@ Route::get('/payment/cancel', [WelcomeController::class, 'paymentCancel'])->name
 
 
 Route::prefix('stripe')->group(function () {
-    Route::post('/checkout', [WelcomeController::class, 'stripeCheckout'])->name('stripe.checkout')->middleware(['auth', 'check.user']);
-    Route::get('/checkout/success', [WelcomeController::class, 'stripeCheckoutSuccess'])->name('stripe.checkout.success');
+    Route::post('/checkout', [WelcomeController::class, 'stripeCheckout'])->name('stripe.checkout')->middleware(['auth', 'check.user', 'throttle:15,1']);
+    Route::get('/checkout/success', [WelcomeController::class, 'stripeCheckoutSuccess'])->name('stripe.checkout.success')->middleware(['auth', 'check.user']);
 });
 
 
@@ -89,21 +89,22 @@ Route::post('/cart/remove/{id}', [WelcomeController::class, 'removeFromCart'])->
 Route::post('/cart/clear', [WelcomeController::class, 'clearCart'])->name('cart.clear')->middleware('check.shopper');
 Route::post('/cart/update/{id}', [WelcomeController::class, 'updateCart'])->name('cart.update')->middleware(['check.shopper', 'throttle:120,1']);
 Route::get('/cart/checkout', [WelcomeController::class, 'checkoutCart'])->name('cart.checkout')->middleware(['auth', 'check.user']);
-Route::post('/cart/checkout', [WelcomeController::class, 'checkoutProcess'])->name('cart.checkout.process')->middleware(['auth', 'check.user']);
+Route::post('/cart/checkout', [WelcomeController::class, 'checkoutProcess'])->name('cart.checkout.process')->middleware(['auth', 'check.user', 'throttle:15,1']);
 Route::get('/order/success/{id}', [WelcomeController::class, 'orderSuccess'])->whereUuid('id')->name('order.success')->middleware(['auth', 'check.user']);
 Route::get('/my-orders', [WelcomeController::class, 'myOrders'])->name('my.orders')->middleware(['auth', 'check.user']);
 Route::get('/my-orders/{id}/receipt', [OrderController::class, 'receipt'])->whereUuid('id')->name('my.orders.receipt')->middleware('auth');
+Route::get('/orders/{id}/slip', [OrderController::class, 'paymentSlip'])->whereUuid('id')->name('orders.slip')->middleware('auth');
 Route::get('/my-profile', [WelcomeController::class, 'myProfile'])->name('my.profile')->middleware(['auth', 'check.user']);
 Route::post('/my-profile/update', [WelcomeController::class, 'updateProfile'])->name('my.profile.update')->middleware(['auth', 'check.user']);
 Route::post('/my-profile/address', [WelcomeController::class, 'updateAddress'])->name('my.profile.address')->middleware(['auth', 'check.user']);
-Route::post('/my-profile/avatar', [WelcomeController::class, 'updateAvatar'])->name('my.profile.avatar')->middleware(['auth', 'check.user']);
-Route::post('/my-profile/change-password', [WelcomeController::class, 'changePassword'])->name('my.profile.password.update')->middleware(['auth', 'check.user']);
+Route::post('/my-profile/avatar', [WelcomeController::class, 'updateAvatar'])->name('my.profile.avatar')->middleware(['auth', 'check.user', 'throttle:10,1']);
+Route::post('/my-profile/change-password', [WelcomeController::class, 'changePassword'])->name('my.profile.password.update')->middleware(['auth', 'check.user', 'throttle:10,1']);
 
 Route::prefix('reviews')->middleware('auth')->group(function () {
-    Route::post('/', [ReviewController::class, 'store'])->name('reviews.store');
-    Route::post('/{review}/reply', [ReviewController::class, 'reply'])->name('reviews.reply');
-    Route::put('/{review}', [ReviewController::class, 'update'])->name('reviews.update');
-    Route::delete('/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+    Route::post('/', [ReviewController::class, 'store'])->name('reviews.store')->middleware('throttle:10,1');
+    Route::post('/{review}/reply', [ReviewController::class, 'reply'])->name('reviews.reply')->middleware('throttle:15,1');
+    Route::put('/{review}', [ReviewController::class, 'update'])->name('reviews.update')->middleware('throttle:20,1');
+    Route::delete('/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy')->middleware('throttle:20,1');
 });
 
 

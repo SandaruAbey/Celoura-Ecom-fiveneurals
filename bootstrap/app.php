@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
             VerifyCsrfToken::class,
             \App\Http\Middleware\LogOutBlockedCustomers::class,
             \App\Http\Middleware\ResolveCurrency::class,

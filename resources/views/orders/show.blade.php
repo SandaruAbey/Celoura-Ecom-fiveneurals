@@ -225,7 +225,7 @@
 
                     @if ($order->isDirectPayment() && $order->direct_payment_slip)
                         @php
-                            $slipUrl = asset('storage/' . $order->direct_payment_slip);
+                            $slipUrl = route('orders.slip', $order->order_uuid);
                             $slipIsPdf = str_ends_with(strtolower($order->direct_payment_slip), '.pdf');
                         @endphp
                         <div class="adm-direct-slip-box mt-3 pt-3 border-top">

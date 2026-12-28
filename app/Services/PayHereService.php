@@ -34,29 +34,37 @@ class PayHereService
 
     public function verifyPayment($merchantId, $orderId, $amount, $currency, $statusCode, $md5sig)
     {
-        $merchantSecret = strtoupper(md5($this->merchantSecret));
-        
+        $configuredMerchantId = trim((string) $this->merchantId);
+        $configuredSecret = trim((string) $this->merchantSecret);
+
+        if (
+            $configuredMerchantId === ''
+            || $configuredSecret === ''
+            || ! hash_equals($configuredMerchantId, (string) $merchantId)
+        ) {
+            return false;
+        }
+
+        $merchantSecret = strtoupper(md5($configuredSecret));
+
         $localMd5sig = strtoupper(md5(
-            $merchantId . 
-            $orderId . 
-            $amount . 
-            $currency . 
-            $statusCode . 
+            $configuredMerchantId .
+            $orderId .
+            $amount .
+            $currency .
+            $statusCode .
             $merchantSecret
         ));
-        
-        \Log::info('PayHere Verification Debug', [
-            'merchant_id' => $merchantId,
+
+        $verified = is_string($md5sig) && $md5sig !== '' && hash_equals($localMd5sig, strtoupper($md5sig));
+
+        \Log::info('PayHere signature check', [
             'order_id' => $orderId,
-            'amount' => $amount,
-            'currency' => $currency,
             'status_code' => $statusCode,
-            'received_md5sig' => $md5sig,
-            'calculated_md5sig' => $localMd5sig,
-            'verification_result' => ($localMd5sig === $md5sig)
+            'verified' => $verified,
         ]);
-        
-        return ($localMd5sig === $md5sig);
+
+        return $verified;
     }
 
     public function preparePaymentData($order, $customerInfo)

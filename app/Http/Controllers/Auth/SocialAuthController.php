@@ -22,21 +22,23 @@ class SocialAuthController extends Controller
     /**
      * Obtain the user information from Google.
      */
-    public function handleGoogleCallback()
+    public function handleGoogleCallback(\Illuminate\Http\Request $request)
     {
         try {
             $googleUser = Socialite::driver('google')->user();
+            $emailVerified = (bool) data_get($googleUser->user ?? [], 'email_verified', true);
 
             // Check if user already exists with this Google ID
             $user = User::where('google_id', $googleUser->getId())->first();
 
             if ($user) {
-                if ($user->is_blocked && $user->hasRole('user')) {
+                if ($user->is_blocked) {
                     return $this->blocked();
                 }
 
                 // User exists with Google ID, log them in
                 Auth::login($user);
+                $request->session()->regenerate();
 
                 // Redirect based on role
                 if ($user->hasRole('user')) {
@@ -49,23 +51,25 @@ class SocialAuthController extends Controller
             $existingUser = User::where('email', $googleUser->getEmail())->first();
 
             if ($existingUser) {
-                if ($existingUser->is_blocked && $existingUser->hasRole('user')) {
+                if ($existingUser->is_blocked) {
                     return $this->blocked();
                 }
 
-                // Link Google account to existing user
+                // Do not auto-link Google OAuth to privileged staff/admin accounts or unverified Google emails.
+                if (! $emailVerified || ! $existingUser->hasRole('user')) {
+                    return redirect()->route('login')->with('danger', 'Please sign in with your email and password.');
+                }
+
+                // Link Google account to existing customer user
                 $existingUser->update([
                     'google_id' => $googleUser->getId(),
                     'avatar' => $googleUser->getAvatar(),
                 ]);
 
                 Auth::login($existingUser);
+                $request->session()->regenerate();
 
-                // Redirect based on role
-                if ($existingUser->hasRole('user')) {
-                    return redirect()->intended('/');
-                }
-                return redirect()->route('dashboard');
+                return redirect()->intended('/');
             }
 
             // Create new user
@@ -81,6 +85,7 @@ class SocialAuthController extends Controller
             $newUser->assignRole('user');
 
             Auth::login($newUser);
+            $request->session()->regenerate();
 
             return redirect()->intended('/');
 

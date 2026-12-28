@@ -40,12 +40,13 @@ class ProfileController extends Controller
             ]);
     
             $image = $request->file('profile_picture');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $imageName = $image->hashName();
             $image->move(public_path('assets/img/avatars'), $imageName);
     
             // Delete the old profile picture if exists
-            if ($request->user()->profile_picture) {
-                $oldImagePath = public_path('assets/img/avatars/' . $request->user()->profile_picture);
+            $oldName = $request->user()->profile_picture;
+            if ($oldName && ! preg_match('/^avt\d+\.png$/', $oldName)) {
+                $oldImagePath = public_path('assets/img/avatars/' . basename($oldName));
                 if (file_exists($oldImagePath)) {
                     unlink($oldImagePath);
                 }

@@ -373,7 +373,7 @@ class SuperAdminControlTest extends TestCase
 
     public function test_direct_payment_checkout_slip_upload_and_admin_confirmation_with_remarks(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         Mail::fake();
 
         $config = Configuration::first() ?? Configuration::forceCreate(['currancy' => 'LKR']);
@@ -476,7 +476,7 @@ class SuperAdminControlTest extends TestCase
         $this->assertSame('Sampath Bank', $order->direct_payment_bank);
         $this->assertSame('SMP-998877', $order->direct_payment_reference);
         $this->assertNotNull($order->direct_payment_slip);
-        Storage::disk('public')->assertExists($order->direct_payment_slip);
+        Storage::disk('local')->assertExists($order->direct_payment_slip);
 
         // Admin sees direct payment details & slip inside order page and confirms with remarks.
         $this->actingAs($this->admin)
