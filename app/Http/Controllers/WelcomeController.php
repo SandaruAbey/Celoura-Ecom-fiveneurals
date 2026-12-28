@@ -818,7 +818,7 @@ class WelcomeController extends Controller
 
             $slipPath = null;
             if ($isDirectPayment && $request->hasFile('direct_payment_slip')) {
-                $slipPath = $request->file('direct_payment_slip')->store('direct_payments', 'public');
+                $slipPath = $request->file('direct_payment_slip')->store('direct_payments', 'local');
             }
 
             $order = Order::create([
@@ -886,7 +886,8 @@ class WelcomeController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->route('cart.checkout')->with('danger', 'Failed to place order: ' . $e->getMessage());
+            \Log::error('Checkout failed', ['user_id' => Auth::id(), 'error' => $e->getMessage()]);
+            return redirect()->route('cart.checkout')->with('danger', 'Unable to place your order right now. Please try again or contact support.');
         }
 
     }
@@ -937,7 +938,9 @@ class WelcomeController extends Controller
         }
 
 
-        $order = Order::where('id', session('pending_order_id'))->first();
+        $order = Order::where('id', session('pending_order_id'))
+            ->where('user_id', Auth::id())
+            ->first();
         if (!$order) {
             return redirect()->route('cart')->with('danger', 'Order not found.');
         }
@@ -1219,9 +1222,10 @@ class WelcomeController extends Controller
     public function paymentNotify(Request $request)
     {
 
-        \Log::info('Payment notify called', [
-            'data' => $request->all(),
-            'headers' => $request->headers->all()
+        \Log::info('PayHere payment notify received', [
+            'order_id' => $request->input('order_id'),
+            'status_code' => $request->input('status_code'),
+            'payhere_currency' => $request->input('payhere_currency'),
         ]);
 
         $payHereService = new PayHereService();
