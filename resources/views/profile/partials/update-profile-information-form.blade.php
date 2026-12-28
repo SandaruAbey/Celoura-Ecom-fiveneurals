@@ -13,7 +13,7 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="ad-form mt-4" enctype="multipart/form-data">
+    <form method="post" action="{{ route('profile.update') }}" class="adm-form mt-4" enctype="multipart/form-data">
         @csrf
         @method('patch')
 

@@ -1,10 +1,10 @@
 @push('title') Invoices &amp; Receipts @endpush
 <x-app-layout>
-    <div class="ad-page">
-        <header class="ad-page-head">
-            <h1 class="ad-page-title">Invoices &amp; Receipts</h1>
+    <div class="adm-page">
+        <header class="adm-page-head">
+            <h1 class="adm-page-title">Invoices &amp; Receipts</h1>
         </header>
-        <section class="card ad-panel">
+        <section class="card adm-panel">
             <form method="GET" action="{{ route('finance.invoices') }}" class="d-flex align-items-end flex-wrap gap-2 mb-4">
                 <div>
                     <label for="number" class="form-label">Order, invoice, or receipt number</label>
@@ -14,7 +14,7 @@
                 @if ($number !== '')<a class="btn btn-link" href="{{ route('finance.invoices') }}">Clear</a>@endif
             </form>
             <div class="table-responsive">
-                <table class="table ad-table align-middle">
+                <table class="table adm-table align-middle">
                     <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Payment</th><th>Invoice</th><th>Receipt</th></tr></thead>
                     <tbody>
                         @forelse ($orders as $order)

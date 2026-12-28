@@ -106,7 +106,7 @@ class FinanceAndExportsTest extends TestCase
 
         $html = $response->getContent();
 
-        // Only one Settings button exists in the sidebar (inside .ad-sidebar-user-actions, not inside ul.menu-inner).
+        // Only one Settings button exists in the sidebar (inside .adm-sidebar-user-actions, not inside ul.menu-inner).
         preg_match('/<ul class="menu-inner[^>]*>(.*?)<\/ul>/s', $html, $menuMatch);
         $this->assertNotEmpty($menuMatch);
         $this->assertStringNotContainsString('href="/settings"', $menuMatch[1]);
@@ -115,7 +115,7 @@ class FinanceAndExportsTest extends TestCase
 
         // Bottom profile card links to profile, Settings button links to /settings.
         $this->assertStringContainsString('href="' . url('/settings') . '"', $html);
-        $this->assertStringContainsString('href="' . route('profile.edit') . '" class="ad-sidebar-user-card"', $html);
+        $this->assertStringContainsString('href="' . route('profile.edit') . '" class="adm-sidebar-user-card"', $html);
     }
 
     public function test_settings_dashboard_and_profile_share_the_same_notifications(): void
@@ -123,11 +123,11 @@ class FinanceAndExportsTest extends TestCase
         $this->actingAs($this->admin);
         foreach (['/settings', '/dashboard', '/finance'] as $path) {
             $page = $this->withSession(['success' => 'Changes saved.'])->get($path)->assertOk()
-                ->assertSee('ad-toast is-ok')->assertDontSee('toast-header');
+                ->assertSee('adm-toast is-ok')->assertDontSee('toast-header');
             $this->assertSame(1, substr_count($page->getContent(), 'Changes saved.'));
         }
         $this->withSession(['status' => 'profile-updated'])->get('/profile')
-            ->assertOk()->assertSee('ad-toast is-ok')->assertSee('Profile saved.');
+            ->assertOk()->assertSee('adm-toast is-ok')->assertSee('Profile saved.');
     }
 
     public function test_navbar_search_is_only_rendered_on_dashboard(): void
@@ -269,9 +269,9 @@ class FinanceAndExportsTest extends TestCase
             ->assertSee('30 days')
             ->assertSee('6 months')
             ->assertSee('12 months')
-            ->assertSee('ad-kpi-dotbar')
+            ->assertSee('adm-kpi-dotbar')
             ->assertSee('adSalesChart')
-            ->assertDontSee('ad-dotchart-divider')
+            ->assertDontSee('adm-dotchart-divider')
             ->assertDontSee('growth projected');
 
         $this->actingAs($this->admin)

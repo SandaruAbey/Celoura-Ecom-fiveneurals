@@ -4,13 +4,13 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <a class="ad-back" href="{{ route('products') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Products</a>
-                <h1 class="ad-page-title">{{ $product->name }}</h1>
+                <a class="adm-back" href="{{ route('products') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Products</a>
+                <h1 class="adm-page-title">{{ $product->name }}</h1>
             </div>
-            <div class="ad-page-actions">
+            <div class="adm-page-actions">
                 <a class="btn btn-secondary" href="{{ route('product.show', $product->id) }}" target="_blank" rel="noopener">
                     <i class="bx bx-link-external me-1" aria-hidden="true"></i>Open on the store
                 </a>

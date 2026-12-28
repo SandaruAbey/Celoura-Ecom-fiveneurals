@@ -8,13 +8,13 @@
     };
     $urgent = in_array($type, ['danger', 'error', 'warning']);
 @endphp
-<div class="toast fade show ad-toast {{ $tone }}" role="{{ $urgent ? 'alert' : 'status' }}"
+<div class="toast fade show adm-toast {{ $tone }}" role="{{ $urgent ? 'alert' : 'status' }}"
     aria-live="{{ $urgent ? 'assertive' : 'polite' }}" aria-atomic="true" data-bs-delay="{{ $urgent ? 10000 : 5000 }}">
-    <span class="ad-toast-badge" aria-hidden="true">
-        <svg class="ad-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <span class="adm-toast-badge" aria-hidden="true">
+        <svg class="adm-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="{{ $icon }}"/>
         </svg>
     </span>
-    <div class="ad-toast-text">{{ $slot }}</div>
+    <div class="adm-toast-text">{{ $slot }}</div>
     <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
 </div>

@@ -1,9 +1,9 @@
-<form class="ad-settings-body" method="POST" action="{{ route('configurations.contact') }}" id="adEditForm" novalidate data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}">
+<form class="adm-settings-body" method="POST" action="{{ route('configurations.contact') }}" id="adEditForm" novalidate data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}">
     @csrf
     @method('PUT')
-    <section class="card ad-panel">
-        <h2 class="ad-panel-title mb-1">Store contact</h2>
-        <p class="ad-panel-note mt-0 mb-4">Shown in the store header and footer, on the Contact page, and in order emails.</p>
+    <section class="card adm-panel">
+        <h2 class="adm-panel-title mb-1">Store contact</h2>
+        <p class="adm-panel-note mt-0 mb-4">Shown in the store header and footer, on the Contact page, and in order emails.</p>
 
         @include('configurations.sections._field', ['name' => 'support_email', 'type' => 'email', 'label' => 'Support email', 'value' => $config->support_email, 'placeholder' => 'hello@yourstore.com'])
         @include('configurations.sections._field', ['name' => 'support_phone', 'type' => 'tel', 'label' => 'Support phone', 'value' => $config->support_phone, 'placeholder' => '+94 77 123 4567', 'help' => 'Include the country code, as customers call from abroad.'])

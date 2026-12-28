@@ -4,14 +4,14 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Courier Services</h1>
-                <p class="ad-page-sub">Configure courier partners and default tracking URLs. Selecting a courier on an order auto-fills its tracking page and contact details.</p>
+                <h1 class="adm-page-title">Courier Services</h1>
+                <p class="adm-page-sub">Configure courier partners and default tracking URLs. Selecting a courier on an order auto-fills its tracking page and contact details.</p>
             </div>
             @can('create_courier_management')
-                <div class="ad-page-actions">
+                <div class="adm-page-actions">
                     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCourierModal">
                         <i class="bx bx-plus me-1" aria-hidden="true"></i>Add Courier
                     </button>
@@ -29,7 +29,7 @@
             </div>
         @endif
 
-        <section class="card ad-panel">
+        <section class="card adm-panel">
             @if ($couriers->isEmpty())
                 <div class="text-center py-5">
                     <i class="bx bx-package" style="font-size: 40px; color: #94A3B8;"></i>

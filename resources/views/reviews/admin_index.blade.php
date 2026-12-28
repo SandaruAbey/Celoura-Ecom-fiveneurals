@@ -4,14 +4,14 @@
 
 <x-app-layout>
 
-    <div class="ad-page ad-reviews">
-        <header class="ad-page-head">
+    <div class="adm-page adm-reviews">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Product Reviews &amp; Comments</h1>
-                <p class="ad-page-sub">{{ number_format($totalReviews) }} reviews · {{ number_format($totalReplies) }} replies</p>
+                <h1 class="adm-page-title">Product Reviews &amp; Comments</h1>
+                <p class="adm-page-sub">{{ number_format($totalReviews) }} reviews · {{ number_format($totalReplies) }} replies</p>
             </div>
             @if ($selectedProductId || $selectedRating || $search !== '')
-                <div class="ad-page-actions">
+                <div class="adm-page-actions">
                     <a href="{{ route('admin.reviews.index') }}" class="btn btn-secondary">Clear Filters</a>
                 </div>
             @endif
@@ -20,17 +20,17 @@
         <div class="row g-3">
             {{-- Left Column: Product-wise Filter List --}}
             <div class="col-lg-4">
-                <section class="card ad-panel">
-                    <h2 class="ad-panel-title mb-3">Filter by Product</h2>
-                    <div class="ad-review-products">
+                <section class="card adm-panel">
+                    <h2 class="adm-panel-title mb-3">Filter by Product</h2>
+                    <div class="adm-review-products">
                         <a href="{{ route('admin.reviews.index', array_filter(['rating' => $selectedRating, 'search' => $search !== '' ? $search : null])) }}"
-                            aria-current="{{ ! $selectedProductId ? 'true' : 'false' }}" class="ad-review-filter d-flex justify-content-between align-items-center px-2 {{ ! $selectedProductId ? 'active' : '' }}">
+                            aria-current="{{ ! $selectedProductId ? 'true' : 'false' }}" class="adm-review-filter d-flex justify-content-between align-items-center px-2 {{ ! $selectedProductId ? 'active' : '' }}">
                             <span class="fw-semibold small">All Products</span>
-                            <span class="ad-review-count">{{ number_format($totalReviews) }}</span>
+                            <span class="adm-review-count">{{ number_format($totalReviews) }}</span>
                         </a>
                         @foreach ($products as $p)
                             <a href="{{ route('admin.reviews.index', array_filter(['product_id' => $p->id, 'rating' => $selectedRating, 'search' => $search !== '' ? $search : null])) }}"
-                                aria-current="{{ $selectedProductId === $p->id ? 'true' : 'false' }}" class="ad-review-filter d-flex justify-content-between align-items-center px-2 {{ $selectedProductId === $p->id ? 'active' : '' }}">
+                                aria-current="{{ $selectedProductId === $p->id ? 'true' : 'false' }}" class="adm-review-filter d-flex justify-content-between align-items-center px-2 {{ $selectedProductId === $p->id ? 'active' : '' }}">
                                 <div class="text-truncate pe-2">
                                     <div class="small fw-semibold text-truncate">{{ $p->name }}</div>
                                     @if ($p->reviews_count > 0)
@@ -39,7 +39,7 @@
                                         </div>
                                     @endif
                                 </div>
-                                <span class="ad-review-count">{{ (int) $p->reviews_count }}</span>
+                                <span class="adm-review-count">{{ (int) $p->reviews_count }}</span>
                             </a>
                         @endforeach
                     </div>
@@ -48,7 +48,7 @@
 
             {{-- Right Column: Comments & Threaded Replies --}}
             <div class="col-lg-8">
-                <section class="card ad-panel">
+                <section class="card adm-panel">
                     <form method="GET" action="{{ route('admin.reviews.index') }}" class="row g-2 mb-3">
                         @if ($selectedProductId)
                             <input type="hidden" name="product_id" value="{{ $selectedProductId }}">
@@ -70,13 +70,13 @@
                     </form>
 
                     @forelse ($reviews as $review)
-                        <div class="ad-review-thread">
+                        <div class="adm-review-thread">
                             <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
                                 <div>
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <strong>{{ $review->user?->name ?? 'Deleted User' }}</strong>
                                         @if ($review->rating)
-                                            <span class="ad-review-rating">★ {{ $review->rating }} / 5</span>
+                                            <span class="adm-review-rating">★ {{ $review->rating }} / 5</span>
                                         @endif
                                         <span class="small text-muted">{{ $review->created_at?->format('j M Y, g:i A') }}</span>
                                     </div>
@@ -104,12 +104,12 @@
                                 <div class="ms-3 ps-3 border-start mt-2 d-flex flex-column gap-2">
                                     @foreach ($review->replies as $reply)
                                         @php $isStaffReply = $reply->user && ! $reply->user->hasRole('user'); @endphp
-                                        <div class="ad-review-reply d-flex justify-content-between align-items-start gap-2">
+                                        <div class="adm-review-reply d-flex justify-content-between align-items-start gap-2">
                                             <div>
                                                 <div class="small">
                                                     <strong>{{ $reply->user?->name ?? 'User' }}</strong>
                                                     @if ($isStaffReply)
-                                                        <span class="ad-review-team ms-1">Store Team</span>
+                                                        <span class="adm-review-team ms-1">Store Team</span>
                                                     @endif
                                                     <span class="text-muted ms-1">{{ $reply->created_at?->format('j M Y, g:i A') }}</span>
                                                 </div>

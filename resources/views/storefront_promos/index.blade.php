@@ -204,13 +204,13 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Storefront Promos &amp; Banners</h1>
-                <p class="ad-page-sub">Visual preview matching your live CelouraOnline layout. Click <strong>Edit</strong> on any banner to change its text, link, or image.</p>
+                <h1 class="adm-page-title">Storefront Promos &amp; Banners</h1>
+                <p class="adm-page-sub">Visual preview matching your live CelouraOnline layout. Click <strong>Edit</strong> on any banner to change its text, link, or image.</p>
             </div>
-            <div class="ad-page-actions d-flex gap-2 flex-wrap">
+            <div class="adm-page-actions d-flex gap-2 flex-wrap">
                 <a href="{{ url('/') }}" target="_blank" rel="noopener" class="btn btn-secondary">
                     <i class="bx bx-link-external me-1"></i>View Live Store
                 </a>

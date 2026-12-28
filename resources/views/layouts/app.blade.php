@@ -79,26 +79,26 @@
             color: {{ $bNavText }};
             opacity: 0.72;
         }
-        #layout-menu .ad-sidebar-action-btn {
+        #layout-menu .adm-sidebar-action-btn {
             color: {{ $bNavText }};
         }
-        #layout-menu .ad-sidebar-action-btn:hover {
+        #layout-menu .adm-sidebar-action-btn:hover {
             background-color: rgba(255, 255, 255, 0.12);
             color: #FFFFFF;
         }
-        #layout-menu .ad-sidebar-user {
+        #layout-menu .adm-sidebar-user {
             border-top-color: rgba(255, 255, 255, 0.12);
         }
         @endif
-        .ad-store-card-icon {
+        .adm-store-card-icon {
             background: {{ brand()->rgba($bAccent, 0.12) }};
             color: {{ $bAccent }};
         }
-        .ad-nav-badge-dot,
-        .ad-notif-unread-dot {
+        .adm-nav-badge-dot,
+        .adm-notif-unread-dot {
             background: {{ $bAccent }};
         }
-        .ad-notif-pill {
+        .adm-notif-pill {
             background: {{ brand()->rgba($bAccent, 0.12) }};
             color: {{ $bAccent }};
         }
@@ -138,16 +138,16 @@
                     </a>
                 </div>
 
-                <div class="ad-store-card-wrap px-3 pb-2 pt-1">
-                    <div class="ad-store-card">
-                        <span class="ad-store-card-icon">
+                <div class="adm-store-card-wrap px-3 pb-2 pt-1">
+                    <div class="adm-store-card">
+                        <span class="adm-store-card-icon">
                             <i class="bx bx-store-alt"></i>
                         </span>
-                        <div class="ad-store-card-info">
-                            <span class="ad-store-card-name">{{ brand()->siteName() }}</span>
-                            <span class="ad-store-card-desc">Connected store</span>
+                        <div class="adm-store-card-info">
+                            <span class="adm-store-card-name">{{ brand()->siteName() }}</span>
+                            <span class="adm-store-card-desc">Connected store</span>
                         </div>
-                        <a href="{{ url('/') }}" target="_blank" rel="noopener" class="ad-store-card-link" title="Open storefront">
+                        <a href="{{ url('/') }}" target="_blank" rel="noopener" class="adm-store-card-link" title="Open storefront">
                             <i class="bx bx-chevron-right"></i>
                         </a>
                     </div>
@@ -170,7 +170,7 @@
                                     <i class='menu-icon bx bx-shopping-bag'></i>
                                     <div data-i18n="Support">Orders</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('orders'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -185,7 +185,7 @@
                                         <i class='menu-icon bx bx-store'></i>
                                         <div data-i18n="Support">External Sales</div>
                                         @unless (systemControl()->isFeatureEnabledRaw('external_sales'))
-                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                            <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                         @endunless
                                     </a>
                                 </li>
@@ -196,7 +196,7 @@
                                         <i class='menu-icon bx bx-bar-chart-alt-2'></i>
                                         <div data-i18n="Support">Platform Report</div>
                                         @unless (systemControl()->isFeatureEnabledRaw('external_sales'))
-                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                            <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                         @endunless
                                     </a>
                                 </li>
@@ -211,7 +211,7 @@
                                     <i class='menu-icon bx bx-package'></i>
                                     <div data-i18n="Support">Products</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('products'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -226,7 +226,7 @@
                                         <i class='menu-icon bx bx-comment-dots'></i>
                                         <div data-i18n="Support">Reviews &amp; Comments</div>
                                         @unless (systemControl()->isFeatureEnabledRaw('reviews'))
-                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                            <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                         @endunless
                                     </a>
                                 </li>
@@ -241,7 +241,7 @@
                                     <i class='menu-icon bx bxs-category'></i>
                                     <div data-i18n="Support">Categories</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('categories'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -255,7 +255,7 @@
                                     <i class='menu-icon bx bx-collection'></i>
                                     <div data-i18n="Support">Collections</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('collections'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -269,7 +269,7 @@
                                     <i class='menu-icon bx bxs-diamond'></i>
                                     <div data-i18n="Support">Variations</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('variations'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -283,7 +283,7 @@
                                     <i class='menu-icon bx bx-user-circle'></i>
                                     <div data-i18n="Support">Customers</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('customers'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -302,7 +302,7 @@
                                         <i class='menu-icon bx bx-wallet'></i>
                                         <div data-i18n="Support">Spend &amp; Income</div>
                                         @unless (systemControl()->isFeatureEnabledRaw('finance'))
-                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                            <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                         @endunless
                                     </a>
                                 </li>
@@ -324,7 +324,7 @@
                                     <i class='menu-icon bx bxs-cog'></i>
                                     <div data-i18n="Support">Configurations</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('configurations'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -339,7 +339,7 @@
                                         <i class='menu-icon bx bx-store-alt'></i>
                                         <div data-i18n="Support">Sales Platforms</div>
                                         @unless (systemControl()->isFeatureEnabledRaw('external_sales'))
-                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                            <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                         @endunless
                                     </a>
                                 </li>
@@ -355,7 +355,7 @@
                                         <i class='menu-icon bx bx-images'></i>
                                         <div data-i18n="Support">Storefront Promos</div>
                                         @unless (systemControl()->isFeatureEnabledRaw('storefront_promos'))
-                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                            <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                         @endunless
                                     </a>
                                 </li>
@@ -371,7 +371,7 @@
                                         <i class='menu-icon bx bxs-truck'></i>
                                         <div data-i18n="Support">Courier Services</div>
                                         @unless (systemControl()->isFeatureEnabledRaw('couriers'))
-                                            <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                            <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                         @endunless
                                     </a>
                                 </li>
@@ -391,7 +391,7 @@
                                     <i class='menu-icon bx bxs-group'></i>
                                     <div data-i18n="Support">Users</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('users'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -406,7 +406,7 @@
                                     <div data-i18n="Support">Notifications</div>
                                     <div data-unread-count class="badge bg-danger rounded-pill ms-auto" @if (!$unreadCount) hidden @endif>{{ $unreadCount }}</div>
                                     @if (!$unreadCount && ! systemControl()->isFeatureEnabledRaw('notifications'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endif
                                 </a>
                             </li>
@@ -420,7 +420,7 @@
                                     <i class='menu-icon bx bx-shield-quarter'></i>
                                     <div data-i18n="Support">Roles & Permissions</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('roles'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -434,7 +434,7 @@
                                     <i class='menu-icon bx bx-history'></i>
                                     <div data-i18n="Support">Activity Log</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('activity_logs'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -448,7 +448,7 @@
                                     <i class='menu-icon bx bx-bot'></i>
                                     <div data-i18n="Support">AI / MCP Access</div>
                                     @unless (systemControl()->isFeatureEnabledRaw('mcp'))
-                                        <span class="ad-sidebar-off-pill ms-auto">Off</span>
+                                        <span class="adm-sidebar-off-pill ms-auto">Off</span>
                                     @endunless
                                 </a>
                             </li>
@@ -470,31 +470,31 @@
 
                 </ul>
 
-                <div class="ad-sidebar-user">
-                    <a href="{{ route('profile.edit') }}" class="ad-sidebar-user-card" title="My Profile">
-                        <div class="ad-sidebar-user-avatar" aria-hidden="true">
+                <div class="adm-sidebar-user">
+                    <a href="{{ route('profile.edit') }}" class="adm-sidebar-user-card" title="My Profile">
+                        <div class="adm-sidebar-user-avatar" aria-hidden="true">
                             <span>{{ mb_strtoupper(mb_substr(Auth::User()->name, 0, 1)) }}</span>
                         </div>
-                        <div class="ad-sidebar-user-info">
-                            <span class="ad-sidebar-user-name">{{ Auth::User()->name }}</span>
-                            <span class="ad-sidebar-user-role">{{ Auth::User()->getRoleNames()->first() ?? 'Administrator' }}</span>
+                        <div class="adm-sidebar-user-info">
+                            <span class="adm-sidebar-user-name">{{ Auth::User()->name }}</span>
+                            <span class="adm-sidebar-user-role">{{ Auth::User()->getRoleNames()->first() ?? 'Administrator' }}</span>
                         </div>
                     </a>
-                    <div class="ad-sidebar-user-actions">
+                    <div class="adm-sidebar-user-actions">
                         @can('setting_management')
-                            <a href="{{ url('/settings') }}" class="ad-sidebar-action-btn {{ Request::is('settings*') ? 'is-active' : '' }}" title="Settings">
+                            <a href="{{ url('/settings') }}" class="adm-sidebar-action-btn {{ Request::is('settings*') ? 'is-active' : '' }}" title="Settings">
                                 <i class="bx bx-slider-alt"></i>
                                 <span>Settings</span>
                             </a>
                         @else
-                            <a href="{{ route('profile.edit') }}" class="ad-sidebar-action-btn {{ Request::is('profile*') ? 'is-active' : '' }}" title="Profile Settings">
+                            <a href="{{ route('profile.edit') }}" class="adm-sidebar-action-btn {{ Request::is('profile*') ? 'is-active' : '' }}" title="Profile Settings">
                                 <i class="bx bx-slider-alt"></i>
                                 <span>Settings</span>
                             </a>
                         @endcan
                         <form method="POST" action="{{ route('logout') }}" class="d-inline m-0 p-0 flex-grow-1">
                             @csrf
-                            <button type="submit" class="ad-sidebar-action-btn is-logout w-100" title="Log Out">
+                            <button type="submit" class="adm-sidebar-action-btn is-logout w-100" title="Log Out">
                                 <i class="bx bx-log-out"></i>
                                 <span>Log out</span>
                             </button>
@@ -519,18 +519,18 @@
 
                         <div class="navbar-nav-right d-flex align-items-center justify-content-between w-100" id="navbar-collapse">
                             @if (Request::is('dashboard*'))
-                                <div class="ad-nav-search-wrap" data-search-url="{{ route('dashboard.search') }}">
-                                    <div class="ad-nav-search d-flex align-items-center">
+                                <div class="adm-nav-search-wrap" data-search-url="{{ route('dashboard.search') }}">
+                                    <div class="adm-nav-search d-flex align-items-center">
                                         <i class="bx bx-search" aria-hidden="true"></i>
                                         <input type="search" id="adGlobalSearchInput" placeholder="Search orders, invoices, receipts, products?" aria-label="Search dashboard" autocomplete="off" />
-                                        <button type="button" id="adGlobalSearchClear" class="ad-nav-search-clear" aria-label="Clear search" hidden>
+                                        <button type="button" id="adGlobalSearchClear" class="adm-nav-search-clear" aria-label="Clear search" hidden>
                                             <i class="bx bx-x" aria-hidden="true"></i>
                                         </button>
                                     </div>
-                                    <div id="adGlobalSearchDropdown" class="ad-search-dropdown" role="listbox" hidden></div>
+                                    <div id="adGlobalSearchDropdown" class="adm-search-dropdown" role="listbox" hidden></div>
                                 </div>
                             @else
-                                <a href="/dashboard" class="ad-mob-nav-brand d-inline-flex d-md-none">
+                                <a href="/dashboard" class="adm-mob-nav-brand d-inline-flex d-md-none">
                                     <img src="{{ brand()->logoUrl() }}" alt="{{ brand()->siteName() }}">
                                     <span>{{ brand()->siteName() }}</span>
                                 </a>
@@ -538,7 +538,7 @@
 
                             <ul class="navbar-nav flex-row align-items-center ms-auto">
                                 <li class="nav-item me-3 d-none d-sm-block">
-                                    <a class="ad-top-store-btn" href="{{ url('/') }}" target="_blank" rel="noopener">
+                                    <a class="adm-top-store-btn" href="{{ url('/') }}" target="_blank" rel="noopener">
                                         <i class="bx bx-link-external me-1"></i>
                                         <span>View store</span>
                                     </a>
@@ -548,12 +548,12 @@
                                 @can('notification_management')
                                     @if (systemControl()->featureEnabled('notifications'))
                                     <li data-opened-at="{{ now()->timestamp }}" data-notification-feed="{{ route('notifications.menu') }}" class="nav-item dropdown-notifications navbar-dropdown dropdown me-1 me-xl-0">
-                                        <a class="nav-link dropdown-toggle hide-arrow ad-nav-icon-btn" href="javascript:void(0);"
+                                        <a class="nav-link dropdown-toggle hide-arrow adm-nav-icon-btn" href="javascript:void(0);"
                                             data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Notifications" aria-label="Notifications">
                                             <i class="bx bx-bell fs-5"></i>
-                                            <span class="ad-nav-badge-dot" @if (!$unreadCount) hidden @endif></span>
+                                            <span class="adm-nav-badge-dot" @if (!$unreadCount) hidden @endif></span>
                                         </a>
-                                        <div class="dropdown-menu dropdown-menu-end ad-notif-dropdown">
+                                        <div class="dropdown-menu dropdown-menu-end adm-notif-dropdown">
                                             @include('layouts.partials.notification-menu')
                                         </div>
                                     </li>
@@ -575,7 +575,7 @@
                     <!-- Content -->
 
                     <div class="flex-grow-1 d-flex flex-column w-100">
-                        <main class="ad-main-wrap w-100">
+                        <main class="adm-main-wrap w-100">
                             {{ $slot }}
                         </main>
                     </div>
@@ -611,44 +611,44 @@
     <!-- / Layout wrapper -->
 
     <!-- Native App-Style Mobile Bottom Navigation Bar (< 768px only) -->
-    <nav class="ad-mobile-bottom-nav d-md-none" aria-label="Mobile navigation">
-        <a href="/dashboard" class="ad-mob-nav-item {{ Request::is('dashboard*') ? 'is-active' : '' }}" @if (Request::is('dashboard*')) aria-current="page" @endif>
+    <nav class="adm-mobile-bottom-nav d-md-none" aria-label="Mobile navigation">
+        <a href="/dashboard" class="adm-mob-nav-item {{ Request::is('dashboard*') ? 'is-active' : '' }}" @if (Request::is('dashboard*')) aria-current="page" @endif>
             <i class="bx bx-grid-alt" aria-hidden="true"></i>
             <span>Home</span>
         </a>
 
         @if (auth()->user()?->can('order_management') && systemControl()->featureEnabled('orders'))
-            <a href="{{ route('orders') }}" class="ad-mob-nav-item {{ Request::is('orders*') ? 'is-active' : '' }}" @if (Request::is('orders*')) aria-current="page" @endif>
+            <a href="{{ route('orders') }}" class="adm-mob-nav-item {{ Request::is('orders*') ? 'is-active' : '' }}" @if (Request::is('orders*')) aria-current="page" @endif>
                 <i class="bx bx-shopping-bag" aria-hidden="true"></i>
                 <span>Orders</span>
             </a>
         @endif
 
         @if (auth()->user()?->can('product_management') && systemControl()->featureEnabled('products'))
-            <a href="{{ route('products') }}" class="ad-mob-nav-item {{ Request::is('products*') ? 'is-active' : '' }}" @if (Request::is('products*')) aria-current="page" @endif>
+            <a href="{{ route('products') }}" class="adm-mob-nav-item {{ Request::is('products*') ? 'is-active' : '' }}" @if (Request::is('products*')) aria-current="page" @endif>
                 <i class="bx bx-package" aria-hidden="true"></i>
                 <span>Products</span>
             </a>
         @endif
 
         @if (auth()->user()?->can('view_finance_management') && systemControl()->featureEnabled('finance'))
-            <a href="{{ route('finance.index') }}" class="ad-mob-nav-item {{ Request::is('finance*') ? 'is-active' : '' }}" @if (Request::is('finance*')) aria-current="page" @endif>
+            <a href="{{ route('finance.index') }}" class="adm-mob-nav-item {{ Request::is('finance*') ? 'is-active' : '' }}" @if (Request::is('finance*')) aria-current="page" @endif>
                 <i class="bx bx-wallet" aria-hidden="true"></i>
                 <span>Finance</span>
             </a>
         @elseif (auth()->user()?->can('customer_management') && systemControl()->featureEnabled('customers'))
-            <a href="{{ route('customers') }}" class="ad-mob-nav-item {{ Request::is('customers*') ? 'is-active' : '' }}" @if (Request::is('customers*')) aria-current="page" @endif>
+            <a href="{{ route('customers') }}" class="adm-mob-nav-item {{ Request::is('customers*') ? 'is-active' : '' }}" @if (Request::is('customers*')) aria-current="page" @endif>
                 <i class="bx bx-user-circle" aria-hidden="true"></i>
                 <span>Customers</span>
             </a>
         @elseif (auth()->user()?->can('notification_management') && systemControl()->featureEnabled('notifications'))
-            <a href="{{ route('notifications.index') }}" class="ad-mob-nav-item {{ Request::is('notifications*') ? 'is-active' : '' }}" @if (Request::is('notifications*')) aria-current="page" @endif>
+            <a href="{{ route('notifications.index') }}" class="adm-mob-nav-item {{ Request::is('notifications*') ? 'is-active' : '' }}" @if (Request::is('notifications*')) aria-current="page" @endif>
                 <i class="bx bx-bell" aria-hidden="true"></i>
                 <span>Alerts</span>
             </a>
         @endif
 
-        <a href="javascript:void(0);" class="ad-mob-nav-item layout-menu-toggle" role="button" aria-label="Open full menu">
+        <a href="javascript:void(0);" class="adm-mob-nav-item layout-menu-toggle" role="button" aria-label="Open full menu">
             <i class="bx bx-menu" aria-hidden="true"></i>
             <span>Menu</span>
         </a>
@@ -667,7 +667,7 @@
     @if (Request::is('dashboard*'))
         <script>
             (function () {
-                const wrap = document.querySelector('.ad-nav-search-wrap');
+                const wrap = document.querySelector('.adm-nav-search-wrap');
                 if (!wrap) return;
                 const url = wrap.dataset.searchUrl;
                 const input = document.getElementById('adGlobalSearchInput');
@@ -689,24 +689,24 @@
 
                 function renderResults(data, q) {
                     if (!data.groups || data.groups.length === 0) {
-                        dropdown.innerHTML = `<div class="ad-search-empty"><i class="bx bx-search"></i><span>No results found for "<strong>${escapeHtml(q)}</strong>"</span></div>`;
+                        dropdown.innerHTML = `<div class="adm-search-empty"><i class="bx bx-search"></i><span>No results found for "<strong>${escapeHtml(q)}</strong>"</span></div>`;
                         dropdown.hidden = false;
                         return;
                     }
 
                     let html = '';
                     data.groups.forEach((group) => {
-                        html += `<div class="ad-search-group">`;
-                        html += `<div class="ad-search-group-head"><span>${escapeHtml(group.label)}</span>`;
+                        html += `<div class="adm-search-group">`;
+                        html += `<div class="adm-search-group-head"><span>${escapeHtml(group.label)}</span>`;
                         if (group.view_all) {
-                            html += `<a href="${escapeHtml(group.view_all)}" class="ad-search-group-all">View all</a>`;
+                            html += `<a href="${escapeHtml(group.view_all)}" class="adm-search-group-all">View all</a>`;
                         }
                         html += `</div>`;
                         group.items.forEach((item) => {
-                            html += `<a href="${escapeHtml(item.url)}" class="ad-search-item" role="option">`;
-                            html += `<span class="ad-search-item-icon"><i class="bx ${escapeHtml(item.icon)}"></i></span>`;
-                            html += `<span class="ad-search-item-body"><span class="ad-search-item-title">${escapeHtml(item.title)}</span><span class="ad-search-item-sub">${escapeHtml(item.subtitle)}</span></span>`;
-                            html += `<i class="bx bx-chevron-right ad-search-item-arrow"></i>`;
+                            html += `<a href="${escapeHtml(item.url)}" class="adm-search-item" role="option">`;
+                            html += `<span class="adm-search-item-icon"><i class="bx ${escapeHtml(item.icon)}"></i></span>`;
+                            html += `<span class="adm-search-item-body"><span class="adm-search-item-title">${escapeHtml(item.title)}</span><span class="adm-search-item-sub">${escapeHtml(item.subtitle)}</span></span>`;
+                            html += `<i class="bx bx-chevron-right adm-search-item-arrow"></i>`;
                             html += `</a>`;
                         });
                         html += `</div>`;
@@ -727,7 +727,7 @@
                     if (controller) controller.abort();
                     controller = new AbortController();
 
-                    dropdown.innerHTML = `<div class="ad-search-empty"><span>Searching…</span></div>`;
+                    dropdown.innerHTML = `<div class="adm-search-empty"><span>Searching…</span></div>`;
                     dropdown.hidden = false;
 
                     fetch(url + '?q=' + encodeURIComponent(q), {
@@ -738,7 +738,7 @@
                         .then((data) => renderResults(data, q))
                         .catch((err) => {
                             if (err && err.name === 'AbortError') return;
-                            dropdown.innerHTML = `<div class="ad-search-empty"><span>Could not complete search.</span></div>`;
+                            dropdown.innerHTML = `<div class="adm-search-empty"><span>Could not complete search.</span></div>`;
                         });
                 }
 
@@ -758,7 +758,7 @@
                         closeDropdown();
                         input.blur();
                     } else if (e.key === 'Enter') {
-                        const firstLink = dropdown.querySelector('.ad-search-item');
+                        const firstLink = dropdown.querySelector('.adm-search-item');
                         if (firstLink) {
                             e.preventDefault();
                             window.location.href = firstLink.getAttribute('href');

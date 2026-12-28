@@ -12,7 +12,7 @@
 
 <label class="form-label" for="{{ $id }}">{{ $label }}</label>
 
-<div @class(['ad-image-preview', 'is-empty' => ! $current]) id="{{ $id }}Preview">
+<div @class(['adm-image-preview', 'is-empty' => ! $current]) id="{{ $id }}Preview">
     <img id="{{ $id }}Image" alt="" @if ($current) src="{{ $current }}" @else hidden @endif>
     <i class="bx bx-image-alt" id="{{ $id }}Empty" aria-hidden="true" @if ($current) hidden @endif></i>
 </div>

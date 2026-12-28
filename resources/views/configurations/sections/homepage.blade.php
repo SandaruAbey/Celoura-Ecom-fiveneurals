@@ -4,11 +4,11 @@
     $canDelete = auth()->user()->can('delete_configuration_management');
 @endphp
 
-<form class="ad-settings-body" method="POST" action="{{ route('configurations.hero.update') }}" enctype="multipart/form-data" id="adEditForm" novalidate data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}">
+<form class="adm-settings-body" method="POST" action="{{ route('configurations.hero.update') }}" enctype="multipart/form-data" id="adEditForm" novalidate data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}">
     @csrf
-    <section class="card ad-panel">
-        <h2 class="ad-panel-title mb-1">Main banner</h2>
-        <p class="ad-panel-note mt-0 mb-4">The first slide at the top of the home page.</p>
+    <section class="card adm-panel">
+        <h2 class="adm-panel-title mb-1">Main banner</h2>
+        <p class="adm-panel-note mt-0 mb-4">The first slide at the top of the home page.</p>
 
         @include('configurations.sections._field', ['name' => 'hero_title', 'label' => 'Heading', 'value' => $config->hero_title, 'help' => 'Short works best: up to about 40 characters.'])
         <div class="mb-4">
@@ -25,12 +25,12 @@
     @include('configurations.sections._actions')
 </form>
 
-<section class="card ad-panel" aria-labelledby="slidesTitle">
-    <h2 class="ad-panel-title mb-1" id="slidesTitle">More slides</h2>
-    <p class="ad-panel-note mt-0 mb-3">Photo-only slides after the main banner. Without any, a built-in second slide is shown.</p>
+<section class="card adm-panel" aria-labelledby="slidesTitle">
+    <h2 class="adm-panel-title mb-1" id="slidesTitle">More slides</h2>
+    <p class="adm-panel-note mt-0 mb-3">Photo-only slides after the main banner. Without any, a built-in second slide is shown.</p>
 
     @if ($banners->isNotEmpty())
-        <ul class="ad-slide-list">
+        <ul class="adm-slide-list">
             @foreach ($banners as $banner)
                 <li>
                     <img src="{{ asset('storage/banners/'.$banner->image) }}" alt="Slide {{ $loop->iteration }}" loading="lazy">

@@ -293,7 +293,7 @@ class NotificationManagementTest extends TestCase
         $this->actingAs($manager)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('ad-notif-dropdown')
+            ->assertSee('adm-notif-dropdown')
             ->assertSee('All caught up');
 
         // Send a push notification to manager and verify dropdown shows it without stock image paths

@@ -4,11 +4,11 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <a class="ad-back" href="{{ route('categories') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Categories</a>
-                <h1 class="ad-page-title">Add category</h1>
+                <a class="adm-back" href="{{ route('categories') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Categories</a>
+                <h1 class="adm-page-title">Add category</h1>
             </div>
         </header>
 

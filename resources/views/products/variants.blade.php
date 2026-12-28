@@ -16,11 +16,11 @@
     $variantFormData = ['groups' => $optionGroups, 'saved' => $savedVariants, 'default' => $savedDefault];
 @endphp
 
-<div class="card ad-panel" id="variantPanel">
-    <div class="ad-panel-head mb-1">
-        <h2 class="ad-panel-title">Options</h2>
+<div class="card adm-panel" id="variantPanel">
+    <div class="adm-panel-head mb-1">
+        <h2 class="adm-panel-title">Options</h2>
     </div>
-    <p class="ad-panel-note mt-0 mb-3" id="variantIntro">Sell this product in sizes or grades, each with its own price and stock. Leave every option unticked for one price.</p>
+    <p class="adm-panel-note mt-0 mb-3" id="variantIntro">Sell this product in sizes or grades, each with its own price and stock. Leave every option unticked for one price.</p>
 
     @if ($variantErrors->isNotEmpty())
         <div class="alert alert-danger py-2 mb-3" role="alert">
@@ -32,12 +32,12 @@
         </div>
     @endif
 
-    <p class="ad-panel-note mb-0" id="variantNone" hidden></p>
-    <div class="ad-variant-groups" id="variantGroups"></div>
+    <p class="adm-panel-note mb-0" id="variantNone" hidden></p>
+    <div class="adm-variant-groups" id="variantGroups"></div>
 
     <div id="variantTableWrap" hidden>
-        <div class="ad-variant-bulk" role="group" aria-label="Fill many rows at once">
-            <label class="ad-variant-bulk-for">
+        <div class="adm-variant-bulk" role="group" aria-label="Fill many rows at once">
+            <label class="adm-variant-bulk-for">
                 <span>Fill</span>
                 <select class="form-select form-select-sm" id="variantBulkRows" aria-label="Rows to fill"></select>
             </label>
@@ -49,7 +49,7 @@
         <p class="form-text mt-0 mb-2" id="variantBulkHelp" aria-live="polite">Empty boxes are left as they are.</p>
 
         <div class="table-responsive">
-            <table class="table ad-table ad-variant-table mb-0">
+            <table class="table adm-table adm-variant-table mb-0">
                 <thead>
                     <tr>
                         <th scope="col">Option</th>

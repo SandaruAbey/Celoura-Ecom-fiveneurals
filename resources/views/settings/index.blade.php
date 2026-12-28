@@ -6,15 +6,15 @@
 @endpush
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Settings</h1>
-                <p class="ad-page-sub">Configure system branding, side menu colors, and authentication options.</p>
+                <h1 class="adm-page-title">Settings</h1>
+                <p class="adm-page-sub">Configure system branding, side menu colors, and authentication options.</p>
             </div>
         </header>
 
-        <div class="card ad-panel p-0 overflow-hidden">
+        <div class="card adm-panel p-0 overflow-hidden">
             <div class="bs-stepper wizard-vertical vertical wizard-vertical-icons-example">
             <div class="bs-stepper-header">
                 <div class="step" data-target="#general-settings">
@@ -131,7 +131,7 @@
                 }
             }
 
-            document.querySelectorAll('.ad-color-swatch').forEach(function (swatch) {
+            document.querySelectorAll('.adm-color-swatch').forEach(function (swatch) {
                 const target = document.getElementById(swatch.dataset.syncTarget);
                 if (!target) return;
 

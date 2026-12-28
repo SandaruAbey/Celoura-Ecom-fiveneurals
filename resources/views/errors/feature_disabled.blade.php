@@ -3,9 +3,9 @@
 @endpush
 
 <x-app-layout>
-    <div class="ad-page">
-        <div class="card ad-panel text-center py-5">
-            <div class="ad-empty">
+    <div class="adm-page">
+        <div class="card adm-panel text-center py-5">
+            <div class="adm-empty">
                 <i class="bx bx-lock-alt" aria-hidden="true" style="font-size: 40px; color: var(--ad-accent, #F26B1D);"></i>
                 <h1 class="h4 fw-semibold mt-2 mb-1">{{ $featureName }} is disabled</h1>
                 <p class="text-muted mb-3" style="max-width: 460px;">

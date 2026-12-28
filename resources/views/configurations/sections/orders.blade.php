@@ -1,9 +1,9 @@
-<form class="ad-settings-body" method="POST" action="{{ route('configurations.threshold.update') }}" id="adEditForm" novalidate data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}">
+<form class="adm-settings-body" method="POST" action="{{ route('configurations.threshold.update') }}" id="adEditForm" novalidate data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}">
     @csrf
     @method('PUT')
-    <section class="card ad-panel">
-        <h2 class="ad-panel-title mb-1">Order minimum</h2>
-        <p class="ad-panel-note mt-0 mb-4">Customers cannot check out below this amount, before delivery. Useful when shipping abroad costs more than small orders earn.</p>
+    <section class="card adm-panel">
+        <h2 class="adm-panel-title mb-1">Order minimum</h2>
+        <p class="adm-panel-note mt-0 mb-4">Customers cannot check out below this amount, before delivery. Useful when shipping abroad costs more than small orders earn.</p>
         <label class="form-label" for="cfg_minimum_spent">Minimum order</label>
         <div class="input-group @error('minimum_spent') has-validation @enderror" style="max-width: 320px">
             <span class="input-group-text">{{ $base->code }}</span>

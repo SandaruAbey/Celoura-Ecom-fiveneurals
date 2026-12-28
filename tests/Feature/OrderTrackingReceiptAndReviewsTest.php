@@ -201,7 +201,7 @@ class OrderTrackingReceiptAndReviewsTest extends TestCase
         $data = ['product_id' => $this->product->id, 'rating' => 3, 'comment' => 'My first review'];
         $this->actingAs($this->customer)->post(route('reviews.store'), $data)->assertSessionHas('success');
         $this->get(route('product.show', $this->product))->assertOk()
-            ->assertSee('ad-toast is-ok')->assertSee('Your rating &amp; comment have been posted.', false)
+            ->assertSee('adm-toast is-ok')->assertSee('Your rating &amp; comment have been posted.', false)
             ->assertDontSee('toast-header');
         $review = Review::sole();
 

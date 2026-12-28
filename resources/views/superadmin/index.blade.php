@@ -18,11 +18,11 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h1 class="ad-page-title">Platform Control</h1>
+                    <h1 class="adm-page-title">Platform Control</h1>
                     <span class="badge {{ $statusBadges[$plan->payment_status] ?? 'bg-secondary' }}">
                         {{ $paymentStatuses[$plan->payment_status] ?? ucfirst($plan->payment_status) }}
                     </span>
@@ -30,12 +30,12 @@
                         <span class="badge bg-danger">System Suspended</span>
                     @endif
                 </div>
-                <p class="ad-page-sub">
+                <p class="adm-page-sub">
                     Super Admin console for <strong>{{ brand()->siteName() }}</strong> · Plan: <strong>{{ $plan->plan_name }}</strong>
                     · Active cycle: {{ $usage['cycle_start']->format('j M Y') }} – {{ $usage['cycle_end']->format('j M Y') }}
                 </p>
             </div>
-            <div class="ad-page-actions">
+            <div class="adm-page-actions">
                 @if ($tab === 'payments')
                     <a class="btn btn-secondary" href="{{ route('superadmin.payments.export') }}">
                         <i class="bx bx-download me-1" aria-hidden="true"></i>Export Payments CSV
@@ -45,22 +45,22 @@
         </header>
 
         {{-- Navigation Tabs --}}
-        <nav class="ad-tabs" aria-label="Super Admin sections">
+        <nav class="adm-tabs" aria-label="Super Admin sections">
             <a href="{{ $tabUrl('plan') }}" @class(['is-active' => $tab === 'plan']) @if ($tab === 'plan') aria-current="page" @endif>
                 <i class="bx bx-sliders me-1" aria-hidden="true"></i>Plan &amp; Quotas
             </a>
             <a href="{{ $tabUrl('features') }}" @class(['is-active' => $tab === 'features']) @if ($tab === 'features') aria-current="page" @endif>
                 <i class="bx bx-toggle-right me-1" aria-hidden="true"></i>System Features
-                <span class="ad-tab-count">{{ $enabledCount }}/{{ $totalFeatures }}</span>
+                <span class="adm-tab-count">{{ $enabledCount }}/{{ $totalFeatures }}</span>
             </a>
             <a href="{{ $tabUrl('payments') }}" @class(['is-active' => $tab === 'payments']) @if ($tab === 'payments') aria-current="page" @endif>
                 <i class="bx bx-credit-card me-1" aria-hidden="true"></i>Client Payments
-                <span class="ad-tab-count">{{ number_format($payments->total()) }}</span>
+                <span class="adm-tab-count">{{ number_format($payments->total()) }}</span>
             </a>
         </nav>
 
         {{-- Live Usage KPI Row --}}
-        <section class="ad-kpis" aria-label="Plan usage summary">
+        <section class="adm-kpis" aria-label="Plan usage summary">
             @php
                 $usageCards = [
                     [
@@ -103,13 +103,13 @@
             @endphp
 
             @foreach ($usageCards as $card)
-                <article class="ad-kpi-card">
-                    <div class="ad-kpi-top">
-                        <div class="ad-kpi-title-wrap">
-                            <span class="ad-kpi-icon-box" style="background: {{ $card['bg'] }}; color: {{ $card['color'] }};">
+                <article class="adm-kpi-card">
+                    <div class="adm-kpi-top">
+                        <div class="adm-kpi-title-wrap">
+                            <span class="adm-kpi-icon-box" style="background: {{ $card['bg'] }}; color: {{ $card['color'] }};">
                                 <i class="bx {{ $card['icon'] }}" aria-hidden="true"></i>
                             </span>
-                            <span class="ad-kpi-title">{{ $card['title'] }}</span>
+                            <span class="adm-kpi-title">{{ $card['title'] }}</span>
                         </div>
                         @if ($card['pct'] !== null)
                             <span class="badge {{ $card['pct'] >= 90 ? 'bg-danger' : ($card['pct'] >= 75 ? 'bg-warning' : 'bg-light text-dark') }}">
@@ -117,13 +117,13 @@
                             </span>
                         @endif
                     </div>
-                    <div class="ad-kpi-stat">
-                        <span class="ad-kpi-value">
+                    <div class="adm-kpi-stat">
+                        <span class="adm-kpi-value">
                             {{ number_format($card['used']) }}
                             <span class="text-muted fw-normal" style="font-size: 16px;">/ {{ $card['limit'] !== null ? number_format($card['limit']) : '∞' }}</span>
                         </span>
-                        <div class="ad-quota-track mt-2" aria-hidden="true">
-                            <span class="ad-quota-fill {{ ($card['pct'] ?? 0) >= 90 ? 'is-danger' : '' }}"
+                        <div class="adm-quota-track mt-2" aria-hidden="true">
+                            <span class="adm-quota-fill {{ ($card['pct'] ?? 0) >= 90 ? 'is-danger' : '' }}"
                                 style="width: {{ $card['pct'] !== null ? $card['pct'] : 0 }}%; background-color: {{ ($card['pct'] ?? 0) >= 90 ? '#DC2626' : $card['color'] }};"></span>
                         </div>
                     </div>
@@ -133,12 +133,12 @@
 
         {{-- TAB 1: PLAN, CYCLE DATES & QUOTAS --}}
         @if ($tab === 'plan')
-            <form method="POST" action="{{ route('superadmin.plan.update') }}" class="ad-form-grid">
+            <form method="POST" action="{{ route('superadmin.plan.update') }}" class="adm-form-grid">
                 @csrf
-                <div class="ad-form-main">
-                    <section class="card ad-panel">
-                        <h2 class="ad-panel-title mb-1">Price Plan &amp; Billing Cycle Dates</h2>
-                        <p class="ad-panel-note mt-0 mb-4">Define the client's active plan and the start/end dates used to calculate monthly user &amp; product quotas.</p>
+                <div class="adm-form-main">
+                    <section class="card adm-panel">
+                        <h2 class="adm-panel-title mb-1">Price Plan &amp; Billing Cycle Dates</h2>
+                        <p class="adm-panel-note mt-0 mb-4">Define the client's active plan and the start/end dates used to calculate monthly user &amp; product quotas.</p>
 
                         <div class="row g-3">
                             <div class="col-md-5">
@@ -178,9 +178,9 @@
                         </div>
                     </section>
 
-                    <section class="card ad-panel">
-                        <h2 class="ad-panel-title mb-1">User &amp; Product Quota Limits</h2>
-                        <p class="ad-panel-note mt-0 mb-4">Leave any field blank for unlimited. Monthly limits count records created between the Cycle Start and End Dates above.</p>
+                    <section class="card adm-panel">
+                        <h2 class="adm-panel-title mb-1">User &amp; Product Quota Limits</h2>
+                        <p class="adm-panel-note mt-0 mb-4">Leave any field blank for unlimited. Monthly limits count records created between the Cycle Start and End Dates above.</p>
 
                         <div class="row g-3">
                             <div class="col-md-6">
@@ -216,10 +216,10 @@
                     </section>
                 </div>
 
-                <div class="ad-form-side">
-                    <section class="card ad-panel">
-                        <h2 class="ad-panel-title mb-2">System Access Control</h2>
-                        <p class="ad-panel-note mt-0 mb-3">Suspend client access if their subscription expires or payment is overdue. Super Admin accounts always retain access.</p>
+                <div class="adm-form-side">
+                    <section class="card adm-panel">
+                        <h2 class="adm-panel-title mb-2">System Access Control</h2>
+                        <p class="adm-panel-note mt-0 mb-3">Suspend client access if their subscription expires or payment is overdue. Super Admin accounts always retain access.</p>
 
                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" id="is_suspended" name="is_suspended" value="1"
@@ -238,9 +238,9 @@
                         </button>
                     </section>
 
-                    <section class="card ad-panel">
-                        <h2 class="ad-panel-title mb-2">Subscription Summary</h2>
-                        <dl class="ad-order-facts mb-0">
+                    <section class="card adm-panel">
+                        <h2 class="adm-panel-title mb-2">Subscription Summary</h2>
+                        <dl class="adm-order-facts mb-0">
                             <div><dt>Plan</dt><dd>{{ $plan->plan_name }}</dd></div>
                             <div><dt>Price</dt><dd>{{ $money($plan->plan_price) }} / {{ $plan->billing_cycle }}</dd></div>
                             <div><dt>Payment status</dt><dd><span class="badge {{ $statusBadges[$plan->payment_status] ?? 'bg-secondary' }}">{{ $paymentStatuses[$plan->payment_status] ?? ucfirst($plan->payment_status) }}</span></dd></div>
@@ -256,11 +256,11 @@
         @if ($tab === 'features')
             <form method="POST" action="{{ route('superadmin.features.update') }}">
                 @csrf
-                <section class="card ad-panel">
-                    <div class="ad-panel-head mb-3">
+                <section class="card adm-panel">
+                    <div class="adm-panel-head mb-3">
                         <div>
-                            <h2 class="ad-panel-title">System Feature Toggles</h2>
-                            <p class="ad-panel-note mt-1 mb-0">Enable or disable modules for client admins &amp; staff. Disabled modules are hidden from client navigation and blocked at the route level. Super Admin retains full access.</p>
+                            <h2 class="adm-panel-title">System Feature Toggles</h2>
+                            <p class="adm-panel-note mt-1 mb-0">Enable or disable modules for client admins &amp; staff. Disabled modules are hidden from client navigation and blocked at the route level. Super Admin retains full access.</p>
                         </div>
                         <div class="d-flex gap-2 flex-wrap">
                             <button type="submit" name="enable_all" value="1" class="btn btn-secondary">
@@ -275,18 +275,18 @@
                     @foreach ($groupedFeatures as $groupName => $items)
                         <div class="mb-4">
                             <h3 class="text-uppercase text-muted fw-semibold mb-3" style="font-size: 11.5px; letter-spacing: 0.06em;">{{ $groupName }}</h3>
-                            <div class="ad-feature-grid">
+                            <div class="adm-feature-grid">
                                 @foreach ($items as $key => $meta)
                                     @php $enabled = $featureFlags[$key] ?? true; @endphp
-                                    <label class="ad-feature-card {{ $enabled ? 'is-enabled' : 'is-disabled' }}" for="feat_{{ $key }}">
-                                        <div class="ad-feature-head">
-                                            <span class="ad-feature-icon"><i class="bx {{ $meta['icon'] }}" aria-hidden="true"></i></span>
+                                    <label class="adm-feature-card {{ $enabled ? 'is-enabled' : 'is-disabled' }}" for="feat_{{ $key }}">
+                                        <div class="adm-feature-head">
+                                            <span class="adm-feature-icon"><i class="bx {{ $meta['icon'] }}" aria-hidden="true"></i></span>
                                             <div class="form-check form-switch m-0">
                                                 <input class="form-check-input" type="checkbox" role="switch" id="feat_{{ $key }}" name="features[{{ $key }}]" value="1" @checked($enabled)>
                                             </div>
                                         </div>
-                                        <div class="ad-feature-title">{{ $meta['label'] }}</div>
-                                        <div class="ad-feature-desc">{{ $meta['description'] }}</div>
+                                        <div class="adm-feature-title">{{ $meta['label'] }}</div>
+                                        <div class="adm-feature-desc">{{ $meta['description'] }}</div>
                                     </label>
                                 @endforeach
                             </div>
@@ -304,21 +304,21 @@
                                 <i class="bx bx-bot me-1" aria-hidden="true"></i>Open MCP Console
                             </a>
                         </div>
-                        <div class="ad-feature-grid">
+                        <div class="adm-feature-grid">
                             @foreach ($mcpScopeDefinitions as $scopeKey => $scopeMeta)
                                 @php
                                     $allowed = $superMcpScopes[$scopeKey] ?? true;
                                     $clientOn = $clientMcpScopes[$scopeKey] ?? true;
                                 @endphp
-                                <label class="ad-feature-card {{ $allowed ? 'is-enabled' : 'is-disabled' }}" for="mcp_scope_{{ $scopeKey }}">
-                                    <div class="ad-feature-head">
-                                        <span class="ad-feature-icon"><i class="bx {{ $scopeMeta['icon'] }}" aria-hidden="true"></i></span>
+                                <label class="adm-feature-card {{ $allowed ? 'is-enabled' : 'is-disabled' }}" for="mcp_scope_{{ $scopeKey }}">
+                                    <div class="adm-feature-head">
+                                        <span class="adm-feature-icon"><i class="bx {{ $scopeMeta['icon'] }}" aria-hidden="true"></i></span>
                                         <div class="form-check form-switch m-0">
                                             <input class="form-check-input" type="checkbox" role="switch" id="mcp_scope_{{ $scopeKey }}" name="mcp_allowed_scopes[{{ $scopeKey }}]" value="1" @checked($allowed)>
                                         </div>
                                     </div>
-                                    <div class="ad-feature-title">{{ $scopeMeta['label'] }}</div>
-                                    <div class="ad-feature-desc">{{ $scopeMeta['description'] }}</div>
+                                    <div class="adm-feature-title">{{ $scopeMeta['label'] }}</div>
+                                    <div class="adm-feature-desc">{{ $scopeMeta['description'] }}</div>
                                     <div class="mt-1" style="font-size: 11.5px; color: #71717A;">
                                         Client toggle: <strong>{{ $clientOn ? 'Enabled' : 'Disabled' }}</strong> · Tools: <code>{{ implode(', ', $scopeMeta['tools']) }}</code>
                                     </div>
@@ -338,12 +338,12 @@
 
         {{-- TAB 3: CLIENT SYSTEM PAYMENTS --}}
         @if ($tab === 'payments')
-            <div class="ad-form-grid">
-                <div class="ad-form-main">
+            <div class="adm-form-grid">
+                <div class="adm-form-main">
                     {{-- Record a new client payment --}}
-                    <section class="card ad-panel">
-                        <h2 class="ad-panel-title mb-1">Record Client Payment</h2>
-                        <p class="ad-panel-note mt-0 mb-3">Log a subscription payment from the client and optionally advance the active billing cycle dates.</p>
+                    <section class="card adm-panel">
+                        <h2 class="adm-panel-title mb-1">Record Client Payment</h2>
+                        <p class="adm-panel-note mt-0 mb-3">Log a subscription payment from the client and optionally advance the active billing cycle dates.</p>
 
                         <form method="POST" action="{{ route('superadmin.payments.store') }}">
                             @csrf
@@ -411,17 +411,17 @@
                     </section>
 
                     {{-- Payment History Table --}}
-                    <section class="card ad-panel">
-                        <div class="ad-panel-head mb-3">
+                    <section class="card adm-panel">
+                        <div class="adm-panel-head mb-3">
                             <div>
-                                <h2 class="ad-panel-title">Payment History</h2>
-                                <p class="ad-panel-note mt-1 mb-0">Total paid collected: <strong>{{ $money($totalCollected) }}</strong></p>
+                                <h2 class="adm-panel-title">Payment History</h2>
+                                <p class="adm-panel-note mt-1 mb-0">Total paid collected: <strong>{{ $money($totalCollected) }}</strong></p>
                             </div>
                         </div>
 
                         @if ($payments->isNotEmpty())
                             <div class="table-responsive">
-                                <table class="table ad-table align-middle mb-0">
+                                <table class="table adm-table align-middle mb-0">
                                     <thead>
                                         <tr>
                                             <th>Paid Date</th>
@@ -446,16 +446,16 @@
                                                 <td>
                                                     <div class="fw-medium">{{ $p->payment_method ?: '—' }}</div>
                                                     @if ($p->reference)
-                                                        <div class="ad-product-meta">{{ $p->reference }}</div>
+                                                        <div class="adm-product-meta">{{ $p->reference }}</div>
                                                     @endif
                                                     @if ($p->notes)
-                                                        <div class="ad-product-meta">{{ $p->notes }}</div>
+                                                        <div class="adm-product-meta">{{ $p->notes }}</div>
                                                     @endif
                                                 </td>
                                                 <td>
                                                     <span class="badge {{ $statusBadges[$p->status] ?? 'bg-secondary' }}">{{ ucfirst($p->status) }}</span>
                                                 </td>
-                                                <td class="text-end text-nowrap ad-num fw-semibold">{{ $p->currency_code }} {{ number_format((float) $p->amount, 2) }}</td>
+                                                <td class="text-end text-nowrap adm-num fw-semibold">{{ $p->currency_code }} {{ number_format((float) $p->amount, 2) }}</td>
                                                 <td class="text-end">
                                                     <form method="POST" action="{{ route('superadmin.payments.delete', $p->id) }}" onsubmit="return confirm('Remove this payment record?');" class="d-inline">
                                                         @csrf
@@ -472,12 +472,12 @@
                             </div>
 
                             @if ($payments->hasPages())
-                                <div class="ad-pager">
+                                <div class="adm-pager">
                                     {{ $payments->links('pagination::bootstrap-5') }}
                                 </div>
                             @endif
                         @else
-                            <div class="ad-empty">
+                            <div class="adm-empty">
                                 <i class="bx bx-receipt" aria-hidden="true"></i>
                                 <p>No client payments recorded yet.</p>
                             </div>
@@ -485,10 +485,10 @@
                     </section>
                 </div>
 
-                <div class="ad-form-side">
-                    <section class="card ad-panel">
-                        <h2 class="ad-panel-title mb-1">Client Payment Status</h2>
-                        <p class="ad-panel-note mt-0 mb-3">Update the client's current billing state and next due date.</p>
+                <div class="adm-form-side">
+                    <section class="card adm-panel">
+                        <h2 class="adm-panel-title mb-1">Client Payment Status</h2>
+                        <p class="adm-panel-note mt-0 mb-3">Update the client's current billing state and next due date.</p>
 
                         <form method="POST" action="{{ route('superadmin.payment-status.update') }}">
                             @csrf

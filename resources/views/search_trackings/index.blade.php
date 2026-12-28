@@ -17,14 +17,14 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Search Terms</h1>
-                <p class="ad-page-sub">What customers search for on the store, and what they could not find.</p>
+                <h1 class="adm-page-title">Search Terms</h1>
+                <p class="adm-page-sub">What customers search for on the store, and what they could not find.</p>
             </div>
             @if ($everSearched)
-                <div class="ad-page-actions">
+                <div class="adm-page-actions">
                     <a class="btn btn-secondary" href="{{ route('search-terms.export', array_filter(['period' => $period, 'tab' => $tab, 'search' => $search])) }}">
                         <i class="bx bx-download me-1" aria-hidden="true"></i>Export CSV
                     </a>
@@ -32,14 +32,14 @@
             @endif
         </header>
 
-        <nav class="ad-segment" aria-label="Period shown">
+        <nav class="adm-segment" aria-label="Period shown">
             @foreach (\App\Services\DashboardReport::PERIODS as $key => $label)
                 <a href="{{ $link(['period' => $key]) }}" @class(['is-active' => (string) $key === $period])
                     @if ((string) $key === $period) aria-current="true" @endif>{{ $label }}</a>
             @endforeach
         </nav>
 
-        <section class="ad-kpis" aria-label="Search figures for the last {{ $periodLabel }}">
+        <section class="adm-kpis" aria-label="Search figures for the last {{ $periodLabel }}">
             @foreach ($cards as $card)
                 @php
                     $metric = $card['metric'];
@@ -48,14 +48,14 @@
                     $direction = $change === null || (float) $change === 0.0 ? 'flat' : ($change > 0 ? 'up' : 'down');
                     $tone = $direction === 'flat' ? 'is-flat' : ($direction === $card['good'] ? 'is-up' : 'is-down');
                 @endphp
-                <div class="ad-kpi">
-                    <p class="ad-kpi-label">{{ $card['label'] }}</p>
-                    <p class="ad-kpi-value">{{ $card['display'] }}</p>
-                    <p class="ad-kpi-delta">
+                <div class="adm-kpi">
+                    <p class="adm-kpi-label">{{ $card['label'] }}</p>
+                    <p class="adm-kpi-value">{{ $card['display'] }}</p>
+                    <p class="adm-kpi-delta">
                         @if ($change === null)
-                            <span class="ad-delta is-flat">{{ $metric['value'] > 0 ? 'New' : 'No searches' }}</span>
+                            <span class="adm-delta is-flat">{{ $metric['value'] > 0 ? 'New' : 'No searches' }}</span>
                         @else
-                            <span class="ad-delta {{ $tone }}">
+                            <span class="adm-delta {{ $tone }}">
                                 @if ($direction === 'up')
                                     <i class="bx bx-up-arrow-alt" aria-hidden="true"></i><span class="visually-hidden">Up </span>
                                 @elseif ($direction === 'down')
@@ -64,44 +64,44 @@
                                 {{ abs($change) }}{{ $points ? ' pts' : '%' }}
                             </span>
                         @endif
-                        <span class="ad-kpi-compare">vs previous {{ $periodLabel }}</span>
+                        <span class="adm-kpi-compare">vs previous {{ $periodLabel }}</span>
                     </p>
                 </div>
             @endforeach
         </section>
 
-        <nav class="ad-tabs mt-4" aria-label="Search report">
+        <nav class="adm-tabs mt-4" aria-label="Search report">
             @foreach (\App\Http\Controllers\SearchTrackingController::TABS as $key => $label)
                 <a href="{{ $link(['tab' => $key]) }}" @class(['is-active' => $tab === $key]) @if ($tab === $key) aria-current="page" @endif>
-                    {{ $label }} <span class="ad-tab-count">{{ number_format($tabCounts[$key]) }}</span>
+                    {{ $label }} <span class="adm-tab-count">{{ number_format($tabCounts[$key]) }}</span>
                 </a>
             @endforeach
         </nav>
 
-        <section class="card ad-panel" aria-label="{{ \App\Http\Controllers\SearchTrackingController::TABS[$tab] }}">
-            <form class="ad-toolbar" method="GET" action="{{ route('search-terms') }}" role="search">
+        <section class="card adm-panel" aria-label="{{ \App\Http\Controllers\SearchTrackingController::TABS[$tab] }}">
+            <form class="adm-toolbar" method="GET" action="{{ route('search-terms') }}" role="search">
                 <input type="hidden" name="period" value="{{ $period }}">
                 <input type="hidden" name="tab" value="{{ $tab }}">
-                <div class="ad-search">
+                <div class="adm-search">
                     <label class="visually-hidden" for="termSearch">Find a search term</label>
                     <i class="bx bx-search" aria-hidden="true"></i>
                     <input class="form-control" type="search" id="termSearch" name="search" value="{{ $search }}" maxlength="100" placeholder="Find a search term">
                 </div>
                 <button class="btn btn-secondary" type="submit">Find</button>
                 @if ($search !== '')
-                    <a class="btn btn-link ad-clear" href="{{ $link(['search' => null]) }}">Clear</a>
+                    <a class="btn btn-link adm-clear" href="{{ $link(['search' => null]) }}">Clear</a>
                 @endif
             </form>
 
             @if ($rows->isNotEmpty())
                 <div class="table-responsive">
                     @if ($tab === 'recent')
-                        <table class="table ad-table ad-table-fit align-middle mb-0">
+                        <table class="table adm-table adm-table-fit align-middle mb-0">
                             <thead>
                                 <tr>
                                     <th scope="col">Searched for</th>
                                     <th scope="col" class="text-end">Results</th>
-                                    <th scope="col" class="ad-hide-sm">Customer</th>
+                                    <th scope="col" class="adm-hide-sm">Customer</th>
                                     <th scope="col" class="text-end">When</th>
                                 </tr>
                             </thead>
@@ -109,23 +109,23 @@
                                 @foreach ($rows as $row)
                                     <tr>
                                         <td class="text-break">
-                                            <a class="ad-product-name" href="{{ $storeSearch($row->search_term) }}" target="_blank" rel="noopener" title="See these results on the store">{{ $row->search_term }}</a>
-                                            <span class="ad-product-meta d-block ad-show-sm">{{ $row->user?->name ?? 'Guest' }}</span>
+                                            <a class="adm-product-name" href="{{ $storeSearch($row->search_term) }}" target="_blank" rel="noopener" title="See these results on the store">{{ $row->search_term }}</a>
+                                            <span class="adm-product-meta d-block adm-show-sm">{{ $row->user?->name ?? 'Guest' }}</span>
                                         </td>
-                                        <td class="text-end ad-num">
+                                        <td class="text-end adm-num">
                                             @if ($row->results_count === 0)
                                                 <span class="badge bg-warning">None</span>
                                             @else
                                                 {{ $row->results_count === null ? '—' : number_format($row->results_count) }}
                                             @endif
                                         </td>
-                                        <td class="ad-hide-sm">
+                                        <td class="adm-hide-sm">
                                             @if ($row->user && $row->user->hasRole('user'))
                                                 <a href="{{ route('customers.show', $row->user->id) }}">{{ $row->user->name }}</a>
                                             @elseif ($row->user)
                                                 {{ $row->user->name }}
                                             @else
-                                                <span class="ad-product-meta">Guest</span>
+                                                <span class="adm-product-meta">Guest</span>
                                             @endif
                                         </td>
                                         <td class="text-end text-nowrap">
@@ -136,18 +136,18 @@
                             </tbody>
                         </table>
                     @else
-                        <table class="table ad-table ad-table-fit align-middle mb-0">
+                        <table class="table adm-table adm-table-fit align-middle mb-0">
                             <thead>
                                 <tr>
                                     <th scope="col">Search term</th>
                                     <th scope="col" class="text-end">Searches</th>
-                                    <th scope="col" class="ad-hide-md">Share of searches</th>
+                                    <th scope="col" class="adm-hide-md">Share of searches</th>
                                     @if ($tab === 'none')
                                         <th scope="col" class="text-end">Store finds now</th>
                                     @else
-                                        <th scope="col" class="text-end ad-hide-sm">Results</th>
+                                        <th scope="col" class="text-end adm-hide-sm">Results</th>
                                     @endif
-                                    <th scope="col" class="text-end ad-hide-lg">Last searched</th>
+                                    <th scope="col" class="text-end adm-hide-lg">Last searched</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -156,13 +156,13 @@
                                     @php $share = $totalSearches > 0 ? $row->searches / $totalSearches * 100 : 0; @endphp
                                     <tr>
                                         <td class="text-break">
-                                            <a class="ad-product-name" href="{{ $storeSearch($row->label) }}" target="_blank" rel="noopener" title="See these results on the store">{{ $row->label }}</a>
+                                            <a class="adm-product-name" href="{{ $storeSearch($row->label) }}" target="_blank" rel="noopener" title="See these results on the store">{{ $row->label }}</a>
                                         </td>
-                                        <td class="text-end ad-num">{{ number_format($row->searches) }}</td>
-                                        <td class="ad-hide-md ad-share-cell">
-                                            <div class="ad-share">
-                                                <div class="ad-bar" aria-hidden="true"><span style="width: {{ max(2, round($row->searches / $most * 100, 1)) }}%"></span></div>
-                                                <span class="ad-bar-value">{{ $share < 1 && $share > 0 ? '<1' : round($share) }}%</span>
+                                        <td class="text-end adm-num">{{ number_format($row->searches) }}</td>
+                                        <td class="adm-hide-md adm-share-cell">
+                                            <div class="adm-share">
+                                                <div class="adm-bar" aria-hidden="true"><span style="width: {{ max(2, round($row->searches / $most * 100, 1)) }}%"></span></div>
+                                                <span class="adm-bar-value">{{ $share < 1 && $share > 0 ? '<1' : round($share) }}%</span>
                                             </div>
                                         </td>
                                         @if ($tab === 'none')
@@ -174,7 +174,7 @@
                                                 @endif
                                             </td>
                                         @else
-                                            <td class="text-end ad-num ad-hide-sm">
+                                            <td class="text-end adm-num adm-hide-sm">
                                                 @if ($row->last_results === 0)
                                                     <span class="badge bg-warning">None</span>
                                                 @else
@@ -182,7 +182,7 @@
                                                 @endif
                                             </td>
                                         @endif
-                                        <td class="text-end text-nowrap ad-hide-lg">
+                                        <td class="text-end text-nowrap adm-hide-lg">
                                             <time datetime="{{ $when($row->last_at)->toIso8601String() }}" title="{{ $when($row->last_at)->format('j M Y, g:i a') }}">{{ $when($row->last_at)->diffForHumans(short: true) }}</time>
                                         </td>
                                     </tr>
@@ -192,7 +192,7 @@
                     @endif
                 </div>
 
-                <p class="ad-panel-note mt-3 mb-0">
+                <p class="adm-panel-note mt-3 mb-0">
                     @if ($tab === 'none')
                         Terms that found nothing. Add the product, or use the customer's words in a product name or description, so the next search finds it.
                     @elseif ($tab === 'top')
@@ -202,21 +202,21 @@
                 </p>
 
                 @if ($rows->hasPages())
-                    <div class="ad-pager">{{ $rows->links() }}</div>
+                    <div class="adm-pager">{{ $rows->links() }}</div>
                 @endif
             @elseif ($search !== '')
-                <div class="ad-empty">
+                <div class="adm-empty">
                     <i class="bx bx-search-alt" aria-hidden="true"></i>
                     <p>No search terms match "{{ $search }}" in the last {{ $periodLabel }}.</p>
                     <a class="btn btn-secondary" href="{{ $link(['search' => null]) }}">Clear search</a>
                 </div>
             @elseif ($tab === 'none')
-                <div class="ad-empty">
+                <div class="adm-empty">
                     <i class="bx bx-check-circle" aria-hidden="true"></i>
                     <p>Every search in the last {{ $periodLabel }} found something.</p>
                 </div>
             @else
-                <div class="ad-empty">
+                <div class="adm-empty">
                     <i class="bx bx-search" aria-hidden="true"></i>
                     <p>No searches in the last {{ $periodLabel }}. They appear here when customers use the search box on the store.</p>
                 </div>

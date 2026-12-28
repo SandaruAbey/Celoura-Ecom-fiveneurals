@@ -10,17 +10,17 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <a class="ad-back" href="{{ route('configurations') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Configurations</a>
-                <h1 class="ad-page-title">Currencies</h1>
-                <p class="ad-page-sub">
+                <a class="adm-back" href="{{ route('configurations') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Configurations</a>
+                <h1 class="adm-page-title">Currencies</h1>
+                <p class="adm-page-sub">
                     Enter prices in {{ $base->code }}. Customers can shop in any currency that is on, with prices converted at your rate.
                 </p>
             </div>
             @can('create_configuration_management')
-                <div class="ad-page-actions">
+                <div class="adm-page-actions">
                     <a class="btn btn-primary" href="{{ route('currencies.create') }}">
                         <i class="bx bx-plus me-1" aria-hidden="true"></i>Add currency
                     </a>
@@ -28,68 +28,68 @@
             @endcan
         </header>
 
-        <section class="card ad-panel" aria-label="All currencies">
+        <section class="card adm-panel" aria-label="All currencies">
             <div class="table-responsive">
-                <table class="table ad-table ad-table-fit align-middle mb-0">
+                <table class="table adm-table adm-table-fit align-middle mb-0">
                     <thead>
                         <tr>
                             <th scope="col">Currency</th>
                             <th scope="col">Rate</th>
-                            <th scope="col" class="ad-hide-md">Example</th>
-                            <th scope="col" class="text-end ad-hide-sm">Orders</th>
-                            <th scope="col" class="ad-col-switch">On</th>
-                            <th scope="col" class="text-end ad-col-actions"><span class="visually-hidden">Actions</span></th>
+                            <th scope="col" class="adm-hide-md">Example</th>
+                            <th scope="col" class="text-end adm-hide-sm">Orders</th>
+                            <th scope="col" class="adm-col-switch">On</th>
+                            <th scope="col" class="text-end adm-col-actions"><span class="visually-hidden">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($currencies as $currency)
                             <tr>
                                 <td>
-                                    <div class="ad-product">
-                                        <span class="ad-currency-mark" aria-hidden="true">{{ $currency->symbol }}</span>
-                                        <div class="ad-product-info">
+                                    <div class="adm-product">
+                                        <span class="adm-currency-mark" aria-hidden="true">{{ $currency->symbol }}</span>
+                                        <div class="adm-product-info">
                                             <span class="d-flex flex-wrap align-items-center gap-2">
                                                 @if ($canEdit && ! $currency->is_base)
-                                                    <a class="ad-product-name" href="{{ route('currencies.edit', $currency->id) }}">{{ $currency->code }}</a>
+                                                    <a class="adm-product-name" href="{{ route('currencies.edit', $currency->id) }}">{{ $currency->code }}</a>
                                                 @else
-                                                    <span class="ad-product-name">{{ $currency->code }}</span>
+                                                    <span class="adm-product-name">{{ $currency->code }}</span>
                                                 @endif
                                                 @if ($currency->is_base)
                                                     <span class="badge bg-info">Base</span>
                                                 @endif
                                             </span>
-                                            <span class="ad-product-meta">{{ $currency->name }}</span>
+                                            <span class="adm-product-meta">{{ $currency->name }}</span>
                                         </div>
                                     </div>
                                 </td>
                                 <td class="text-nowrap">
                                     @if ($currency->is_base)
-                                        <span class="ad-product-meta">Prices are entered in this</span>
+                                        <span class="adm-product-meta">Prices are entered in this</span>
                                     @else
-                                        <span class="ad-num">{{ $currency->rateLabel() }}</span>
+                                        <span class="adm-num">{{ $currency->rateLabel() }}</span>
                                         @if ($currency->rate_updated_at)
-                                            <span class="ad-product-meta d-block {{ $currency->rate_updated_at->lt(now()->subDays(30)) ? 'text-warning-emphasis' : '' }}"
+                                            <span class="adm-product-meta d-block {{ $currency->rate_updated_at->lt(now()->subDays(30)) ? 'text-warning-emphasis' : '' }}"
                                                 title="{{ $currency->rate_updated_at->format('j M Y, g:i a') }}">Updated {{ $currency->rate_updated_at->diffForHumans() }}</span>
                                         @endif
                                     @endif
                                 </td>
-                                <td class="ad-hide-md text-nowrap">
+                                <td class="adm-hide-md text-nowrap">
                                     @if ($currency->is_base)
                                         {{ $currency->format($sample) }}
                                     @else
-                                        <span class="ad-product-meta">{{ $base->format($sample) }} →</span> {{ $currency->format($currency->convert($sample)) }}
+                                        <span class="adm-product-meta">{{ $base->format($sample) }} →</span> {{ $currency->format($currency->convert($sample)) }}
                                     @endif
                                 </td>
-                                <td class="text-end ad-num ad-hide-sm">{{ number_format($orderCounts[$currency->code] ?? 0) }}</td>
+                                <td class="text-end adm-num adm-hide-sm">{{ number_format($orderCounts[$currency->code] ?? 0) }}</td>
                                 <td>
                                     @if ($currency->is_base)
                                         <span class="badge bg-success" title="The base currency is always on">Always</span>
                                     @elseif ($canEdit)
                                         <form method="POST" action="{{ route('currencies.status-update', $currency->id) }}">
                                             @csrf
-                                            <button class="ad-switch" type="submit" role="switch" aria-checked="{{ $currency->is_active ? 'true' : 'false' }}"
+                                            <button class="adm-switch" type="submit" role="switch" aria-checked="{{ $currency->is_active ? 'true' : 'false' }}"
                                                 aria-label="Let customers shop in {{ $currency->code }}" title="{{ $currency->is_active ? 'Switch off' : 'Switch on' }}">
-                                                <span class="ad-switch-track"></span>
+                                                <span class="adm-switch-track"></span>
                                             </button>
                                         </form>
                                     @else
@@ -118,12 +118,12 @@
 
             {{ $currencies->links('pagination::bootstrap-5') }}
             @if ($currencies->total() === 1)
-                <div class="ad-empty ad-empty-sm">
+                <div class="adm-empty adm-empty-sm">
                     <i class="bx bx-dollar-circle" aria-hidden="true"></i>
                     <p>Only {{ $base->code }} so far. Add a currency, such as USD, to let customers abroad shop in it.</p>
                 </div>
             @endif
-            <p class="ad-panel-note mt-3 mb-0">Changing a rate changes prices on the store straight away. Orders already placed keep the rate they were placed at.</p>
+            <p class="adm-panel-note mt-3 mb-0">Changing a rate changes prices on the store straight away. Orders already placed keep the rate they were placed at.</p>
         </section>
     </div>
 

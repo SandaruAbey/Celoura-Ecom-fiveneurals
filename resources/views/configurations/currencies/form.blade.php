@@ -6,7 +6,7 @@
     $choices = collect($names)->except($taken)->sortKeys();
 @endphp
 
-<form class="ad-form-grid" method="POST" novalidate id="adEditForm"
+<form class="adm-form-grid" method="POST" novalidate id="adEditForm"
     data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}" data-ad-save-label="{{ $currency ? 'Save changes' : 'Add currency' }}"
     action="{{ $currency ? route('currencies.update', $currency->id) : route('currencies.store') }}">
     @csrf
@@ -14,7 +14,7 @@
         @method('PUT')
     @endif
 
-    <div class="card ad-panel">
+    <div class="card adm-panel">
         <div class="row g-4">
             <div class="col-sm-8">
                 <label class="form-label" for="currencyCode">Currency <span class="starRequired" aria-hidden="true">*</span></label>
@@ -69,9 +69,9 @@
             <div class="col-12">
                 <fieldset>
                     <legend class="form-label mb-2">Rounding</legend>
-                    <div class="ad-choice-row">
+                    <div class="adm-choice-row">
                         @foreach (\App\Models\Currency::ROUNDING as $value => $label)
-                            <label class="ad-variant-chip">
+                            <label class="adm-variant-chip">
                                 <input type="radio" name="rounding" value="{{ $value }}" @checked(old('rounding', $currency?->rounding ?? 'ninety_nine') === $value)>
                                 {{ $label }}
                             </label>
@@ -83,14 +83,14 @@
         </div>
     </div>
 
-    <div class="ad-form-side">
-        <div class="card ad-panel" aria-live="polite">
-            <h2 class="ad-panel-title mb-3">How prices will look</h2>
-            <dl class="ad-order-facts" id="ratePreview"></dl>
-            <p class="ad-panel-note mt-3 mb-0" id="ratePreviewEmpty">Enter a rate to see examples.</p>
+    <div class="adm-form-side">
+        <div class="card adm-panel" aria-live="polite">
+            <h2 class="adm-panel-title mb-3">How prices will look</h2>
+            <dl class="adm-order-facts" id="ratePreview"></dl>
+            <p class="adm-panel-note mt-3 mb-0" id="ratePreviewEmpty">Enter a rate to see examples.</p>
         </div>
 
-        <div class="card ad-panel">
+        <div class="card adm-panel">
             <input type="hidden" name="is_active" value="0">
             <div class="form-check form-switch mb-1">
                 <input class="form-check-input" type="checkbox" role="switch" id="currencyActive" name="is_active" value="1" aria-describedby="currencyActiveHelp" @checked($active)>
@@ -100,7 +100,7 @@
         </div>
     </div>
 
-    <div class="ad-form-actions">
+    <div class="adm-form-actions">
         <a class="btn btn-secondary" href="{{ route('currencies') }}">Cancel</a>
         <button class="btn btn-primary" type="submit">{{ $currency ? 'Save changes' : 'Add currency' }}</button>
     </div>

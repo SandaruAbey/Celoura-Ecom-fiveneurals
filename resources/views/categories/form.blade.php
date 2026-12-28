@@ -5,12 +5,12 @@
     $aiUrl = $category ? null : config('services.ai_chat.url');
 @endphp
 
-<form class="ad-form-grid" method="POST" enctype="multipart/form-data" novalidate id="adEditForm"
+<form class="adm-form-grid" method="POST" enctype="multipart/form-data" novalidate id="adEditForm"
     data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}" data-ad-save-label="{{ $category ? 'Save changes' : 'Add category' }}"
     action="{{ $category ? route('categories.update', $category->id) : route('categories.store') }}">
     @csrf
 
-    <div class="card ad-panel">
+    <div class="card adm-panel">
         <div class="mb-4">
             <label class="form-label" for="categoryName">Name <span class="starRequired" aria-hidden="true">*</span></label>
             <input class="form-control @error('name') is-invalid @enderror" type="text" id="categoryName" name="name" value="{{ old('name', $category->name ?? '') }}"
@@ -56,12 +56,12 @@
         </div>
     </div>
 
-    <div class="ad-form-side">
+    <div class="adm-form-side">
         @php
             $iconOptions = \App\Support\CategoryIcons::all();
             $selectedIconClass = old('icon_class', $category->icon_class ?? '');
         @endphp
-        <div class="card ad-panel">
+        <div class="card adm-panel">
             <label class="form-label d-flex align-items-center justify-content-between mb-2">
                 <span>Category Icon</span>
                 @if ($selectedIconClass)
@@ -92,15 +92,15 @@
             @enderror
         </div>
 
-        <div class="card ad-panel">
+        <div class="card adm-panel">
             <x-admin-image-field id="categoryIcon" name="icon" label="Custom Icon Image (Optional)" :current="($category->icon ?? null) ? asset('storage/icons/'.$category->icon) : null" remove-name="remove_icon" />
 
             @if ($aiUrl)
-                <div class="ad-ai-note mt-3" id="aiHint" hidden>
+                <div class="adm-ai-note mt-3" id="aiHint" hidden>
                     <i class="bx bx-bot" aria-hidden="true"></i>
                     <span>Add an image and AI will suggest the details.</span>
                 </div>
-                <div class="ad-ai-note mt-3" id="aiLoading" role="status" hidden>
+                <div class="adm-ai-note mt-3" id="aiLoading" role="status" hidden>
                     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
                     <span>Looking at the image...</span>
                 </div>
@@ -108,17 +108,17 @@
         </div>
 
         @if ($aiUrl)
-            <div class="card ad-panel" id="aiSuggestions" hidden>
-                <div class="ad-panel-head">
-                    <h2 class="ad-panel-title">AI suggestions</h2>
+            <div class="card adm-panel" id="aiSuggestions" hidden>
+                <div class="adm-panel-head">
+                    <h2 class="adm-panel-title">AI suggestions</h2>
                     <button class="btn-close" type="button" id="aiDismiss" aria-label="Dismiss suggestions"></button>
                 </div>
-                <dl class="ad-ai-list" id="aiSuggestionList"></dl>
+                <dl class="adm-ai-list" id="aiSuggestionList"></dl>
                 <button class="btn btn-secondary w-100" type="button" id="aiApply">Use these details</button>
             </div>
         @endif
 
-        <div class="card ad-panel">
+        <div class="card adm-panel">
             <input type="hidden" name="is_active" value="0">
             <div class="form-check form-switch mb-1">
                 <input class="form-check-input" type="checkbox" role="switch" id="categoryActive" name="is_active" value="1" aria-describedby="categoryActiveHelp" @checked($active)>
@@ -128,7 +128,7 @@
         </div>
     </div>
 
-    <div class="ad-form-actions">
+    <div class="adm-form-actions">
         <a class="btn btn-secondary" href="{{ route('categories') }}">Cancel</a>
         <button class="btn btn-primary" type="submit">{{ $category ? 'Save changes' : 'Add category' }}</button>
     </div>

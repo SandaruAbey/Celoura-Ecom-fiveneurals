@@ -9,13 +9,13 @@
 
 <x-app-layout>
 
-    <div class="ad-page">
-        <header class="ad-page-head">
+    <div class="adm-page">
+        <header class="adm-page-head">
             <div>
-                <h1 class="ad-page-title">Sales Platforms</h1>
-                <p class="ad-page-sub">Configure external online marketplaces (such as Amazon, Daraz, eBay) where you also sell your products.</p>
+                <h1 class="adm-page-title">Sales Platforms</h1>
+                <p class="adm-page-sub">Configure external online marketplaces (such as Amazon, Daraz, eBay) where you also sell your products.</p>
             </div>
-            <div class="ad-page-actions d-flex gap-2 flex-wrap">
+            <div class="adm-page-actions d-flex gap-2 flex-wrap">
                 @can('view_external_sale_management')
                     <a href="{{ route('external-sales.index') }}" class="btn btn-secondary">
                         <i class="bx bx-receipt me-1" aria-hidden="true"></i>External Sales
@@ -39,7 +39,7 @@
             </div>
         @endif
 
-        <section class="card ad-panel" aria-label="Configured sales platforms">
+        <section class="card adm-panel" aria-label="Configured sales platforms">
             @if ($platforms->isEmpty())
                 <div class="text-center py-5">
                     <i class="bx bx-store" style="font-size: 40px; color: #94A3B8;"></i>
