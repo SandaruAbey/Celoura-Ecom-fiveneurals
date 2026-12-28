@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
@@ -120,23 +121,60 @@ class Order extends Model
             || in_array($this->payment_option, ['cash_on_delivery', 'direct_payment'], true);
     }
 
-    public static function parseDocumentNumber(string $number): ?array
+    protected static function booted(): void
     {
-        if (! preg_match('/^(?:(order\s*#?\s*|#|INV-|RCP-))?0*([1-9]\d*)$/i', trim($number), $match)) {
-            return null;
-        }
+        static::creating(function (Order $order) {
+            $order->forceFill(self::newPublicReferences());
+        });
+    }
 
-        return ['id' => $match[2], 'prefix' => strtoupper($match[1])];
+    public static function newPublicReferences(): array
+    {
+        return [
+            'order_uuid' => (string) Str::uuid(),
+            'invoice_uuid' => (string) Str::uuid(),
+            'receipt_uuid' => (string) Str::uuid(),
+            'reference_code' => strtoupper(implode('-', str_split(bin2hex(random_bytes(6)), 4))),
+        ];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'order_uuid';
+    }
+
+    public function orderNumber(): string
+    {
+        return 'ORD-'.$this->reference_code;
     }
 
     public function invoiceNumber(): string
     {
-        return sprintf('INV-%05d', $this->id);
+        return 'INV-'.$this->reference_code;
     }
 
     public function receiptNumber(): string
     {
-        return sprintf('RCP-%05d', $this->id);
+        return 'RCP-'.$this->reference_code;
+    }
+
+    public function scopeMatchingReference($query, string $value)
+    {
+        $value = strtoupper(trim($value));
+        if (Str::isUuid($value)) {
+            $uuid = strtolower($value);
+            return $query->where(function ($q) use ($uuid) {
+                $q->where('order_uuid', $uuid)->orWhere('invoice_uuid', $uuid)
+                    ->orWhere(fn ($receipt) => $receipt->where('receipt_uuid', $uuid)->where('payment_status', 'paid'));
+            });
+        }
+
+        if (! preg_match('/^(ORD|INV|RCP)-([A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4})$/', $value, $parts)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where('reference_code', $parts[2])
+            ->when($parts[1] === 'RCP', fn ($q) => $q->where('payment_status', 'paid'));
     }
 
     public function isPaid(): bool

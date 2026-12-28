@@ -96,7 +96,7 @@
                                 @php($status = $order->statusKey())
                                 <tr>
                                     <td class="text-nowrap">
-                                        <a class="ad-order-link stretched-link" href="{{ route('orders.show', $order->id) }}">#{{ $order->id }}</a>
+                                        <a class="ad-order-link stretched-link" href="{{ route('orders.show', $order->order_uuid) }}">{{ $order->orderNumber() }}</a>
                                         <span class="ad-product-meta ad-show-md">{{ $order->created_at->format('j M Y') }}</span>
                                         <span class="badge {{ $badge[$status] }} ad-show-sm mt-1">{{ $order->statusLabel() === 'Processing' ? 'To ship' : $order->statusLabel() }}</span>
                                     </td>

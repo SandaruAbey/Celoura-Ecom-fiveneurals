@@ -38,15 +38,15 @@
                 @foreach ($orders as $order)
                     @php $itemCount = $order->orderItems->sum('quantity'); @endphp
                     <tr class="sf-orders-row">
-                        <td data-label="Order">#{{ $order->id }}</td>
+                        <td data-label="Order">{{ $order->orderNumber() }}</td>
                         <td data-label="Date">{{ $order->created_at->format('j F Y') }}</td>
                         <td data-label="Status">{{ $order->statusLabel() }}</td>
                         <td data-label="Total">{{ $order->money($order->total_amount) }} for {{ $itemCount }} {{ \Illuminate\Support\Str::plural('item', $itemCount) }}</td>
                         <td class="is-action">
-                            <button class="sf-text-btn" type="button" data-sf-order-toggle aria-expanded="false" aria-controls="sfOrder{{ $order->id }}">View</button>
+                            <button class="sf-text-btn" type="button" data-sf-order-toggle aria-expanded="false" aria-controls="sfOrder{{ $order->order_uuid }}">View</button>
                         </td>
                     </tr>
-                    <tr class="sf-orders-detail" id="sfOrder{{ $order->id }}" hidden>
+                    <tr class="sf-orders-detail" id="sfOrder{{ $order->order_uuid }}" hidden>
                         <td colspan="5">
                             @include('layouts.partials.order-lines', ['order' => $order])
 
@@ -94,11 +94,11 @@
                                         @else
                                             <span class="badge" style="background: #FEF3C7; color: #B45309;">Payment {{ ucfirst((string) $order->payment_status) }}</span>
                                         @endif
-                                        <a href="{{ route('my.orders.receipt', ['id' => $order->id, 'document' => 'invoice']) }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none" style="color: #F82BA9;">
+                                        <a href="{{ route('my.orders.receipt', $order->invoice_uuid) }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none" style="color: #F82BA9;">
                                             <i class="fa-solid fa-receipt me-1"></i>Invoice {{ $order->invoiceNumber() }}
                                         </a>
                         @if ($order->isPaid())
-                            <a href="{{ route('my.orders.receipt', $order->id) }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none" style="color: #F82BA9;">
+                            <a href="{{ route('my.orders.receipt', $order->receipt_uuid) }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none" style="color: #F82BA9;">
                                             <i class="fa-solid fa-receipt me-1"></i>View Receipt
                                         </a>
                         @endif

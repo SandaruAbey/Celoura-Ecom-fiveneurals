@@ -78,7 +78,7 @@ class StripeService
                 ]);
 
 
-                return redirect()->route('order.confirmation', $order->id)
+                return redirect()->route('order.success', $order->order_uuid)
                     ->with('success', 'Payment successful!');
             }
 

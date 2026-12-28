@@ -187,7 +187,7 @@
 </head>
 <body>
     <div class="rcp-toolbar">
-        <a href="{{ $backUrl ?? (auth()->user()?->hasRole('user') ? route('my.orders') : route('orders.show', $order->id)) }}" class="rcp-btn rcp-btn-back">
+        <a href="{{ $backUrl ?? (auth()->user()?->hasRole('user') ? route('my.orders') : route('orders.show', $order->order_uuid)) }}" class="rcp-btn rcp-btn-back">
             <i class="fa-solid fa-arrow-left"></i> {{ isset($backUrl) ? 'Back to Invoices & Receipts' : 'Back to Orders' }}
         </a>
         <button type="button" class="rcp-btn rcp-btn-print" onclick="window.print()">
@@ -201,7 +201,7 @@
                 <img src="{{ $logoSrc }}" alt="{{ $siteName }}">
                 <div>
                     <div style="font-size: 18px; font-weight: 700;">{{ $siteName }}</div>
-                    <div style="font-size: 11px; opacity: 0.85;">Order #{{ $order->id }} &bull; {{ $documentNumber }}</div>
+                    <div style="font-size: 11px; opacity: 0.85;">Order {{ $order->orderNumber() }} &bull; {{ $documentNumber }}</div>
                 </div>
             </div>
             <span class="rcp-badge">{{ $isReceipt ? 'PAID RECEIPT' : 'INVOICE (' . strtoupper($order->payment_status) . ')' }}</span>

@@ -122,7 +122,7 @@ class OrderTrackingReceiptAndReviewsTest extends TestCase
 
         // Admin marks order as shipped selecting courier + tracking number (auto-resolves name, url, notes)
         $this->actingAs($this->admin)
-            ->post(route('orders.status', $this->order->id), [
+            ->post(route('orders.status', $this->order->order_uuid), [
                 'order_status' => 'shipped',
                 'courier_id' => $courier->id,
                 'tracking_number' => 'KMB-998877',
@@ -150,7 +150,7 @@ class OrderTrackingReceiptAndReviewsTest extends TestCase
 
         // Admin marks order as delivered -> customer gets notification & sees "Rate Product" prompt
         $this->actingAs($this->admin)
-            ->post(route('orders.status', $this->order->id), [
+            ->post(route('orders.status', $this->order->order_uuid), [
                 'order_status' => 'delivered',
                 'notify' => 1,
             ])
@@ -170,13 +170,17 @@ class OrderTrackingReceiptAndReviewsTest extends TestCase
         Mail::fake();
 
         $this->actingAs($this->admin)
-            ->post(route('orders.payment', $this->order->id), [
+            ->post(route('orders.payment', $this->order->order_uuid), [
                 'payment_status' => 'paid',
                 'payment_remarks' => 'Verified BOC transfer',
             ])
             ->assertRedirect();
 
         $this->assertSame('paid', $this->order->fresh()->payment_status);
+
+        Mail::assertQueued(\App\Mail\OrderUpdateMail::class, fn ($mail) => $mail->hasTo($this->customer->email)
+            && str_contains($mail->render(), $this->order->receiptNumber()));
+        Mail::assertNothingSent();
 
         // Customer gets in-app payment confirmation notification
         $notif = $this->customer->notifications()->latest()->first();
@@ -185,10 +189,10 @@ class OrderTrackingReceiptAndReviewsTest extends TestCase
 
         // Customer can open printable receipt styled with email brand colors
         $this->actingAs($this->customer)
-            ->get(route('my.orders.receipt', $this->order->id))
+            ->get(route('my.orders.receipt', $this->order->receipt_uuid))
             ->assertOk()
             ->assertSee('PAID RECEIPT')
-            ->assertSee('RCP-' . str_pad((string) $this->order->id, 5, '0', STR_PAD_LEFT))
+            ->assertSee($this->order->receiptNumber())
             ->assertSee(brand()->emailAccentColor(), false);
     }
 

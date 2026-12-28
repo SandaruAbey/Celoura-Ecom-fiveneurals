@@ -90,9 +90,9 @@ Route::post('/cart/clear', [WelcomeController::class, 'clearCart'])->name('cart.
 Route::post('/cart/update/{id}', [WelcomeController::class, 'updateCart'])->name('cart.update')->middleware(['check.shopper', 'throttle:120,1']);
 Route::get('/cart/checkout', [WelcomeController::class, 'checkoutCart'])->name('cart.checkout')->middleware(['auth', 'check.user']);
 Route::post('/cart/checkout', [WelcomeController::class, 'checkoutProcess'])->name('cart.checkout.process')->middleware(['auth', 'check.user']);
-Route::get('/order/success/{id}', [WelcomeController::class, 'orderSuccess'])->name('order.success')->middleware(['auth', 'check.user']);
+Route::get('/order/success/{id}', [WelcomeController::class, 'orderSuccess'])->whereUuid('id')->name('order.success')->middleware(['auth', 'check.user']);
 Route::get('/my-orders', [WelcomeController::class, 'myOrders'])->name('my.orders')->middleware(['auth', 'check.user']);
-Route::get('/my-orders/{id}/receipt', [OrderController::class, 'receipt'])->name('my.orders.receipt')->middleware('auth');
+Route::get('/my-orders/{id}/receipt', [OrderController::class, 'receipt'])->whereUuid('id')->name('my.orders.receipt')->middleware('auth');
 Route::get('/my-profile', [WelcomeController::class, 'myProfile'])->name('my.profile')->middleware(['auth', 'check.user']);
 Route::post('/my-profile/update', [WelcomeController::class, 'updateProfile'])->name('my.profile.update')->middleware(['auth', 'check.user']);
 Route::post('/my-profile/address', [WelcomeController::class, 'updateAddress'])->name('my.profile.address')->middleware(['auth', 'check.user']);
@@ -143,8 +143,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [FinanceController::class, 'index'])->middleware('permission:view_finance_management')->name('finance.index');
             Route::middleware('permission:view_finance_management')->group(function () {
                 Route::get('/invoices', [FinanceController::class, 'invoices'])->name('finance.invoices');
-                Route::get('/invoices/{order}/{document}', [FinanceController::class, 'document'])
-                    ->whereIn('document', ['invoice', 'receipt'])->name('finance.document');
+                Route::get('/invoices/{reference}/{document}', [FinanceController::class, 'document'])
+                    ->whereUuid('reference')->whereIn('document', ['invoice', 'receipt'])->name('finance.document');
             });
             Route::get('/export', [FinanceController::class, 'export'])->middleware(['feature:csv_exports', 'permission:export_finance_management'])->name('finance.export');
         });
@@ -176,6 +176,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(['feature:notifications', 'permission:notification_management'])->group(function () {
         Route::prefix('notifications')->group(function () {
+            Route::get('/menu', [NotificationController::class, 'menu'])->name('notifications.menu');
             Route::get('/', [NotificationController::class, 'index'])->name('notifications.index');
             Route::get('/export', [NotificationController::class, 'export'])->middleware('feature:csv_exports')->name('notifications.export');
             Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
@@ -299,12 +300,12 @@ Route::middleware('auth')->group(function () {
         Route::prefix('orders')->group(function () {
             Route::get('/', [OrderController::class, 'index'])->middleware('permission:view_order_management')->name('orders');
             Route::get('/export', [OrderController::class, 'export'])->middleware(['feature:csv_exports', 'permission:view_order_management'])->name('orders.export');
-            Route::get('/show/{id}', [OrderController::class, 'show'])->middleware('permission:view_order_management')->name('orders.show');
-            Route::get('/edit/{id}', [OrderController::class, 'edit'])->middleware('permission:view_order_management')->name('orders.edit');
-            Route::post('/status/{id}', [OrderController::class, 'updateStatus'])->middleware('permission:update_order_management')->name('orders.status');
-            Route::post('/tracking/{id}', [OrderController::class, 'updateTracking'])->middleware('permission:update_order_management')->name('orders.tracking');
-            Route::post('/payment/{id}', [OrderController::class, 'updatePayment'])->middleware('permission:update_order_management')->name('orders.payment');
-            Route::delete('/delete/{id}', [OrderController::class, 'destroy'])->middleware('permission:delete_order_management')->name('orders.destroy');
+            Route::get('/show/{id}', [OrderController::class, 'show'])->whereUuid('id')->middleware('permission:view_order_management')->name('orders.show');
+            Route::get('/edit/{id}', [OrderController::class, 'edit'])->whereUuid('id')->middleware('permission:view_order_management')->name('orders.edit');
+            Route::post('/status/{id}', [OrderController::class, 'updateStatus'])->whereUuid('id')->middleware('permission:update_order_management')->name('orders.status');
+            Route::post('/tracking/{id}', [OrderController::class, 'updateTracking'])->whereUuid('id')->middleware('permission:update_order_management')->name('orders.tracking');
+            Route::post('/payment/{id}', [OrderController::class, 'updatePayment'])->whereUuid('id')->middleware('permission:update_order_management')->name('orders.payment');
+            Route::delete('/delete/{id}', [OrderController::class, 'destroy'])->whereUuid('id')->middleware('permission:delete_order_management')->name('orders.destroy');
         });
     });
 

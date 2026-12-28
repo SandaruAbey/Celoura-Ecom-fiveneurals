@@ -1,6 +1,6 @@
 @extends('emails.layouts.brand')
 
-@section('title', 'Order Delivered — #' . $order->id)
+@section('title', 'Order Delivered — ' . $order->orderNumber())
 @section('badge', 'Delivered')
 @section('hero_title', 'Your Order Has Been Delivered')
 @section('hero_subtitle', 'Your package arrived safely. We hope you enjoy your purchase!')
@@ -14,7 +14,7 @@
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:22px;background-color:#E8F7EE;border:1px solid #BBF7D0;border-radius:12px;">
         <tr>
             <td style="padding:18px 20px;text-align:center;">
-                <div style="font-size:17px;font-weight:600;color:#15803D;margin-bottom:4px;">Order #{{ $order->id }} — Delivered</div>
+                <div style="font-size:17px;font-weight:600;color:#15803D;margin-bottom:4px;">Order {{ $order->orderNumber() }} — Delivered</div>
                 <div style="font-size:13px;color:#166534;">Delivered on {{ now()->format('F j, Y \a\t g:i A') }}</div>
             </td>
         </tr>

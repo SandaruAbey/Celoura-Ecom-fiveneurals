@@ -8,7 +8,7 @@
             <form method="GET" action="{{ route('finance.invoices') }}" class="d-flex align-items-end flex-wrap gap-2 mb-4">
                 <div>
                     <label for="number" class="form-label">Order, invoice, or receipt number</label>
-                    <input id="number" name="number" value="{{ $number }}" maxlength="80" type="search" class="form-control" placeholder="#42, INV-00042, or RCP-00042">
+                    <input id="number" name="number" value="{{ $number }}" maxlength="80" type="search" class="form-control" placeholder="Enter a reference number or UUID">
                 </div>
                 <button class="btn btn-primary">Search</button>
                 @if ($number !== '')<a class="btn btn-link" href="{{ route('finance.invoices') }}">Clear</a>@endif
@@ -19,19 +19,19 @@
                     <tbody>
                         @forelse ($orders as $order)
                             <tr>
-                                <td>#{{ $order->id }}</td>
+                                <td>{{ $order->orderNumber() }}</td>
                                 <td class="text-nowrap">{{ $order->created_at->format('j M Y') }}</td>
                                 <td>{{ $order->customerName() }}</td>
                                 <td class="text-nowrap">{{ $order->money($order->total_amount) }}</td>
                                 <td>{{ ucfirst($order->payment_status) }}</td>
                                 <td>
-                                    <a class="btn btn-sm btn-secondary text-nowrap" href="{{ route('finance.document', [$order, 'invoice']) }}" aria-label="View invoice {{ $order->invoiceNumber() }}">
+                                    <a class="btn btn-sm btn-secondary text-nowrap" href="{{ route('finance.document', [$order->invoice_uuid, 'invoice']) }}" aria-label="View invoice {{ $order->invoiceNumber() }}">
                                         <i class="bx bx-file me-1" aria-hidden="true"></i>View {{ $order->invoiceNumber() }}
                                     </a>
                                 </td>
                                 <td>
                                     @if ($order->isPaid())
-                                        <a class="btn btn-sm btn-secondary text-nowrap" href="{{ route('finance.document', [$order, 'receipt']) }}" aria-label="View receipt {{ $order->receiptNumber() }}">
+                                        <a class="btn btn-sm btn-secondary text-nowrap" href="{{ route('finance.document', [$order->receipt_uuid, 'receipt']) }}" aria-label="View receipt {{ $order->receiptNumber() }}">
                                             <i class="bx bx-receipt me-1" aria-hidden="true"></i>View {{ $order->receiptNumber() }}
                                         </a>
                                     @else

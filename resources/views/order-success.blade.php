@@ -7,16 +7,16 @@
     @endphp
 
     <main class="main">
-        @include('layouts.partials.page-crumbs', ['trail' => ['My Orders' => route('my.orders'), 'Order #' . $order->id => null]])
+        @include('layouts.partials.page-crumbs', ['trail' => ['My Orders' => route('my.orders'), 'Order ' . $order->orderNumber() => null]])
 
         <div class="container mb-80 mt-40">
             <div class="mb-30">
                 <h1 class="heading-2 mb-10">{{ $placed ? 'Thank you for your order' : 'Your payment is not complete' }}</h1>
                 <h6 class="text-body">
                     @if ($placed)
-                        Your order <span class="text-brand">#{{ $order->id }}</span> has been received. We will email you when it ships.
+                        Your order <span class="text-brand">{{ $order->orderNumber() }}</span> has been received. We will email you when it ships.
                     @else
-                        Order <span class="text-brand">#{{ $order->id }}</span> is not confirmed until we have your payment.
+                        Order <span class="text-brand">{{ $order->orderNumber() }}</span> is not confirmed until we have your payment.
                     @endif
                 </h6>
             </div>
@@ -28,7 +28,7 @@
                         <div class="row g-3">
                             <div class="col-sm-4">
                                 <span class="font-xs text-muted d-block">Order number</span>
-                                <strong class="text-heading">#{{ $order->id }}</strong>
+                                <strong class="text-heading">{{ $order->orderNumber() }}</strong>
                             </div>
                             <div class="col-sm-4">
                                 <span class="font-xs text-muted d-block">Date</span>
@@ -75,9 +75,9 @@
                     <div class="sf-order-actions d-flex flex-wrap gap-2 no-print">
                         <a class="btn btn-sm" href="{{ route('search') }}">Continue Shopping</a>
                         <a class="sf-order-secondary" href="{{ route('my.orders') }}">View My Orders</a>
-                        <a class="sf-order-secondary" href="{{ route('my.orders.receipt', ['id' => $order->id, 'document' => 'invoice']) }}" target="_blank" rel="noopener"><i class="fa-solid fa-receipt me-1"></i>Invoice {{ $order->invoiceNumber() }}</a>
+                        <a class="sf-order-secondary" href="{{ route('my.orders.receipt', $order->invoice_uuid) }}" target="_blank" rel="noopener"><i class="fa-solid fa-receipt me-1"></i>Invoice {{ $order->invoiceNumber() }}</a>
                         @if ($order->isPaid())
-                            <a class="sf-order-secondary" href="{{ route('my.orders.receipt', $order->id) }}" target="_blank" rel="noopener"><i class="fa-solid fa-receipt me-1"></i>View Receipt</a>
+                            <a class="sf-order-secondary" href="{{ route('my.orders.receipt', $order->receipt_uuid) }}" target="_blank" rel="noopener"><i class="fa-solid fa-receipt me-1"></i>View Receipt</a>
                         @endif
                     </div>
 

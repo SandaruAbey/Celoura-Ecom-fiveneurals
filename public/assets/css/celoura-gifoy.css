@@ -2188,3 +2188,20 @@ button[data-sf-order-toggle]:hover {
   .header .support-email-label { display: inline; }
   .header .sf-currency-select { max-width: 76px; }
 }
+
+.sf-cart-summary { margin: 0 0 16px; }
+.sf-cart-summary > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 6px;
+}
+.sf-cart-summary dt { font-weight: 600; }
+.sf-cart-summary dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
+.sf-cart-summary .text-brand { font: 600 1.15rem/1.4 var(--heading-font); }
+.sf-cart-summary .sf-cart-summary-total {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nest-border);
+}

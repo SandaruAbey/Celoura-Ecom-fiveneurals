@@ -266,6 +266,8 @@ class McpServerService
         $baseCode = Currency::base()->code;
         $orders = $query->limit($limit)->get()->map(fn (Order $o) => [
             'order_id' => $o->id,
+            'order_number' => $o->orderNumber(),
+            'order_uuid' => $o->order_uuid,
             'placed_at' => $o->created_at?->toIso8601String(),
             'status' => $o->statusKey(),
             'status_label' => $o->statusLabel(),
@@ -309,6 +311,8 @@ class McpServerService
         $payload = [
             'found' => true,
             'order_id' => $order->id,
+            'order_number' => $order->orderNumber(),
+            'order_uuid' => $order->order_uuid,
             'placed_at' => $order->created_at?->toIso8601String(),
             'status' => $order->statusKey(),
             'status_label' => $order->statusLabel(),

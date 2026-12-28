@@ -1,9 +1,9 @@
 @extends('emails.layouts.brand')
 
-@section('title', 'Payment Receipt — Order #' . $order->id)
+@section('title', 'Payment Receipt — Order ' . $order->orderNumber())
 @section('badge', 'Payment Confirmed')
 @section('hero_title', 'Payment Receipt')
-@section('hero_subtitle', 'Thank you! Your payment for Order #' . $order->id . ' has been confirmed.')
+@section('hero_subtitle', 'Thank you! Your payment for Order ' . $order->orderNumber() . ' has been confirmed.')
 
 @section('content')
     @php $accent = brand()->emailAccentColor(); @endphp
@@ -21,7 +21,7 @@
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:20px;background-color:#FAFAFA;border:1px solid #EBEBED;border-radius:12px;">
         <tr>
             <td style="padding:10px 16px;font-size:13.5px;color:#52525B;">Order / Invoice</td>
-            <td align="right" style="padding:10px 16px;font-size:13.5px;font-weight:600;color:#160E4B;">#{{ $order->id }} &bull; {{ $order->invoiceNumber() }}</td>
+            <td align="right" style="padding:10px 16px;font-size:13.5px;font-weight:600;color:#160E4B;">{{ $order->orderNumber() }} &bull; {{ $order->invoiceNumber() }}</td>
         </tr>
         <tr>
             <td style="padding:10px 16px;font-size:13.5px;color:#52525B;">Payment Method</td>
@@ -59,7 +59,7 @@
     </table>
 
     <p style="margin:0;text-align:center;">
-        <a href="{{ route('my.orders.receipt', $order->id) }}" style="display:inline-block;background-color:{{ $accent }};color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:10px;">
+        <a href="{{ route('my.orders.receipt', $order->receipt_uuid) }}" style="display:inline-block;background-color:{{ $accent }};color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:10px;">
             View &amp; Print Receipt
         </a>
     </p>

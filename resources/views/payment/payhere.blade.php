@@ -23,7 +23,7 @@
                 <h1 class="sf-checkout-heading">Complete Your Payment</h1>
                 <p class="sf-pay-text">You will be taken to PayHere to complete your payment securely.</p>
                 <dl class="sf-order-totals">
-                    <div><dt>Order</dt><dd>#{{ $paymentData['order_id'] }}</dd></div>
+                    <div><dt>Order</dt><dd>{{ $paymentData['items'] }}</dd></div>
                     <div class="is-total"><dt>Amount</dt><dd>{{ $paymentData['currency'] }} {{ number_format($paymentData['amount'], 2) }}</dd></div>
                 </dl>
                 <form method="post"

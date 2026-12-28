@@ -1,5 +1,5 @@
 @push('title')
-    Order #{{ $order->id }}
+    Order {{ $order->orderNumber() }}
 @endpush
 
 @php
@@ -83,7 +83,7 @@
             </div>
             <div class="ad-print-doc">
                 <div class="ad-print-doc-label">INVOICE</div>
-                <div class="ad-print-doc-meta">{{ $order->invoiceNumber() }} &bull; Order #{{ $order->id }} · {{ $order->created_at->format('j M Y') }}</div>
+                <div class="ad-print-doc-meta">{{ $order->invoiceNumber() }} &bull; Order {{ $order->orderNumber() }} · {{ $order->created_at->format('j M Y') }}</div>
             </div>
         </div>
 
@@ -91,7 +91,7 @@
             <div>
                 <a class="ad-back ad-no-print" href="{{ route('orders') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Orders</a>
                 <div class="ad-order-title">
-                    <h1 class="ad-page-title">Order #{{ $order->id }}</h1>
+                    <h1 class="ad-page-title">Order {{ $order->orderNumber() }}</h1>
                     <div class="text-muted">Invoice {{ $order->invoiceNumber() }}</div>
                     <span class="badge {{ $badge }}">{{ $statusLabel }}</span>
                     <span class="badge {{ $order->isPaid() ? 'bg-success' : 'bg-warning' }}">{{ $order->isPaid() ? 'Paid' : 'Not paid' }}</span>
@@ -99,7 +99,7 @@
                 <p class="ad-page-sub">Placed {{ $order->created_at->format('j M Y \a\t g:i A') }}@unless ($placed) · card payment not finished @endunless</p>
             </div>
             <div class="ad-page-actions ad-no-print">
-                <a class="btn btn-secondary" href="{{ route('my.orders.receipt', $order->id) }}" target="_blank" rel="noopener">
+                <a class="btn btn-secondary" href="{{ route('my.orders.receipt', $order->isPaid() ? $order->receipt_uuid : $order->invoice_uuid) }}" target="_blank" rel="noopener">
                     <i class="bx bx-receipt me-1" aria-hidden="true"></i>Invoice / Receipt
                 </a>
                 <button class="btn btn-secondary" type="button" onclick="window.print()">
@@ -171,7 +171,7 @@
                     <div class="ad-panel-head mb-3">
                         <h2 class="ad-panel-title" id="orderPaymentTitle">Payment</h2>
                         @if ($canUpdate && $placed && ! $order->isDirectPayment())
-                            <form class="ad-no-print" method="POST" action="{{ route('orders.payment', $order->id) }}">
+                            <form class="ad-no-print" method="POST" action="{{ route('orders.payment', $order->order_uuid) }}">
                                 @csrf
                                 <input type="hidden" name="payment_status" value="{{ $order->isPaid() ? 'pending' : 'paid' }}">
                                 <button class="btn btn-sm {{ $order->isPaid() ? 'btn-link' : 'btn-primary' }}" type="submit">
@@ -242,14 +242,14 @@
                                 </a>
                             @else
                                 <a href="{{ $slipUrl }}" target="_blank" rel="noopener" class="d-inline-block">
-                                    <img src="{{ $slipUrl }}" alt="Direct payment slip for order #{{ $order->id }}" class="ad-slip-thumb" loading="lazy">
+                                    <img src="{{ $slipUrl }}" alt="Direct payment slip for order {{ $order->orderNumber() }}" class="ad-slip-thumb" loading="lazy">
                                 </a>
                             @endif
                         </div>
                     @endif
 
                     @if ($order->isDirectPayment() && $canUpdate && $placed)
-                        <form class="ad-no-print mt-3 pt-3 border-top" method="POST" action="{{ route('orders.payment', $order->id) }}">
+                        <form class="ad-no-print mt-3 pt-3 border-top" method="POST" action="{{ route('orders.payment', $order->order_uuid) }}">
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label" for="paymentRemarksField">Admin Remarks</label>
@@ -345,7 +345,7 @@
                     <p class="ad-panel-note mt-0 mb-3 ad-no-print">Optional. Shown to the customer on their order profile &amp; status emails when filled.</p>
 
                     @if ($canUpdate && $placed)
-                        <form method="POST" action="{{ route('orders.tracking', $order->id) }}" class="ad-no-print js-courier-form">
+                        <form method="POST" action="{{ route('orders.tracking', $order->order_uuid) }}" class="ad-no-print js-courier-form">
                             @csrf
                             <div class="mb-2">
                                 <label class="form-label small mb-1">Select Configured Courier</label>
@@ -396,7 +396,7 @@
                     <section class="card ad-panel ad-no-print" aria-labelledby="orderStatusTitle">
                         <h2 class="ad-panel-title mb-1" id="orderStatusTitle">Change status</h2>
                         <p class="ad-panel-note mt-0 mb-3">To correct a mistake. Cancelling puts the items back in stock.</p>
-                        <form method="POST" action="{{ route('orders.status', $order->id) }}">
+                        <form method="POST" action="{{ route('orders.status', $order->order_uuid) }}">
                             @csrf
                             <label class="visually-hidden" for="orderStatusField">Status</label>
                             <select class="form-select mb-3 @error('order_status') is-invalid @enderror" id="orderStatusField" name="order_status">
@@ -428,7 +428,7 @@
     @if ($canUpdate && $next)
         <div class="modal fade" id="nextStep" tabindex="-1" aria-labelledby="nextStepTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <form class="modal-content js-courier-form" method="POST" action="{{ route('orders.status', $order->id) }}">
+                <form class="modal-content js-courier-form" method="POST" action="{{ route('orders.status', $order->order_uuid) }}">
                     @csrf
                     <input type="hidden" name="order_status" value="{{ $next[0] }}">
                     <div class="modal-header">
@@ -436,7 +436,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <p class="mb-3">Order #{{ $order->id }} for {{ $order->customerName() }} will show as <strong>{{ strtolower(\App\Models\Order::STATUS_LABELS[$next[0]]) }}</strong> on their account.</p>
+                        <p class="mb-3">Order {{ $order->orderNumber() }} for {{ $order->customerName() }} will show as <strong>{{ strtolower(\App\Models\Order::STATUS_LABELS[$next[0]]) }}</strong> on their account.</p>
 
                         <div class="p-3 rounded border bg-light mb-3">
                             <div class="fw-semibold small mb-2">Courier &amp; Tracking Details (Optional)</div>
@@ -507,11 +507,11 @@
     @if ($canUpdate && $placed && ! $order->isCancelled())
         <div class="modal fade" id="cancelOrder" tabindex="-1" aria-labelledby="cancelOrderTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <form class="modal-content" method="POST" action="{{ route('orders.status', $order->id) }}">
+                <form class="modal-content" method="POST" action="{{ route('orders.status', $order->order_uuid) }}">
                     @csrf
                     <input type="hidden" name="order_status" value="cancelled">
                     <div class="modal-header">
-                        <h2 class="modal-title h5" id="cancelOrderTitle">Cancel order #{{ $order->id }}?</h2>
+                        <h2 class="modal-title h5" id="cancelOrderTitle">Cancel order {{ $order->orderNumber() }}?</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -535,11 +535,11 @@
     @if ($canDelete)
         <div class="modal fade" id="deleteOrder" tabindex="-1" aria-labelledby="deleteOrderTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <form class="modal-content" method="POST" action="{{ route('orders.destroy', $order->id) }}">
+                <form class="modal-content" method="POST" action="{{ route('orders.destroy', $order->order_uuid) }}">
                     @csrf
                     @method('DELETE')
                     <div class="modal-header">
-                        <h2 class="modal-title h5" id="deleteOrderTitle">Delete order #{{ $order->id }}?</h2>
+                        <h2 class="modal-title h5" id="deleteOrderTitle">Delete order {{ $order->orderNumber() }}?</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body"><p class="mb-0">The card payment for this order was never finished, so nothing was sold. This cannot be undone.</p></div>

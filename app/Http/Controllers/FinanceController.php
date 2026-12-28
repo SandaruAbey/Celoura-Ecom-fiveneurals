@@ -71,22 +71,15 @@ class FinanceController extends Controller
         $number = trim((string) $request->query('number', ''));
         $orders = Order::with(['customerInfo', 'user'])->latest('id');
         if ($number !== '') {
-            $reference = Order::parseDocumentNumber($number);
-            if ($reference) {
-                $orders->where('id', $reference['id']);
-                if ($reference['prefix'] === 'RCP-') {
-                    $orders->where('payment_status', 'paid');
-                }
-            } else {
-                $orders->whereRaw('1 = 0');
-            }
+            $orders->matchingReference($number);
         }
 
         return view('finance.invoices', ['orders' => $orders->paginate(25)->withQueryString(), 'number' => $number]);
     }
 
-    public function document(Order $order, string $document): View
+    public function document(string $reference, string $document): View
     {
+        $order = Order::where($document.'_uuid', $reference)->firstOrFail();
         abort_if($document === 'receipt' && ! $order->isPaid(), 404);
         $order->load(['customerInfo', 'user', 'orderItems.product', 'orderItems.variant']);
 

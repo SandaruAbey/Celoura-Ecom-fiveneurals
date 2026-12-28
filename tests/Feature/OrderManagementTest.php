@@ -100,7 +100,7 @@ class OrderManagementTest extends TestCase
         $other = $this->order();
         $other->customerInfo->update(['first_name' => 'Kim', 'phone' => '0771234567']);
 
-        foreach (['#'.$order->id => [$order->id], 'Kim' => [$other->id], 'sam@example' => [$other->id, $order->id], '077123' => [$other->id]] as $term => $ids) {
+        foreach ([$order->orderNumber() => [$order->id], 'Kim' => [$other->id], 'sam@example' => [$other->id, $order->id], '077123' => [$other->id]] as $term => $ids) {
             $this->assertSame($ids, $this->get('/orders?search='.urlencode($term))->viewData('orders')->pluck('id')->all(), "Searching {$term}");
         }
     }
@@ -110,8 +110,8 @@ class OrderManagementTest extends TestCase
         $order = $this->order();
         $order->orderItems->first()->update(['variation' => json_encode([['variation_id' => 1, 'variation_name' => 'Size', 'option_id' => 1, 'name' => '250g']]), 'product_id' => null]);
 
-        $this->get("/orders/show/{$order->id}")->assertOk()
-            ->assertSee('Order #'.$order->id)
+        $this->get("/orders/show/{$order->order_uuid}")->assertOk()
+            ->assertSee('Order '.$order->orderNumber())
             ->assertSee('250g')
             ->assertSee('Product no longer in the store')
             ->assertSee('sam@example.com')
@@ -122,7 +122,7 @@ class OrderManagementTest extends TestCase
             ->assertSee('FiveNeurals')
             ->assertDontSee('storage/products/');
 
-        $this->get("/orders/edit/{$order->id}")->assertRedirect("/orders/show/{$order->id}");
+        $this->get("/orders/edit/{$order->order_uuid}")->assertRedirect("/orders/show/{$order->order_uuid}");
     }
 
     public function test_shipping_logs_the_change_and_emails_only_when_asked(): void
@@ -130,13 +130,13 @@ class OrderManagementTest extends TestCase
         Mail::fake();
         $order = $this->order();
 
-        $this->post("/orders/status/{$order->id}", ['order_status' => 'shipped'])->assertSessionHas('success');
+        $this->post("/orders/status/{$order->order_uuid}", ['order_status' => 'shipped'])->assertSessionHas('success');
         $this->assertSame('shipped', $order->fresh()->order_status);
         $this->assertSame(1, OrderLog::where('order_id', $order->id)->where('status', 'shipped')->where('user_id', $this->admin->id)->count());
 
-        $this->post("/orders/status/{$order->id}", ['order_status' => 'delivered', 'notify' => 1])
-            ->assertSessionHas('success', fn ($message) => str_contains($message, 'emailed'));
-        $this->post("/orders/status/{$order->id}", ['order_status' => 'nonsense'])->assertSessionHasErrors('order_status');
+        $this->post("/orders/status/{$order->order_uuid}", ['order_status' => 'delivered', 'notify' => 1])
+            ->assertSessionHas('success', fn ($message) => str_contains($message, 'email queued'));
+        $this->post("/orders/status/{$order->order_uuid}", ['order_status' => 'nonsense'])->assertSessionHasErrors('order_status');
     }
 
     public function test_cancelling_returns_stock_once_and_undoing_takes_it_again(): void
@@ -144,15 +144,15 @@ class OrderManagementTest extends TestCase
         $order = $this->order();
         $this->assertSame(7, (int) $this->product->fresh()->available_qty);
 
-        $this->post("/orders/status/{$order->id}", ['order_status' => 'cancelled', 'cancellation_reason' => 'Customer asked'])->assertSessionHas('success');
+        $this->post("/orders/status/{$order->order_uuid}", ['order_status' => 'cancelled', 'cancellation_reason' => 'Customer asked'])->assertSessionHas('success');
         $this->assertSame(10, (int) $this->product->fresh()->available_qty);
         $this->assertSame('Customer asked', $order->fresh()->cancellation_reason);
 
         // A second cancel changes nothing.
-        $this->post("/orders/status/{$order->id}", ['order_status' => 'cancelled']);
+        $this->post("/orders/status/{$order->order_uuid}", ['order_status' => 'cancelled']);
         $this->assertSame(10, (int) $this->product->fresh()->available_qty);
 
-        $this->post("/orders/status/{$order->id}", ['order_status' => 'pending']);
+        $this->post("/orders/status/{$order->order_uuid}", ['order_status' => 'pending']);
         $this->assertSame(7, (int) $this->product->fresh()->available_qty);
         $this->assertNull($order->fresh()->cancellation_reason);
     }
@@ -168,7 +168,7 @@ class OrderManagementTest extends TestCase
         $order = $this->order([], 2, $variant);
         $this->assertSame(3, $variant->fresh()->stock);
 
-        $this->post("/orders/status/{$order->id}", ['order_status' => 'cancelled']);
+        $this->post("/orders/status/{$order->order_uuid}", ['order_status' => 'cancelled']);
         $this->assertSame(5, $variant->fresh()->stock);
         $this->assertSame(5, (int) $this->product->fresh()->available_qty);
     }
@@ -178,7 +178,7 @@ class OrderManagementTest extends TestCase
         $order = $this->order(['payment_option' => 'payhere']);
         $this->assertSame(10, (int) $this->product->fresh()->available_qty);
 
-        $this->post("/orders/payment/{$order->id}", ['payment_status' => 'paid'])->assertSessionHas('success');
+        $this->post("/orders/payment/{$order->order_uuid}", ['payment_status' => 'paid'])->assertSessionHas('success');
 
         $this->assertTrue($order->fresh()->isPaid());
         $this->assertNotNull($order->fresh()->payment_completed_at);
@@ -190,10 +190,10 @@ class OrderManagementTest extends TestCase
         $placed = $this->order();
         $unfinished = $this->order(['payment_option' => 'payhere']);
 
-        $this->delete("/orders/delete/{$placed->id}")->assertSessionHas('danger');
+        $this->delete("/orders/delete/{$placed->order_uuid}")->assertSessionHas('danger');
         $this->assertNotNull($placed->fresh());
 
-        $this->delete("/orders/delete/{$unfinished->id}")->assertRedirect('/orders?view=unfinished');
+        $this->delete("/orders/delete/{$unfinished->order_uuid}")->assertRedirect('/orders?view=unfinished');
         $this->assertNull($unfinished->fresh());
         $this->assertSame(0, OrderItem::where('order_id', $unfinished->id)->count());
     }
@@ -203,10 +203,10 @@ class OrderManagementTest extends TestCase
         $order = $this->order();
         $this->actingAs($this->staff('viewer', ['order_management', 'view_order_management']));
 
-        $this->get("/orders/show/{$order->id}")->assertOk()->assertDontSee('Mark as shipped')->assertDontSee('Change status');
-        $this->post("/orders/status/{$order->id}", ['order_status' => 'shipped'])->assertForbidden();
-        $this->post("/orders/payment/{$order->id}", ['payment_status' => 'paid'])->assertForbidden();
-        $this->delete("/orders/delete/{$order->id}")->assertForbidden();
+        $this->get("/orders/show/{$order->order_uuid}")->assertOk()->assertDontSee('Mark as shipped')->assertDontSee('Change status');
+        $this->post("/orders/status/{$order->order_uuid}", ['order_status' => 'shipped'])->assertForbidden();
+        $this->post("/orders/payment/{$order->order_uuid}", ['payment_status' => 'paid'])->assertForbidden();
+        $this->delete("/orders/delete/{$order->order_uuid}")->assertForbidden();
         $this->assertSame('pending', $order->fresh()->order_status);
     }
 }

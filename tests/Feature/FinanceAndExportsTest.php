@@ -153,22 +153,31 @@ class FinanceAndExportsTest extends TestCase
             'total_amount' => 2000, 'sub_total_amount' => 2000, 'delivery_fee' => 0,
             'payment_status' => 'pending', 'payment_option' => 'direct_payment', 'order_status' => 'pending',
         ]);
-        $invoice = route('finance.document', [$order, 'invoice']);
-        $receipt = route('finance.document', [$order, 'receipt']);
+        $uuids = [$order->order_uuid, $order->invoice_uuid, $order->receipt_uuid];
+        $this->assertCount(3, array_unique($uuids));
+        foreach ($uuids as $uuid) {
+            $this->assertMatchesRegularExpression('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/', $uuid);
+        }
+        $this->actingAs($this->admin)->get(route('orders.show', $order->id))->assertNotFound();
+        $this->get(route('finance.document', [$order->order_uuid, 'invoice']))->assertNotFound();
+        $this->get(route('my.orders.receipt', $order->receipt_uuid))->assertNotFound();
+        $this->get(route('my.orders.receipt', $order->invoice_uuid))->assertOk()->assertSee($order->invoiceNumber());
+        $invoice = route('finance.document', [$order->invoice_uuid, 'invoice']);
+        $receipt = route('finance.document', [$order->receipt_uuid, 'receipt']);
         $this->actingAs($this->limitedStaff)->get($invoice)->assertForbidden();
-        $this->getJson(route('dashboard.search', ['q' => $order->id]))->assertOk()->assertJsonMissing(['url' => $invoice]);
+        $this->getJson(route('dashboard.search', ['q' => $order->orderNumber()]))->assertOk()->assertJsonMissing(['url' => $invoice]);
         $this->actingAs($this->admin)->get($receipt)->assertNotFound();
-        $this->getJson(route('dashboard.search', ['q' => $order->id]))->assertOk()
+        $this->getJson(route('dashboard.search', ['q' => $order->orderNumber()]))->assertOk()
             ->assertJsonFragment(['url' => $invoice])->assertJsonMissing(['url' => $receipt]);
         $this->get($invoice)->assertOk()->assertSee($order->invoiceNumber())->assertDontSee($order->receiptNumber());
         $this->get(route('finance.invoices', ['number' => $order->receiptNumber()]))->assertSee('No document matches');
 
         $order->update(['payment_status' => 'paid']);
-        $this->getJson(route('dashboard.search', ['q' => $order->id]))->assertOk()
+        $this->getJson(route('dashboard.search', ['q' => $order->orderNumber()]))->assertOk()
             ->assertJsonFragment(['url' => $invoice])->assertJsonFragment(['url' => $receipt]);
         $this->getJson(route('dashboard.search', ['q' => strtolower($order->receiptNumber())]))->assertOk()
             ->assertJsonFragment(['url' => $receipt])->assertJsonMissing(['url' => $invoice]);
-        foreach (['#'.$order->id, $order->invoiceNumber(), strtolower($order->receiptNumber())] as $number) {
+        foreach ([$order->order_uuid, $order->invoice_uuid, $order->receipt_uuid, $order->orderNumber(), $order->invoiceNumber(), strtolower($order->receiptNumber())] as $number) {
             $this->get(route('finance.invoices', compact('number')))->assertOk()->assertSee($invoice)->assertSee($receipt);
         }
         $this->get($receipt)->assertOk()->assertSee('PAID RECEIPT')->assertSee($order->receiptNumber())->assertSee($order->invoiceNumber());
@@ -198,10 +207,10 @@ class FinanceAndExportsTest extends TestCase
             ->assertJsonFragment(['title' => 'Ceylon Pepper']);
 
         $this->actingAs($this->admin)
-            ->getJson('/dashboard/search?q=' . $order->id)
+            ->getJson('/dashboard/search?q=' . $order->orderNumber())
             ->assertOk()
             ->assertJsonFragment(['label' => 'Orders'])
-            ->assertJsonFragment(['title' => 'Order #' . $order->id]);
+            ->assertJsonFragment(['title' => 'Order ' . $order->orderNumber()]);
 
         // Limited staff without order/customer permissions only gets Products.
         $res = $this->actingAs($this->limitedStaff)

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OrderUpdateMail;
+
 use App\Models\ActivityLog;
 use App\Models\Configuration;
 use App\Models\Courier;
@@ -110,7 +112,7 @@ class OrderController extends Controller
             $name = trim(($order->customerInfo->first_name ?? '') . ' ' . ($order->customerInfo->last_name ?? '')) ?: ($order->user->name ?? 'Guest');
 
             return [
-                '#' . $order->id,
+                $order->orderNumber(),
                 $order->created_at?->format('Y-m-d H:i') ?? '',
                 $name,
                 $order->customerInfo->email ?? ($order->user->email ?? ''),
@@ -133,7 +135,7 @@ class OrderController extends Controller
 
     public function show($id)
     {
-        $order = Order::with(['customerInfo', 'user', 'orderItems.product', 'orderItems.variant', 'logs.user', 'paymentConfirmedBy', 'courier'])->findOrFail($id);
+        $order = Order::with(['customerInfo', 'user', 'orderItems.product', 'orderItems.variant', 'logs.user', 'paymentConfirmedBy', 'courier'])->where('order_uuid', $id)->firstOrFail();
 
         return view('orders.show', [
             'order' => $order,
@@ -146,7 +148,7 @@ class OrderController extends Controller
 
     public function receipt($id)
     {
-        $order = Order::with(['customerInfo', 'user', 'orderItems.product', 'orderItems.variant'])->findOrFail($id);
+        $order = Order::with(['customerInfo', 'user', 'orderItems.product', 'orderItems.variant'])->where('invoice_uuid', $id)->orWhere(fn ($q) => $q->where('receipt_uuid', $id)->where('payment_status', 'paid'))->firstOrFail();
         $user = Auth::user();
 
         $isOwner = $user && (int) $order->user_id === (int) $user->id;
@@ -154,7 +156,7 @@ class OrderController extends Controller
         abort_unless($isOwner || $isStaffAllowed, 403);
 
         return view('orders.receipt', [
-            'isReceipt' => $order->isPaid() && request('document') !== 'invoice',
+            'isReceipt' => strtolower($id) === $order->receipt_uuid,
             'order' => $order,
             'config' => Configuration::first(),
         ]);
@@ -170,7 +172,7 @@ class OrderController extends Controller
 
     public function updateStatus(Request $request, $id)
     {
-        $order = Order::with(['orderItems', 'user'])->findOrFail($id);
+        $order = Order::with(['orderItems', 'user'])->where('order_uuid', $id)->firstOrFail();
         $validated = $request->validate([
             'order_status' => ['required', Rule::in(array_keys(Order::STATUS_LABELS))],
             'cancellation_reason' => ['nullable', 'string', 'max:500'],
@@ -191,7 +193,7 @@ class OrderController extends Controller
         $trackingInputProvided = $request->hasAny(['courier_id', 'courier_name', 'tracking_number', 'courier_tracking_url', 'courier_notes']);
 
         if ($from === $to && ! $trackingInputProvided) {
-            return back()->with('info', "Order #{$order->id} is already {$order->statusLabel()}.");
+            return back()->with('info', "Order {$order->orderNumber()} is already {$order->statusLabel()}.");
         }
 
         DB::transaction(function () use ($order, $from, $to, $validated, $request, $trackingInputProvided) {
@@ -211,9 +213,9 @@ class OrderController extends Controller
 
             if ($from !== $to) {
                 OrderLog::create(['order_id' => $order->id, 'status' => $to, 'user_id' => Auth::id(), 'created_at' => now()]);
-                $this->log($order, 'status updated', "Order #{$order->id} marked as ".Order::STATUS_LABELS[$to].'.');
+                $this->log($order, 'status updated', "Order {$order->orderNumber()} marked as ".Order::STATUS_LABELS[$to].'.');
             } else {
-                $this->log($order, 'tracking updated', "Order #{$order->id} courier/tracking details updated.");
+                $this->log($order, 'tracking updated', "Order {$order->orderNumber()} courier/tracking details updated.");
             }
         });
 
@@ -223,14 +225,14 @@ class OrderController extends Controller
             $this->notifyCustomerStatusChange($freshOrder, $to);
         }
 
-        $emailed = $from !== $to && $request->boolean('notify') && $this->emailCustomer($freshOrder, $to);
+        $emailQueued = $from !== $to && $request->boolean('notify') && $this->emailCustomer($freshOrder, $to);
 
-        $message = "Order #{$order->id} is now ".Order::STATUS_LABELS[$to].'.';
+        $message = "Order {$order->orderNumber()} is now ".Order::STATUS_LABELS[$to].'.';
         if ($to === 'cancelled' && $order->isPlaced()) {
             $message .= ' Its items are back in stock.';
         }
-        if ($emailed) {
-            $message .= ' The customer was emailed.';
+        if ($emailQueued) {
+            $message .= ' Customer email queued.';
         }
 
         return back()->with('success', $message);
@@ -238,7 +240,7 @@ class OrderController extends Controller
 
     public function updateTracking(Request $request, $id)
     {
-        $order = Order::with('user')->findOrFail($id);
+        $order = Order::with('user')->where('order_uuid', $id)->firstOrFail();
         $validated = $request->validate([
             'courier_id' => ['nullable', 'integer', 'exists:couriers,id'],
             'courier_name' => ['nullable', 'string', 'max:120'],
@@ -250,28 +252,28 @@ class OrderController extends Controller
         ]);
 
         $order->update($this->extractTrackingUpdates($request, $validated));
-        $this->log($order, 'tracking updated', "Order #{$order->id} courier/tracking details updated.");
+        $this->log($order, 'tracking updated', "Order {$order->orderNumber()} courier/tracking details updated.");
 
         if ($order->user && $order->fresh()->hasTracking()) {
             try {
                 $order->user->notify(new SystemNotification([
-                    'title' => "Tracking Updated — Order #{$order->id}",
+                    'title' => "Tracking Updated — Order {$order->orderNumber()}",
                     'message' => trim('Courier: ' . ($order->courier_name ?: 'Assigned') . ($order->tracking_number ? " · Tracking #: {$order->tracking_number}" : '')),
                     'category' => 'order',
                     'action_text' => 'Track Order',
                     'action_url' => $order->courier_tracking_url ?: route('my.orders'),
                 ]));
             } catch (\Throwable $e) {
-                Log::warning("Order #{$order->id} tracking notification failed: " . $e->getMessage());
+                Log::warning("Order {$order->orderNumber()} tracking notification failed: " . $e->getMessage());
             }
         }
 
-        return back()->with('success', "Order #{$order->id} courier & tracking details saved.");
+        return back()->with('success', "Order {$order->orderNumber()} courier & tracking details saved.");
     }
 
     public function updatePayment(Request $request, $id)
     {
-        $order = Order::with('orderItems')->findOrFail($id);
+        $order = Order::with('orderItems')->where('order_uuid', $id)->firstOrFail();
         $validated = $request->validate(
             [
                 'payment_status' => ['required', Rule::in(['paid', 'pending'])],
@@ -309,42 +311,42 @@ class OrderController extends Controller
             // A finished card payment becomes a placed order, which holds its stock.
             $order->syncStock();
 
-            $note = "Order #{$order->id} marked as " . ($paid ? 'paid' : 'not paid') . '.';
+            $note = "Order {$order->orderNumber()} marked as " . ($paid ? 'paid' : 'not paid') . '.';
             if ($newRemarks) {
                 $note .= " Remarks: {$newRemarks}";
             }
             $this->log($order, 'payment updated', $note);
         });
 
-        $receiptSent = false;
+        $receiptQueued = false;
         if (! $wasPaid && $validated['payment_status'] === 'paid') {
             $freshOrder = $order->fresh(['user', 'customerInfo.user', 'orderItems.product']);
             $this->notifyCustomerPaymentConfirmed($freshOrder);
-            $receiptSent = $this->emailPaymentReceipt($freshOrder);
+            $receiptQueued = $this->emailPaymentReceipt($freshOrder);
         }
 
         return back()->with('success', $validated['payment_status'] === 'paid'
-            ? "Order #{$order->id} payment confirmed" . ($receiptSent ? ' and receipt emailed to customer.' : '.')
-            : "Order #{$order->id} is marked as not paid.");
+            ? "Order {$order->orderNumber()} payment confirmed" . ($receiptQueued ? '. Receipt email queued.' : '.')
+            : "Order {$order->orderNumber()} is marked as not paid.");
     }
 
     public function destroy($id)
     {
-        $order = Order::findOrFail($id);
+        $order = Order::where('order_uuid', $id)->firstOrFail();
 
         // Real orders are kept for the records. Cancel one instead. Only unfinished card payments can go.
         if ($order->isPlaced()) {
-            return back()->with('danger', "Order #{$order->id} was placed, so it cannot be deleted. Cancel it instead.");
+            return back()->with('danger', "Order {$order->orderNumber()} was placed, so it cannot be deleted. Cancel it instead.");
         }
 
         DB::transaction(function () use ($order) {
             $order->orderItems()->delete();
             $order->logs()->delete();
             $order->delete();
-            $this->log($order, 'deleted', "Unfinished order #{$order->id} deleted.");
+            $this->log($order, 'deleted', "Unfinished order {$order->orderNumber()} deleted.");
         });
 
-        return redirect()->route('orders', ['view' => 'unfinished'])->with('success', "Order #{$order->id} was deleted.");
+        return redirect()->route('orders', ['view' => 'unfinished'])->with('success', "Order {$order->orderNumber()} was deleted.");
     }
 
     /**
@@ -352,13 +354,8 @@ class OrderController extends Controller
      */
     private function search($query, string $search)
     {
-        $number = ltrim($search, '#');
-
-        return $query->where(function ($query) use ($search, $number) {
-            if (ctype_digit($number)) {
-                $query->orWhere('id', (int) $number);
-            }
-
+        return $query->where(function ($query) use ($search) {
+            $query->matchingReference($search);
             $like = '%'.addcslashes($search, '%_\\').'%';
             $query->orWhereHas('customerInfo', fn ($info) => $info
                 ->whereRaw("CONCAT_WS(' ', first_name, last_name) LIKE ?", [$like])
@@ -394,23 +391,23 @@ class OrderController extends Controller
 
         $label = Order::STATUS_LABELS[$status] ?? ucfirst($status);
         $msg = match ($status) {
-            'pending' => "Your order #{$order->id} is being prepared.",
-            'shipped' => "Your order #{$order->id} has shipped!" . ($order->tracking_number ? " Tracking #: {$order->tracking_number}" : ''),
-            'delivered' => "Your order #{$order->id} has been delivered. Tap to rate your items!",
-            'cancelled' => "Your order #{$order->id} was cancelled." . ($order->cancellation_reason ? " Reason: {$order->cancellation_reason}" : ''),
-            default => "Your order #{$order->id} status changed to {$label}.",
+            'pending' => "Your order {$order->orderNumber()} is being prepared.",
+            'shipped' => "Your order {$order->orderNumber()} has shipped!" . ($order->tracking_number ? " Tracking #: {$order->tracking_number}" : ''),
+            'delivered' => "Your order {$order->orderNumber()} has been delivered. Tap to rate your items!",
+            'cancelled' => "Your order {$order->orderNumber()} was cancelled." . ($order->cancellation_reason ? " Reason: {$order->cancellation_reason}" : ''),
+            default => "Your order {$order->orderNumber()} status changed to {$label}.",
         };
 
         try {
             $order->user->notify(new SystemNotification([
-                'title' => "Order #{$order->id} — {$label}",
+                'title' => "Order {$order->orderNumber()} — {$label}",
                 'message' => $msg,
                 'category' => 'order',
                 'action_text' => $status === 'delivered' ? 'View & Rate Order' : 'View Order',
                 'action_url' => route('my.orders'),
             ]));
         } catch (\Throwable $e) {
-            Log::warning("Order #{$order->id} in-app notification failed: " . $e->getMessage());
+            Log::warning("Order {$order->orderNumber()} in-app notification failed: " . $e->getMessage());
         }
     }
 
@@ -422,14 +419,14 @@ class OrderController extends Controller
 
         try {
             $order->user->notify(new SystemNotification([
-                'title' => "Payment Confirmed — Order #{$order->id}",
+                'title' => "Payment Confirmed — Order {$order->orderNumber()}",
                 'message' => "We confirmed your payment of {$order->money($order->total_amount)}. Your receipt is ready.",
                 'category' => 'order',
                 'action_text' => 'View Receipt',
-                'action_url' => route('my.orders.receipt', $order->id),
+                'action_url' => route('my.orders.receipt', $order->receipt_uuid),
             ]));
         } catch (\Throwable $e) {
-            Log::warning("Order #{$order->id} payment notification failed: " . $e->getMessage());
+            Log::warning("Order {$order->orderNumber()} payment notification failed: " . $e->getMessage());
         }
     }
 
@@ -443,23 +440,18 @@ class OrderController extends Controller
         $order->loadMissing(['customerInfo.user', 'orderItems.product']);
 
         try {
-            Mail::send('emails.payment_receipt', [
-                'order' => $order,
-                'customer' => $order->customerInfo,
-                'orderItems' => $order->orderItems,
-                'config' => Configuration::first(),
-            ], fn ($message) => $message->to($email, $order->customerName())->subject("Payment Receipt — Order #{$order->id}"));
+            Mail::to($email, $order->customerName())->queue(new OrderUpdateMail($order, 'emails.payment_receipt', "Payment Receipt — Order {$order->orderNumber()}"));
 
             return true;
         } catch (\Throwable $e) {
-            Log::error("Order #{$order->id} payment receipt email failed: " . $e->getMessage());
+            Log::error("Order {$order->orderNumber()} payment receipt email failed: " . $e->getMessage());
 
             return false;
         }
     }
 
     /**
-     * Returns whether an email was sent for any of the 4 order statuses.
+     * Returns whether an email was queued for any of the 4 order statuses.
      */
     private function emailCustomer(Order $order, string $status): bool
     {
@@ -479,18 +471,12 @@ class OrderController extends Controller
         $order->load(['customerInfo.user', 'orderItems.product']);
 
         try {
-            Mail::send($view, [
-                'order' => $order,
-                'customer' => $order->customerInfo,
-                'orderItems' => $order->orderItems,
-                'config' => Configuration::first(),
-                'cancellation_reason' => $order->cancellation_reason,
-            ], fn ($message) => $message->to($email, $order->customerName())->subject("{$subject} - Order #{$order->id}"));
+            Mail::to($email, $order->customerName())->queue(new OrderUpdateMail($order, $view, "{$subject} - Order {$order->orderNumber()}"));
 
             return true;
         } catch (\Throwable $e) {
             // The change is saved either way. A failed email is logged for staff to follow up.
-            Log::error("Order #{$order->id} status email failed: ".$e->getMessage());
+            Log::error("Order {$order->orderNumber()} status email failed: ".$e->getMessage());
 
             return false;
         }

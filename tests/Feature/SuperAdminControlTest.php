@@ -480,7 +480,7 @@ class SuperAdminControlTest extends TestCase
 
         // Admin sees direct payment details & slip inside order page and confirms with remarks.
         $this->actingAs($this->admin)
-            ->get(route('orders.show', $order->id))
+            ->get(route('orders.show', $order->order_uuid))
             ->assertOk()
             ->assertSee('Direct Bank Transfer')
             ->assertSee('Sampath Bank')
@@ -488,7 +488,7 @@ class SuperAdminControlTest extends TestCase
             ->assertSee('Confirm payment');
 
         $this->actingAs($this->admin)
-            ->post(route('orders.payment', $order->id), [
+            ->post(route('orders.payment', $order->order_uuid), [
                 'payment_status' => 'paid',
                 'payment_remarks' => 'Verified on Sampath Bank statement.',
             ])

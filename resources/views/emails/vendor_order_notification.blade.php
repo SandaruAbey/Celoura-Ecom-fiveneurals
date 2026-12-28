@@ -1,9 +1,9 @@
 @extends('emails.layouts.brand')
 
-@section('title', 'New Order Notification — #' . $order->id)
+@section('title', 'New Order Notification — ' . $order->orderNumber())
 @section('badge', 'New Order')
 @section('hero_title', 'New Order Received')
-@section('hero_subtitle', 'Order #' . $order->id . ' is awaiting processing in the admin panel.')
+@section('hero_subtitle', 'Order ' . $order->orderNumber() . ' is awaiting processing in the admin panel.')
 
 @section('content')
     @php
@@ -23,7 +23,7 @@
             <td width="50%" class="em-stack em-stack-gap" style="padding:0 6px 10px 0;">
                 <div style="background-color:#FAFAFA;border:1px solid #EBEBED;border-radius:10px;padding:12px 14px;">
                     <div style="font-size:11.5px;color:#71717A;margin-bottom:3px;">Order Number</div>
-                    <div style="font-size:14px;font-weight:600;color:#17171A;">#{{ $order->id }}</div>
+                    <div style="font-size:14px;font-weight:600;color:#17171A;">{{ $order->orderNumber() }}</div>
                 </div>
             </td>
             <td width="50%" class="em-stack em-stack-gap" style="padding:0 0 10px 6px;">
@@ -110,8 +110,8 @@
 
     {{-- CTA to Admin Order --}}
     <p style="margin:0;text-align:center;">
-        <a href="{{ route('orders.show', $order->id) }}" style="display:inline-block;background-color:{{ $accent }};color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:10px;">
-            Manage Order #{{ $order->id }}
+        <a href="{{ route('orders.show', $order->order_uuid) }}" style="display:inline-block;background-color:{{ $accent }};color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:10px;">
+            Manage Order {{ $order->orderNumber() }}
         </a>
     </p>
 @endsection

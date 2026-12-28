@@ -46,17 +46,14 @@ class DashboardController extends Controller
 
         $user = $request->user();
         $like = '%' . addcslashes($q, '%_\\') . '%';
-        $numeric = ltrim($q, '#');
         $baseCurrency = Currency::base();
         $groups = [];
 
         if ($user && $user->can('view_order_management')) {
             $orders = Order::placed()
                 ->with(['customerInfo', 'user'])
-                ->where(function ($query) use ($like, $numeric) {
-                    if ($numeric !== '' && ctype_digit($numeric)) {
-                        $query->where('id', (int) $numeric);
-                    }
+                ->where(function ($query) use ($like, $q) {
+                    $query->matchingReference($q);
                     $query->orWhere('order_status', 'like', $like)
                         ->orWhereHas('customerInfo', function ($c) use ($like) {
                             $c->where('first_name', 'like', $like)
@@ -75,9 +72,9 @@ class DashboardController extends Controller
                     $customer = trim(($order->customerInfo->first_name ?? '') . ' ' . ($order->customerInfo->last_name ?? '')) ?: 'Guest';
 
                     return [
-                        'title' => 'Order #' . $order->id,
+                        'title' => 'Order ' . $order->orderNumber(),
                         'subtitle' => $customer . ' · ' . $order->statusLabel() . ' · ' . $baseCurrency->format($order->total_amount),
-                        'url' => route('orders.show', $order->id),
+                        'url' => route('orders.show', $order->order_uuid),
                         'icon' => 'bx-shopping-bag',
                     ];
                 })
@@ -93,20 +90,19 @@ class DashboardController extends Controller
             }
         }
 
-        $reference = Order::parseDocumentNumber($q);
-        if ($reference && $user->can('finance_management') && $user->can('view_finance_management')
+        if ($user && $user->can('finance_management') && $user->can('view_finance_management')
             && systemControl()->featureEnabled('finance', $user)) {
-            $order = Order::with(['customerInfo', 'user'])->find($reference['id']);
+            $order = Order::with(['customerInfo', 'user'])->matchingReference($q)->first();
             if ($order) {
                 $items = [];
-                $subtitle = 'Order #'.$order->id.' ? '.$order->customerName().' ? '.$order->money($order->total_amount);
-                if ($reference['prefix'] !== 'RCP-') {
+                $subtitle = 'Order '.$order->orderNumber().' · '.$order->customerName().' · '.$order->money($order->total_amount);
+                if (strcasecmp($q, $order->receiptNumber()) !== 0 && strtolower($q) !== $order->receipt_uuid) {
                     $items[] = ['title' => 'Invoice '.$order->invoiceNumber(), 'subtitle' => $subtitle,
-                        'url' => route('finance.document', [$order, 'invoice']), 'icon' => 'bx-file'];
+                        'url' => route('finance.document', [$order->invoice_uuid, 'invoice']), 'icon' => 'bx-file'];
                 }
-                if ($order->isPaid() && $reference['prefix'] !== 'INV-') {
+                if ($order->isPaid() && strcasecmp($q, $order->invoiceNumber()) !== 0 && strtolower($q) !== $order->invoice_uuid) {
                     $items[] = ['title' => 'Receipt '.$order->receiptNumber(), 'subtitle' => $subtitle,
-                        'url' => route('finance.document', [$order, 'receipt']), 'icon' => 'bx-receipt'];
+                        'url' => route('finance.document', [$order->receipt_uuid, 'receipt']), 'icon' => 'bx-receipt'];
                 }
                 if ($items) {
                     $groups[] = ['label' => 'Invoices & Receipts', 'items' => $items,

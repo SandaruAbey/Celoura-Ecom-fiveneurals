@@ -23,12 +23,12 @@
                 <h1 class="sf-checkout-heading">Complete Your Payment</h1>
                 <p class="sf-pay-text">You will be taken to Stripe to complete your payment securely.</p>
                 <dl class="sf-order-totals">
-                    <div><dt>Order</dt><dd>#{{ $order->id }}</dd></div>
+                    <div><dt>Order</dt><dd>{{ $order->orderNumber() }}</dd></div>
                     <div class="is-total"><dt>Amount</dt><dd>{{ $order->money($order->total_amount) }}</dd></div>
                 </dl>
                 <form method="post" action="{{ route('stripe.checkout') }}" id="sfPayForm">
                     @csrf
-                    <input type="hidden" name="order_id" value="{{ $order->id }}">
+                    <input type="hidden" name="order_id" value="{{ $order->order_uuid }}">
                 <button class="sf-order-btn is-wide" type="submit">Proceed to Payment @include('layouts.partials.sf-icon', ['name' => 'arrow-right'])</button>
                 </form>
 

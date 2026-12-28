@@ -403,9 +403,8 @@
                                 <a href="/notifications" class="menu-link">
                                     <i class='menu-icon bx bxs-bell'></i>
                                     <div data-i18n="Support">Notifications</div>
-                                    @if (count($unreadCount) > 0)
-                                        <div class="badge bg-danger rounded-pill ms-auto">{{ count($unreadCount) }}</div>
-                                    @elseif (! systemControl()->isFeatureEnabledRaw('notifications'))
+                                    <div data-unread-count class="badge bg-danger rounded-pill ms-auto" @if (!$unreadCount) hidden @endif>{{ $unreadCount }}</div>
+                                    @if (!$unreadCount && ! systemControl()->isFeatureEnabledRaw('notifications'))
                                         <span class="ad-sidebar-off-pill ms-auto">Off</span>
                                     @endif
                                 </a>
@@ -546,96 +545,18 @@
 
                                 <!-- Notification -->
                                 @can('notification_management')
-                                    <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-1 me-xl-0">
+                                    @if (systemControl()->featureEnabled('notifications'))
+                                    <li data-opened-at="{{ now()->timestamp }}" data-notification-feed="{{ route('notifications.menu') }}" class="nav-item dropdown-notifications navbar-dropdown dropdown me-1 me-xl-0">
                                         <a class="nav-link dropdown-toggle hide-arrow ad-nav-icon-btn" href="javascript:void(0);"
                                             data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Notifications" aria-label="Notifications">
                                             <i class="bx bx-bell fs-5"></i>
-                                            @if (count($unreadCount) > 0)
-                                                <span class="ad-nav-badge-dot"></span>
-                                            @endif
+                                            <span class="ad-nav-badge-dot" @if (!$unreadCount) hidden @endif></span>
                                         </a>
                                         <div class="dropdown-menu dropdown-menu-end ad-notif-dropdown">
-                                            <div class="ad-notif-head">
-                                                <div class="ad-notif-head-title">
-                                                    <span>Notifications</span>
-                                                    @if (count($unreadCount) > 0)
-                                                        <span class="ad-notif-pill">{{ count($unreadCount) }} new</span>
-                                                    @endif
-                                                </div>
-                                                @if (count($unreadCount) > 0)
-                                                    <form action="{{ route('notifications.readAll') }}" method="POST" class="m-0">
-                                                        @csrf
-                                                        <button type="submit" class="ad-notif-mark-all" title="Mark all as read">
-                                                            <i class="bx bx-check-double" aria-hidden="true"></i>
-                                                            <span>Mark all read</span>
-                                                        </button>
-                                                    </form>
-                                                @endif
-                                            </div>
-
-                                            <div class="ad-notif-list">
-                                                @forelse ($notifications as $notification)
-                                                    @php
-                                                        $senderName = $notification->data['sender']['name'] ?? 'System';
-                                                        $senderInitial = mb_strtoupper(mb_substr(trim((string) $senderName), 0, 1)) ?: 'S';
-                                                        $notifCat = $notification->data['category'] ?? 'general';
-                                                        $catIconMap = [
-                                                            'promotion' => ['bx-purchase-tag-alt', 'is-promo'],
-                                                            'announcement' => ['bx-bullhorn', 'is-announce'],
-                                                            'order' => ['bx-shopping-bag', 'is-order'],
-                                                            'system' => ['bx-shield-quarter', 'is-system'],
-                                                        ];
-                                                        $catVisual = $catIconMap[$notifCat] ?? null;
-                                                    @endphp
-                                                    <div class="ad-notif-item">
-                                                        <div class="ad-notif-avatar {{ $catVisual ? $catVisual[1] : '' }}" aria-hidden="true">
-                                                            @if ($catVisual)
-                                                                <i class="bx {{ $catVisual[0] }}"></i>
-                                                            @else
-                                                                <span>{{ $senderInitial }}</span>
-                                                            @endif
-                                                        </div>
-                                                        <div class="ad-notif-body">
-                                                            <div class="ad-notif-item-top">
-                                                                <span class="ad-notif-item-title">{{ $notification->data['title'] ?? 'Notification' }}</span>
-                                                                <span class="ad-notif-unread-dot" title="Unread"></span>
-                                                            </div>
-                                                            <p class="ad-notif-item-msg">{{ \Illuminate\Support\Str::limit($notification->data['message'] ?? '', 95, '...') }}</p>
-                                                            <div class="ad-notif-item-meta">
-                                                                <span>{{ $senderName }} · {{ $notification->created_at->diffForHumans() }}</span>
-                                                                <form action="{{ route('notifications.markAsRead', $notification->id) }}" method="POST" class="m-0">
-                                                                    @csrf
-                                                                    <button type="submit" class="ad-notif-item-read" title="Mark as read">
-                                                                        <i class="bx bx-check"></i>
-                                                                    </button>
-                                                                </form>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @empty
-                                                    <div class="ad-notif-empty">
-                                                        <div class="ad-notif-empty-icon">
-                                                            <i class="bx bx-bell-off" aria-hidden="true"></i>
-                                                        </div>
-                                                        <p class="ad-notif-empty-title">All caught up</p>
-                                                        <p class="ad-notif-empty-sub">You have no unread notifications.</p>
-                                                    </div>
-                                                @endforelse
-                                            </div>
-
-                                            <div class="ad-notif-footer">
-                                                <a href="{{ route('notifications.index') }}" class="ad-notif-footer-link">
-                                                    <span>View all notifications</span>
-                                                    <i class="bx bx-chevron-right" aria-hidden="true"></i>
-                                                </a>
-                                                @can('manual_notification_management')
-                                                    <a href="{{ route('notifications.index', ['tab' => 'compose']) }}" class="ad-notif-footer-compose" title="Send notification">
-                                                        <i class="bx bx-send" aria-hidden="true"></i>
-                                                    </a>
-                                                @endcan
-                                            </div>
+                                            @include('layouts.partials.notification-menu')
                                         </div>
                                     </li>
+                                    @endif
                                 @endcan
                                 <!--/ Notification -->
 
@@ -861,6 +782,10 @@
     @endif
 
     <!-- Page JS -->
+    @can('notification_management')
+        <template id="new-order-toast"><x-toast type="info" /></template>
+        <script src="{{ asset('assets/js/admin-order-alerts.js') }}" defer></script>
+    @endcan
     @stack('scripts')
 </body>
 

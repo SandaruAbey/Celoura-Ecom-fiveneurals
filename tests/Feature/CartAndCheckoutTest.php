@@ -413,10 +413,68 @@ class CartAndCheckoutTest extends TestCase
         Mail::fake();
         Notification::fake();
         $this->customerWithCart();
+        $vendor = User::factory()->create();
+        $vendor->assignRole(Role::findOrCreate('vendor'));
 
-        $this->actingAs($this->customer)->post('/cart/checkout', $this->checkoutData())->assertSessionHasNoErrors();
+        $this->actingAs($this->customer)->post('/cart/checkout', $this->checkoutData())
+            ->assertRedirect(route('order.success', Order::firstOrFail()));
 
         $this->assertSame(1, Order::count());
+        $this->assertSame(0, Cart::count());
+        $this->assertSame(4, (int) $this->product->fresh()->available_qty);
+        Mail::assertQueued(\App\Mail\CustomerOrderConfirmation::class, fn ($mail) => $mail->hasTo($this->customer->email));
+        Mail::assertQueued(\App\Mail\VendorOrderNotification::class, fn ($mail) => $mail->hasTo($vendor->email));
+        Mail::assertNothingSent();
+    }
+
+    public function test_new_order_reaches_each_active_admin_in_the_dashboard(): void
+    {
+        Mail::fake();
+        $this->customerWithCart();
+        $adminRole = Role::findOrCreate('admin');
+        $adminRole->givePermissionTo(\Spatie\Permission\Models\Permission::findOrCreate('notification_management'));
+        $admin = User::factory()->create()->assignRole($adminRole);
+        $superAdmin = User::factory()->create()->assignRole($adminRole, Role::findOrCreate('superadmin'));
+        $blocked = User::factory()->create(['is_blocked' => true])->assignRole($adminRole);
+
+        $this->actingAs($this->customer)->post('/cart/checkout', $this->checkoutData())->assertRedirect();
+        $order = Order::sole();
+        foreach ([$admin, $superAdmin] as $recipient) {
+            $notice = $recipient->unreadNotifications()->sole();
+            $this->assertSame(route('orders.show', $order), $notice->data['action_url']);
+            $feed = $this->actingAs($recipient)->getJson(route('notifications.menu'))->assertOk()->assertJsonPath('count', 1);
+            $this->assertStringContainsString('href="'.route('orders.show', $order).'"', $feed->json('html'));
+            $this->assertStringContainsString($order->orderNumber(), $feed->json('html'));
+            Mail::assertQueued(\App\Mail\VendorOrderNotification::class, fn ($mail) => $mail->hasTo($recipient->email));
+        }
+        $this->assertSame(0, $blocked->notifications()->count());
+        $this->assertSame(0, $this->customer->notifications()->count());
+        Mail::assertQueued(\App\Mail\VendorOrderNotification::class, 2);
+    }
+
+    public function test_repeated_payment_confirmation_announces_an_online_order_once(): void
+    {
+        Mail::fake();
+        config(['services.payhere.merchant_secret' => 'test-secret']);
+        $admin = User::factory()->create()->assignRole(Role::findOrCreate('admin'));
+        PaymentOption::forceCreate(['name' => 'Card', 'slug' => 'payhere', 'is_active' => true]);
+        $this->customerWithCart();
+
+        $this->actingAs($this->customer)->post('/cart/checkout', $this->checkoutData(['payment_method' => 'payhere']))->assertOk();
+        $order = Order::sole();
+        $this->assertSame(0, $admin->notifications()->count());
+        $amount = number_format($order->total_amount, 2, '.', '');
+        $notice = [
+            'merchant_id' => 'test', 'order_id' => $order->order_uuid, 'payhere_amount' => $amount,
+            'payhere_currency' => $order->currency, 'status_code' => '2', 'payment_id' => 'test-payment',
+            'md5sig' => strtoupper(md5('test'.$order->order_uuid.$amount.$order->currency.'2'.strtoupper(md5('test-secret')))),
+        ];
+        $this->post(route('payment.notify'), $notice)->assertOk();
+        $this->post(route('payment.notify'), $notice)->assertOk();
+
+        $this->assertTrue($order->fresh()->isPaid());
+        $this->assertSame(route('orders.show', $order), $admin->unreadNotifications()->sole()->data['action_url']);
+        Mail::assertQueued(\App\Mail\VendorOrderNotification::class, 1);
     }
 
     public function test_delivery_is_required_when_options_exist_and_priced_by_the_server(): void
@@ -465,7 +523,7 @@ class CartAndCheckoutTest extends TestCase
         $other->assignRole('user');
         $order = Order::forceCreate(['user_id' => $other->id, 'customer_info_id' => 0, 'sub_total_amount' => 1, 'delivery_fee' => 0, 'delivery_option_id' => 0, 'delivery_option_name' => '', 'total_amount' => 1, 'payment_status' => 'pending', 'order_status' => 'pending', 'payment_option' => 'stripe']);
 
-        $this->actingAs($this->customer)->post('/stripe/checkout', ['order_id' => $order->id])->assertNotFound();
+        $this->actingAs($this->customer)->post('/stripe/checkout', ['order_id' => $order->order_uuid])->assertNotFound();
     }
 
     public function test_delivery_follows_the_country_and_can_be_free_over_an_amount(): void

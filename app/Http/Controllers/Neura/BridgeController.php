@@ -265,10 +265,11 @@ class BridgeController extends Controller
 
         $orderNumber = ltrim(trim((string) $request->query('order_number', '')), '#');
         if ($orderNumber !== '') {
-            if (! ctype_digit($orderNumber)) {
-                return response()->json(['items' => [], 'next_cursor' => null]);
+            if (ctype_digit($orderNumber)) {
+                $query->whereKey((int) $orderNumber);
+            } else {
+                $query->matchingReference($orderNumber);
             }
-            $query->whereKey((int) $orderNumber);
         }
 
         if ($since instanceof Carbon) {
@@ -292,15 +293,14 @@ class BridgeController extends Controller
      */
     public function order(string $id): JsonResponse
     {
-        $cleanId = ltrim(trim($id), '#');
-        if (! ctype_digit($cleanId)) {
-            return response()->json(['error' => "Order not found: {$id}"], 404);
-        }
-
+        $reference = ltrim(trim($id), '#');
         $order = Order::query()
             ->placed()
             ->with(['customerInfo.user', 'user', 'orderItems.product', 'orderItems.variant', 'logs'])
-            ->find((int) $cleanId);
+            ->when(ctype_digit($reference),
+                fn ($query) => $query->whereKey((int) $reference),
+                fn ($query) => $query->where('order_uuid', $reference))
+            ->first();
 
         if (! $order) {
             return response()->json(['error' => "Order not found: {$id}"], 404);
@@ -548,7 +548,8 @@ class BridgeController extends Controller
 
         return [
             'external_id' => (string) $order->id,
-            'order_number' => (string) $order->id,
+            'order_number' => $order->orderNumber(),
+            'order_uuid' => $order->order_uuid,
             'status' => $status,
             'payment_status' => $paymentStatus,
             'fulfillment_status' => $fulfillmentStatus,

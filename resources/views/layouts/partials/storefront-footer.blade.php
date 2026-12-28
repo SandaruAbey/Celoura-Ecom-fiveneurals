@@ -66,12 +66,12 @@
                             <li><a href="{{ auth()->check() ? route('my.profile') : route('login') }}">My Account</a></li>
                             <li><a href="{{ route('search', ['deals' => 1]) }}">Hot Deals &amp; Offers</a></li>
                         </ul>
-                        <div class="footer-payment mt-20">
+                        {{-- <div class="footer-payment mt-20">
                             <span class="d-block mb-2">We Accept:</span>
                             <img src="{{ asset('assets/gifoy/img/payment/visa.svg') }}" alt="Visa" loading="lazy">
                             <img src="{{ asset('assets/gifoy/img/payment/mastercard.svg') }}" alt="Mastercard" loading="lazy">
                             <img src="{{ asset('assets/gifoy/img/payment/amex.svg') }}" alt="Amex" loading="lazy">
-                        </div>
+                        </div> --}}
                     </div>
                 </div>
             </div>
