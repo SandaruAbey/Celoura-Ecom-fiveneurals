@@ -184,7 +184,7 @@ class ProductController extends Controller
 
     public function destroy($id)
     {
-        $product = $this->findManageable($id)->load('images');
+        $product = $this->findManageable($id)->load(['images', 'variants']);
 
         // Past orders still point at their products, so these stay. Customers cannot see a hidden one.
         if ($product->orderItems()->exists()) {
@@ -196,6 +196,7 @@ class ProductController extends Controller
         $files = [
             ...($product->image ? ['products/'.$product->image] : []),
             ...$product->images->pluck('image_path')->filter()->map(fn ($path) => 'products/sub-images/'.$path),
+            ...$product->variants->pluck('image')->filter()->map(fn ($path) => 'products/variants/'.$path),
         ];
 
         DB::transaction(function () use ($product, $name) {
@@ -268,7 +269,11 @@ class ProductController extends Controller
                 ->map(fn ($variation) => [
                     'id' => $variation->id,
                     'name' => $variation->name,
-                    'options' => $variation->options->map(fn ($option) => ['id' => $option->id, 'name' => $option->name])->values(),
+                    'options' => $variation->options->map(fn ($option) => [
+                        'id' => $option->id,
+                        'name' => $option->name,
+                        'color_code' => $option->color_code,
+                    ])->values(),
                 ])->values()]);
 
         return [
@@ -365,8 +370,18 @@ class ProductController extends Controller
     {
         $rows = collect($request->validated('variants') ?? []);
         $default = (string) $request->validated('default_variant');
+        $staleFiles = [];
 
-        $product->variants()->whereNotIn('option_key', $rows->keys()->map(fn ($key) => (string) $key)->all())->get()->each->delete();
+        $removedVariants = $product->variants()
+            ->whereNotIn('option_key', $rows->keys()->map(fn ($key) => (string) $key)->all())
+            ->get();
+
+        foreach ($removedVariants as $removed) {
+            if ($removed->image) {
+                $staleFiles[] = 'products/variants/' . $removed->image;
+            }
+            $removed->delete();
+        }
 
         foreach ($rows as $key => $row) {
             $key = (string) $key;
@@ -382,6 +397,22 @@ class ProductController extends Controller
             if ($variant->wasRecentlyCreated) {
                 $variant->options()->sync(explode('-', $key));
             }
+
+            if ($request->hasFile("variant_images.{$key}")) {
+                $oldVariantImage = $variant->image;
+                $newVariantImage = basename($request->file("variant_images.{$key}")->store('products/variants', 'public'));
+                $variant->update(['image' => $newVariantImage]);
+                if ($oldVariantImage && $oldVariantImage !== $newVariantImage) {
+                    $staleFiles[] = 'products/variants/' . $oldVariantImage;
+                }
+            } elseif ($request->boolean("remove_variant_images.{$key}") && $variant->image) {
+                $staleFiles[] = 'products/variants/' . $variant->image;
+                $variant->update(['image' => null]);
+            }
+        }
+
+        if ($staleFiles !== []) {
+            Storage::disk('public')->delete($staleFiles);
         }
 
         $product->syncFromVariants();

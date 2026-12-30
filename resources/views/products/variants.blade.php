@@ -1,16 +1,26 @@
 {{-- Options such as size and grade, each combination with its own price and stock. Built by the script in products/form. --}}
 @php
+    $existingImages = ($product?->variants ?? collect())
+        ->mapWithKeys(fn ($variant) => [$variant->option_key => $variant->imageUrl()]);
     $savedVariants = old('variants') !== null
-        ? collect(old('variants'))
+        ? collect(old('variants'))->map(fn ($row, $key) => [
+            'price' => $row['price'] ?? '',
+            'discount_price' => $row['discount_price'] ?? '',
+            'stock' => $row['stock'] ?? '',
+            'is_active' => filter_var($row['is_active'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'image_url' => $existingImages[$key] ?? null,
+        ])
         : ($product?->variants ?? collect())->mapWithKeys(fn ($variant) => [$variant->option_key => [
             'price' => $variant->price,
             'discount_price' => $variant->discount_price,
             'stock' => $variant->stock,
             'is_active' => $variant->is_active,
+            'image_url' => $variant->imageUrl(),
         ]]);
     $savedDefault = old('default_variant', $product?->variants?->firstWhere('is_default', true)?->option_key);
     $variantErrors = collect($errors->get('variants'))
         ->merge(collect($errors->get('variants.*'))->flatten())
+        ->merge(collect($errors->get('variant_images.*'))->flatten())
         ->unique()
         ->values();
     $variantFormData = ['groups' => $optionGroups, 'saved' => $savedVariants, 'default' => $savedDefault];
@@ -53,6 +63,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Option</th>
+                        <th scope="col">Image</th>
                         <th scope="col">Price{{ $currency ? ' ('.$currency.')' : '' }}</th>
                         <th scope="col">Sale price</th>
                         <th scope="col">Stock</th>

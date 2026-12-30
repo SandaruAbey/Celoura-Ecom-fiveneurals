@@ -200,7 +200,11 @@ class VariationController extends Controller
     private function saveOptions(Variation $variation, array $options): void
     {
         foreach (array_values($options) as $index => $option) {
-            $values = ['name' => $option['name'], 'position' => $index + 1];
+            $values = [
+                'name' => $option['name'],
+                'color_code' => $option['color_code'] ?? null,
+                'position' => $index + 1,
+            ];
 
             $option['id']
                 ? VariationOption::where('variation_id', $variation->id)->whereKey($option['id'])->update($values)

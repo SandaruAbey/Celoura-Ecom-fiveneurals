@@ -6076,3 +6076,129 @@ a.adm-sidebar-user-card:hover {
     .adm-page-head .adm-page-sub { font-size: 13px; line-height: 1.45; }
     .adm-page .pagination { flex-wrap: wrap; gap: 2px; }
 }
+
+
+/* Variation option color swatches & per-variant image uploader */
+.adm-color-dot {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.22);
+    vertical-align: -2px;
+    margin-right: 6px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.adm-option-color {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.adm-option-swatch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1.5px dashed #cbd5e1;
+    background: #f8fafc;
+    color: #64748b;
+    cursor: pointer;
+    margin: 0;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+    overflow: hidden;
+}
+
+.adm-option-swatch:hover {
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+}
+
+.adm-option-color.has-color .adm-option-swatch {
+    border-style: solid;
+    border-color: rgba(15, 23, 42, 0.18);
+}
+
+.adm-option-color.has-color .adm-option-swatch-plus {
+    display: none;
+}
+
+.adm-option-swatch input[type="color"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+}
+
+.adm-option-color-clear {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 1px solid #fff;
+    background: #ef4444;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+}
+
+.adm-variant-img-cell {
+    min-width: 148px;
+}
+
+.adm-variant-img-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.adm-variant-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-size: 18px;
+}
+
+.adm-variant-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.adm-variant-img-btn {
+    cursor: pointer;
+    white-space: nowrap;
+    margin: 0;
+}
+
+.adm-variant-img-clear {
+    font-size: 18px;
+    line-height: 1;
+    text-decoration: none;
+}

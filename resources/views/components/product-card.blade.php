@@ -37,7 +37,7 @@
             @if ($product->category)
                 <a href="{{ route('category.filter', $product->category->slug) }}" class="product-cat-label">{{ $product->category->name }}</a>
             @endif
-            <h3 class="product-title"><a href="{{ $productUrl }}">{{ $product->name }}</a></h3>
+            <h3 class="product-title"><a href="{{ $productUrl }}" title="{{ $product->name }}">{{ $product->name }}</a></h3>
             <div class="product-rate" aria-label="Rated {{ $rating }} out of 5">
                 @for ($i = 1; $i <= 5; $i++)
                     <i class="{{ $i <= $rating ? 'fa-solid' : 'fa-regular' }} fa-star"></i>

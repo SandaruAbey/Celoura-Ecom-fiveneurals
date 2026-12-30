@@ -7,9 +7,18 @@
 
     // Rows in the order shown. After a mistake, the rows as they were sent.
     $optionRows = collect(old('options', $variation
-        ? $variation->options->map(fn ($option) => ['id' => $option->id, 'name' => $option->name])->all()
-        : [['id' => null, 'name' => '']]))
-        ->map(fn ($row) => ['id' => $row['id'] ?? null, 'name' => $row['name'] ?? '', 'products' => (int) ($optionUse[$row['id'] ?? 0] ?? 0)])
+        ? $variation->options->map(fn ($option) => [
+            'id' => $option->id,
+            'name' => $option->name,
+            'color_code' => $option->color_code,
+        ])->all()
+        : [['id' => null, 'name' => '', 'color_code' => '']]))
+        ->map(fn ($row) => [
+            'id' => $row['id'] ?? null,
+            'name' => $row['name'] ?? '',
+            'color_code' => $row['color_code'] ?? '',
+            'products' => (int) ($optionUse[$row['id'] ?? 0] ?? 0),
+        ])
         ->values();
 
     $chosenCategories = collect(old('categories', $variation?->categories->pluck('id')->all() ?? []))->map(fn ($id) => (int) $id);
@@ -51,7 +60,7 @@
             <div class="adm-panel-head mb-1">
                 <h2 class="adm-panel-title" id="optionsTitle">Options</h2>
             </div>
-            <p class="adm-panel-note mt-0 mb-3">Customers see them in this order. Renaming one keeps it on every product that uses it.</p>
+            <p class="adm-panel-note mt-0 mb-3">Customers see them in this order. Optionally pick a color swatch for each option (great for Colours). Renaming one keeps it on every product that uses it.</p>
 
             @if ($optionErrors->isNotEmpty())
                 <div class="alert alert-danger py-2 mb-3" role="alert" id="optionsError">
@@ -67,8 +76,17 @@
                 @foreach ($optionRows as $row)
                     <li class="adm-option-row" data-products="{{ $row['products'] }}">
                         <input type="hidden" data-field="id" value="{{ $row['id'] }}">
+                        <input type="hidden" data-field="color_code" value="{{ $row['color_code'] }}">
                         <span class="adm-option-num" aria-hidden="true"></span>
-                        <input class="form-control" type="text" data-field="name" value="{{ $row['name'] }}" maxlength="60" autocomplete="off" placeholder="100g">
+                        <span class="adm-option-color {{ $row['color_code'] ? 'has-color' : '' }}">
+                            <label class="adm-option-swatch" title="{{ $row['color_code'] ? 'Color: ' . $row['color_code'] . ' (click to change)' : 'Add color swatch (optional)' }}"
+                                @if ($row['color_code']) style="background: {{ $row['color_code'] }};" @endif>
+                                <input type="color" data-color-picker value="{{ $row['color_code'] ?: '#F82BA9' }}" aria-label="Pick color">
+                                <span class="adm-option-swatch-plus" aria-hidden="true"><i class="bx bx-palette"></i></span>
+                            </label>
+                            <button type="button" class="adm-option-color-clear" data-color-clear title="Remove color" aria-label="Remove color" @unless ($row['color_code']) hidden @endunless>&times;</button>
+                        </span>
+                        <input class="form-control" type="text" data-field="name" value="{{ $row['name'] }}" maxlength="60" autocomplete="off" placeholder="Pink, Blue, 100g">
                         @if ($row['products'] > 0)
                             <span class="adm-option-use" title="Sold in {{ $row['products'] }} {{ Str::plural('product', $row['products']) }}">{{ $row['products'] }} {{ Str::plural('product', $row['products']) }}</span>
                         @endif
@@ -84,8 +102,16 @@
             <template id="optionTemplate">
                 <li class="adm-option-row" data-products="0">
                     <input type="hidden" data-field="id" value="">
+                    <input type="hidden" data-field="color_code" value="">
                     <span class="adm-option-num" aria-hidden="true"></span>
-                    <input class="form-control" type="text" data-field="name" value="" maxlength="60" autocomplete="off" placeholder="250g">
+                    <span class="adm-option-color">
+                        <label class="adm-option-swatch" title="Add color swatch (optional)">
+                            <input type="color" data-color-picker value="#F82BA9" aria-label="Pick color">
+                            <span class="adm-option-swatch-plus" aria-hidden="true"><i class="bx bx-palette"></i></span>
+                        </label>
+                        <button type="button" class="adm-option-color-clear" data-color-clear title="Remove color" aria-label="Remove color" hidden>&times;</button>
+                    </span>
+                    <input class="form-control" type="text" data-field="name" value="" maxlength="60" autocomplete="off" placeholder="Pink, Blue, 250g">
                     <span class="adm-option-tools">
                         <button class="btn btn-icon btn-secondary" type="button" data-move="-1"><i class="bx bx-chevron-up" aria-hidden="true"></i></button>
                         <button class="btn btn-icon btn-secondary" type="button" data-move="1"><i class="bx bx-chevron-down" aria-hidden="true"></i></button>
@@ -191,6 +217,7 @@
                     const used = Number(row.dataset.products);
                     row.querySelector('.adm-option-num').textContent = index + 1;
                     row.querySelector('[data-field="id"]').name = `options[${index}][id]`;
+                    row.querySelector('[data-field="color_code"]').name = `options[${index}][color_code]`;
                     const name = row.querySelector('[data-field="name"]');
                     name.name = `options[${index}][name]`;
                     name.setAttribute('aria-label', `Option ${index + 1} name`);
@@ -220,6 +247,19 @@
                 const button = event.target.closest('button');
                 if (!button || button.disabled) return;
                 const row = button.closest('.adm-option-row');
+
+                if (button.hasAttribute('data-color-clear')) {
+                    const wrap = row.querySelector('.adm-option-color');
+                    const hidden = row.querySelector('[data-field="color_code"]');
+                    const swatch = row.querySelector('.adm-option-swatch');
+                    hidden.value = '';
+                    wrap.classList.remove('has-color');
+                    swatch.style.background = '';
+                    swatch.title = 'Add color swatch (optional)';
+                    button.hidden = true;
+                    list.dispatchEvent(new Event('change', { bubbles: true }));
+                    return;
+                }
 
                 if (button.hasAttribute('data-remove')) {
                     const next = row.nextElementSibling || row.previousElementSibling;
@@ -253,7 +293,23 @@
                 }
             });
 
-            list.addEventListener('input', renumber);
+            list.addEventListener('input', (event) => {
+                if (event.target.matches('[data-color-picker]')) {
+                    const row = event.target.closest('.adm-option-row');
+                    const color = event.target.value.toUpperCase();
+                    const wrap = row.querySelector('.adm-option-color');
+                    const hidden = row.querySelector('[data-field="color_code"]');
+                    const swatch = row.querySelector('.adm-option-swatch');
+                    const clearBtn = row.querySelector('[data-color-clear]');
+                    hidden.value = color;
+                    wrap.classList.add('has-color');
+                    swatch.style.background = color;
+                    swatch.title = `Color: ${color} (click to change)`;
+                    clearBtn.hidden = false;
+                    return;
+                }
+                renumber();
+            });
             renumber();
         })();
     </script>
