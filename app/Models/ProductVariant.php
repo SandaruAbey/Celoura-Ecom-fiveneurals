@@ -12,6 +12,7 @@ class ProductVariant extends Model
     protected $fillable = [
         'product_id',
         'option_key',
+        'image',
         'price',
         'purchase_price',
         'discount_price',
@@ -63,6 +64,11 @@ class ProductVariant extends Model
     public function canBeBought(): bool
     {
         return $this->is_active && $this->stock > 0;
+    }
+
+    public function imageUrl(): ?string
+    {
+        return $this->image ? asset('storage/products/variants/' . $this->image) : null;
     }
 
     /**

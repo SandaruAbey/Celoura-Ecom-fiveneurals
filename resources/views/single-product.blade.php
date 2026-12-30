@@ -27,15 +27,6 @@
         $stockLeft = $chosen ? ($chosen->is_active ? $chosen->stock : 0) : ($product->is_stock_available ? (int) $product->available_qty : 0);
         $inStock = $product->has_variants ? $variants->contains(fn ($variant) => $variant->canBeBought()) : $stockLeft > 0;
         $chosenInStock = $stockLeft > 0;
-        $variantData = $variants->map(fn ($variant) => [
-            'id' => $variant->id,
-            'key' => $variant->option_key,
-            'price' => money()->price($variant->price),
-            'now' => money()->price($variant->sellingPrice()),
-            'stock' => $variant->stock,
-        ])->values();
-        $canBuy = ! auth()->check() || auth()->user()->hasRole('user');
-
         $galleryImages = collect();
         if ($product->image) {
             $galleryImages->push(asset('storage/products/' . $product->image));
@@ -43,10 +34,27 @@
         foreach ($product->images as $image) {
             $galleryImages->push(asset('storage/products/sub-images/' . $image->image_path));
         }
+        foreach ($variants as $variant) {
+            $variantImgUrl = $variant->imageUrl();
+            if ($variantImgUrl && ! $galleryImages->contains($variantImgUrl)) {
+                $galleryImages->push($variantImgUrl);
+            }
+        }
         $hasPhotos = $galleryImages->isNotEmpty();
         if (! $hasPhotos) {
             $galleryImages->push(asset('assets/img/no-product.png'));
         }
+
+        $imageIndexMap = $galleryImages->flip();
+        $variantData = $variants->map(fn ($variant) => [
+            'id' => $variant->id,
+            'key' => $variant->option_key,
+            'price' => money()->price($variant->price),
+            'now' => money()->price($variant->sellingPrice()),
+            'stock' => $variant->stock,
+            'imageIndex' => ($variantImgUrl = $variant->imageUrl()) ? $imageIndexMap->get($variantImgUrl) : null,
+        ])->values();
+        $canBuy = ! auth()->check() || auth()->user()->hasRole('user');
 
         $reviewsOn = (bool) $setting?->customer_reviews;
         $averageRating = $product->reviews->avg('rating') ?? 0;
@@ -159,7 +167,12 @@
                                                         <label class="sf-detail-chip">
                                                             <input type="radio" name="option[{{ $groupId }}]" value="{{ $option->id }}" data-option-group="{{ $groupId }}"
                                                                 @checked($chosen?->options->contains('id', $option->id))>
-                                                            <span>{{ $option->name }}</span>
+                                                            <span>
+                                                                @if ($option->color_code)
+                                                                    <span class="sf-color-swatch" style="background: {{ $option->color_code }};" aria-hidden="true"></span>
+                                                                @endif
+                                                                {{ $option->name }}
+                                                            </span>
                                                         </label>
                                                     @endforeach
                                                 </div>
@@ -423,7 +436,7 @@
                     return choice;
                 };
                 const statusBadge = document.querySelector('[data-detail-status]');
-                const show = function () {
+                const show = function (userChanged) {
                     const choice = picked();
                     const variant = byKey[keyOf(Object.values(choice))];
                     const left = variant ? variant.stock : 0;
@@ -435,6 +448,11 @@
                         document.querySelector('[data-detail-off]').textContent = Math.round((variant.price - variant.now) / variant.price * 100) + '% Off';
                         buyRowData.unitPrice = variant.now;
                         buyRowData.unitWas = onSale ? variant.price : '';
+                        if (variant.imageIndex !== null && variant.imageIndex !== undefined) {
+                            goTo(variant.imageIndex);
+                        } else if (userChanged) {
+                            goTo(0);
+                        }
                     }
                     document.querySelector('[data-detail-saving]').hidden = !onSale;
                     document.querySelector('[data-detail-stock]').textContent = left > 0 ? left + ' Items In Stock' : (variant ? 'Out of Stock' : 'Not available in this combination');
@@ -455,8 +473,8 @@
                         radio.closest('.sf-detail-chip').classList.toggle('is-unavailable', !match || match.stock < 1);
                     });
                 };
-                radios.forEach((radio) => radio.addEventListener('change', show));
-                show();
+                radios.forEach((radio) => radio.addEventListener('change', () => show(true)));
+                show(false);
             }
 
             // Sticky phone buy bar

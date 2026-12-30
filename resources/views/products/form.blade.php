@@ -302,6 +302,104 @@
                     return td;
                 };
 
+                const pendingFiles = {};
+                const pendingPreviews = {};
+                const removedImages = {};
+
+                const makeColorDot = (colorCode) => {
+                    const dot = document.createElement('span');
+                    dot.className = 'adm-color-dot';
+                    dot.style.background = colorCode;
+                    dot.setAttribute('aria-hidden', 'true');
+                    return dot;
+                };
+
+                const imageCell = (key, label) => {
+                    const td = document.createElement('td');
+                    td.className = 'adm-variant-img-cell';
+
+                    const box = document.createElement('div');
+                    box.className = 'adm-variant-img-wrap';
+
+                    const thumb = document.createElement('span');
+                    thumb.className = 'adm-variant-thumb';
+
+                    const removeInput = Object.assign(document.createElement('input'), {
+                        type: 'hidden',
+                        name: `remove_variant_images[${key}]`,
+                        value: removedImages[key] ? '1' : '0',
+                    });
+
+                    const fileInput = Object.assign(document.createElement('input'), {
+                        type: 'file',
+                        name: `variant_images[${key}]`,
+                        accept: 'image/jpeg,image/png,image/webp,image/gif',
+                        className: 'visually-hidden',
+                    });
+                    fileInput.setAttribute('aria-label', `Image for ${label}`);
+
+                    if (pendingFiles[key] && typeof DataTransfer !== 'undefined') {
+                        const dt = new DataTransfer();
+                        dt.items.add(pendingFiles[key]);
+                        fileInput.files = dt.files;
+                    }
+
+                    const uploadLabel = document.createElement('label');
+                    uploadLabel.className = 'btn btn-sm btn-secondary adm-variant-img-btn';
+                    const uploadText = document.createElement('span');
+                    uploadLabel.append(uploadText, fileInput);
+
+                    const clearBtn = document.createElement('button');
+                    clearBtn.type = 'button';
+                    clearBtn.className = 'btn btn-sm btn-link text-danger p-0 px-1 adm-variant-img-clear';
+                    clearBtn.innerHTML = '&times;';
+                    clearBtn.title = `Remove image for ${label}`;
+                    clearBtn.setAttribute('aria-label', `Remove image for ${label}`);
+
+                    const syncPreview = () => {
+                        const src = pendingPreviews[key] || (!removedImages[key] ? values[key]?.image_url : null);
+                        if (src) {
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.alt = label;
+                            thumb.replaceChildren(img);
+                            uploadText.textContent = 'Change';
+                            clearBtn.hidden = false;
+                        } else {
+                            thumb.innerHTML = '<i class="bx bx-image-add" aria-hidden="true"></i>';
+                            uploadText.textContent = 'Upload';
+                            clearBtn.hidden = true;
+                        }
+                    };
+
+                    fileInput.addEventListener('change', () => {
+                        const file = fileInput.files?.[0];
+                        if (!file) return;
+                        if (pendingPreviews[key]) URL.revokeObjectURL(pendingPreviews[key]);
+                        pendingFiles[key] = file;
+                        pendingPreviews[key] = URL.createObjectURL(file);
+                        removedImages[key] = false;
+                        removeInput.value = '0';
+                        syncPreview();
+                    });
+
+                    clearBtn.addEventListener('click', () => {
+                        if (pendingPreviews[key]) URL.revokeObjectURL(pendingPreviews[key]);
+                        delete pendingFiles[key];
+                        delete pendingPreviews[key];
+                        fileInput.value = '';
+                        removedImages[key] = true;
+                        removeInput.value = '1';
+                        syncPreview();
+                        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+
+                    syncPreview();
+                    box.append(thumb, uploadLabel, clearBtn, removeInput);
+                    td.append(box);
+                    return td;
+                };
+
                 const drawRows = () => {
                     const combos = combinations();
                     // A product just being split into options starts each row at its single price. Later rows start empty.
@@ -309,15 +407,20 @@
                     rows.replaceChildren(...combos.map((combo) => {
                         const key = keyFor(combo.map((option) => option.id));
                         const label = combo.map((option) => option.name).join(' · ');
-                        values[key] ??= { price: simplePrice, discount_price: '', stock: '', is_active: true };
+                        values[key] ??= { price: simplePrice, discount_price: '', stock: '', is_active: true, image_url: null };
 
                         const tr = document.createElement('tr');
                         tr.dataset.options = combo.map((option) => option.id).join(',');
                         const name = document.createElement('th');
                         name.scope = 'row';
                         name.className = 'adm-variant-name';
-                        name.textContent = label;
+                        combo.forEach((option, idx) => {
+                            if (idx > 0) name.append(document.createTextNode(' · '));
+                            if (option.color_code) name.append(makeColorDot(option.color_code));
+                            name.append(document.createTextNode(option.name));
+                        });
                         tr.append(name);
+                        tr.append(imageCell(key, label));
                         tr.append(cell(key, 'price', { min: '0.01', step: '0.01', required: '', inputmode: 'decimal', 'aria-label': `Price for ${label}` }));
                         tr.append(cell(key, 'discount_price', { min: '0.01', step: '0.01', inputmode: 'decimal', placeholder: 'None', 'aria-label': `Sale price for ${label}` }));
                         tr.append(cell(key, 'stock', { min: '0', step: '1', required: '', inputmode: 'numeric', 'aria-label': `Stock for ${label}` }));
@@ -381,7 +484,11 @@
                                 box.checked ? chosen.add(option.id) : chosen.delete(option.id);
                                 drawRows();
                             });
-                            label.append(box, document.createTextNode(option.name));
+                            if (option.color_code) {
+                                label.append(box, makeColorDot(option.color_code), document.createTextNode(option.name));
+                            } else {
+                                label.append(box, document.createTextNode(option.name));
+                            }
                             chips.append(label);
                         });
                         fieldset.append(legend, chips);

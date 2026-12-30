@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class VariationOption extends Model
 {
-    protected $fillable = ['variation_id', 'name', 'position'];
+    protected $fillable = ['variation_id', 'name', 'color_code', 'position'];
 
     protected static function booted(): void
     {

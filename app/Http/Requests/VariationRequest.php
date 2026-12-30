@@ -22,10 +22,15 @@ class VariationRequest extends FormRequest
         // Options arrive in the order shown. Empty new rows are left out, so an extra blank row does no harm.
         $options = collect(is_array($this->input('options')) ? $this->input('options') : [])
             ->filter(fn ($option) => is_array($option))
-            ->map(fn ($option) => [
-                'id' => filled($option['id'] ?? null) ? $option['id'] : null,
-                'name' => is_string($option['name'] ?? null) ? trim($option['name']) : ($option['name'] ?? null),
-            ])
+            ->map(function ($option) {
+                $rawColor = is_string($option['color_code'] ?? null) ? strtoupper(trim($option['color_code'])) : '';
+
+                return [
+                    'id' => filled($option['id'] ?? null) ? $option['id'] : null,
+                    'name' => is_string($option['name'] ?? null) ? trim($option['name']) : ($option['name'] ?? null),
+                    'color_code' => $rawColor !== '' ? $rawColor : null,
+                ];
+            })
             ->reject(fn ($option) => $option['id'] === null && ($option['name'] === null || $option['name'] === ''))
             ->values()
             ->all();
@@ -48,6 +53,7 @@ class VariationRequest extends FormRequest
             'options' => ['required', 'array', 'max:50'],
             'options.*.id' => ['nullable', 'integer'],
             'options.*.name' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
+            'options.*.color_code' => ['nullable', 'string', 'regex:/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/'],
         ];
     }
 
@@ -82,6 +88,7 @@ class VariationRequest extends FormRequest
             'options.*.name.required' => 'Enter a name for this option, or remove it.',
             'options.*.name.max' => 'Keep option names to 60 characters.',
             'options.*.name.distinct' => 'This option is listed twice.',
+            'options.*.color_code.regex' => 'Pick a valid hex color (for example #F82BA9).',
         ];
     }
 }

@@ -78,7 +78,12 @@
                                             @if ($variation->options->isNotEmpty())
                                                 <ul class="adm-option-pills" aria-label="Options">
                                                     @foreach ($variation->options->take(8) as $option)
-                                                        <li>{{ $option->name }}</li>
+                                                        <li>
+                                                            @if ($option->color_code)
+                                                                <span class="adm-color-dot" style="background: {{ $option->color_code }};" aria-hidden="true"></span>
+                                                            @endif
+                                                            {{ $option->name }}
+                                                        </li>
                                                     @endforeach
                                                     @if ($variation->options->count() > 8)
                                                         <li class="is-more">+{{ $variation->options->count() - 8 }}</li>
