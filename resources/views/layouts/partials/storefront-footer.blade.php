@@ -97,8 +97,17 @@
                             @if ($config?->instagram_url)
                                 <a href="{{ $config->instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
                             @endif
+                            @if ($config?->tiktok_url)
+                                <a href="{{ $config->tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                            @endif
+                            @if ($config?->youtube_url)
+                                <a href="{{ $config->youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                            @endif
                             @if ($config?->twitter_url)
                                 <a href="{{ $config->twitter_url }}" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+                            @endif
+                            @if ($config?->linkedin_url)
+                                <a href="{{ $config->linkedin_url }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
                             @endif
                             @if ($config?->whatsapp_number)
                                 <a href="https://wa.me/{{ $config->whatsapp_number }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>

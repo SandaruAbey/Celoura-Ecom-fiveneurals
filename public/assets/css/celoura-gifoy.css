@@ -2341,3 +2341,53 @@ button[data-sf-order-toggle]:hover {
         padding-right: 4px;
     }
 }
+
+
+/* Product page share buttons */
+.sf-share-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sf-share-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sf-dark, #160E4B);
+}
+
+.sf-share-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sf-share-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #E9DFEC;
+    background: #ffffff;
+    color: var(--sf-dark, #160E4B);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 0;
+}
+
+.sf-share-btn:hover {
+    transform: translateY(-2px);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.sf-share-btn.is-whatsapp:hover { background: #25D366; }
+.sf-share-btn.is-facebook:hover { background: #1877F2; }
+.sf-share-btn.is-twitter:hover { background: #111111; }
+.sf-share-btn.is-copy:hover,
+.sf-share-btn.is-native:hover { background: var(--sf-primary, #F82BA9); }

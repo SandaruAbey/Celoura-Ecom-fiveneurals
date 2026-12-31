@@ -44,6 +44,8 @@
         'sameAs' => array_values(array_filter([
             $config?->facebook_url ?? null,
             $config?->instagram_url ?? null,
+            $config?->tiktok_url ?? null,
+            $config?->youtube_url ?? null,
             $config?->twitter_url ?? null,
             $config?->linkedin_url ?? null,
         ])),
