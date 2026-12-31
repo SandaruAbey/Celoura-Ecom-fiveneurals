@@ -120,17 +120,6 @@ class SettingController extends Controller
             $setting->update($colors);
         }
 
-        $navBg = $colors['nav_bg_color'];
-        $cssPath = public_path('/assets/css/demo.css');
-
-        if (! app()->runningUnitTests() && File::exists($cssPath)) {
-            $cssContent = File::get($cssPath);
-            $cssContent = preg_replace('/\.menu-vertical\s*{[^}]*background-color:\s*#[0-9A-Fa-f]{6}[^}]*}/', '', $cssContent);
-            $newCssRule = "\n.menu-vertical { background-color: {$navBg} !important; }";
-            $cssContent .= $newCssRule;
-            File::put($cssPath, $cssContent);
-        }
-
         brand()->refresh();
 
         $msg = $request->boolean('reset_defaults')
