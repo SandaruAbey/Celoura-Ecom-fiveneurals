@@ -56,19 +56,47 @@ h1, h2, h3, h4, h5, h6 {
   padding: 2px 0;
 }
 
-.celoura-brand-logo {
-  height: 78px;
-  width: auto;
-  max-width: 220px;
+.main-navigation .celoura-brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  padding: 5px;
+  margin: -4px 0;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    0 6px 18px rgba(248, 43, 169, 0.18),
+    0 2px 6px rgba(22, 14, 75, 0.10),
+    0 0 0 1.5px rgba(212, 168, 83, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.main-navigation .celoura-brand-link:hover {
+  transform: scale(1.05);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    0 8px 22px rgba(248, 43, 169, 0.26),
+    0 2px 6px rgba(22, 14, 75, 0.12),
+    0 0 0 1.5px rgba(212, 168, 83, 0.70);
+}
+
+.main-navigation .celoura-brand-logo {
+  height: 60px;
+  width: 60px;
+  max-width: 60px;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 3px 10px rgba(248, 43, 169, 0.16));
+  filter: contrast(1.12) saturate(1.12);
   transition: transform 0.25s ease, filter 0.25s ease;
 }
 
-.celoura-brand-link:hover .celoura-brand-logo {
-  transform: scale(1.04);
-  filter: drop-shadow(0 5px 14px rgba(248, 43, 169, 0.28));
+.main-navigation .celoura-brand-link:hover .celoura-brand-logo {
+  transform: none;
+  filter: contrast(1.15) saturate(1.16);
 }
 
 .footer-logo .celoura-brand-logo {
@@ -84,41 +112,115 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 900 !important;
 }
 
-/* Header Top & Navigation — Exact Gifoy Blush Pink & Hot Pink Theme */
+/* Header Top & Navigation — 3D Blush Capsule Shell + Pure iOS Liquid Glass Buttons */
+.header {
+  padding: 10px 14px 4px;
+  background: transparent;
+  position: relative;
+  z-index: 1020;
+}
+
 .header-top {
-  background: #FEEDF7 !important;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(248, 43, 169, 0.08);
+  max-width: 1320px;
+  margin: 0 auto 8px;
+  padding: 7px 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 224, 240, 0.82) 55%, rgba(255, 208, 232, 0.86) 100%) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(248, 43, 169, 0.14),
+    0 6px 18px rgba(248, 43, 169, 0.12),
+    0 2px 6px rgba(22, 14, 75, 0.05);
+}
+
+.header-top .container {
+  max-width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.header-top-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.header-top-right .header-top-list {
+  justify-content: flex-end;
+}
+
+.header-top-list > li {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.header-top-list > li + li {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(248, 43, 169, 0.22);
 }
 
 .header-top-list li,
 .header-top-list li a {
   color: #160E4B !important;
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 
 .header-top-list li i,
 .header-top-list li a i {
-  color: #F82BA9 !important;
+  color: var(--sf-primary, #F82BA9) !important;
 }
 
 .header-top-list li a:hover {
-  color: #F82BA9 !important;
+  color: var(--sf-primary, #F82BA9) !important;
+}
+
+.header-top-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .header-top-social span {
   color: #160E4B;
   font-weight: 500;
+  font-size: 12.5px;
+  margin-right: 2px;
 }
 
 .header-top-social a {
-  color: #F82BA9 !important;
-  margin-left: 8px;
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.34) 55%, rgba(255, 255, 255, 0.52) 100%);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1.5px 1px #ffffff, 0 2px 6px rgba(248, 43, 169, 0.14);
+  color: var(--sf-primary, #F82BA9) !important;
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
 }
 
 .header-top-social a:hover {
-  color: #160E4B !important;
+  background: var(--sf-primary, #F82BA9) !important;
+  border-color: var(--sf-primary, #F82BA9) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.header-top-social a:hover i {
+  color: #ffffff !important;
 }
 
 .main-navigation {
@@ -127,20 +229,57 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .main-navigation .navbar {
-  padding: 8px 0 !important;
-  background: #ffffff;
-  border-bottom: 1px solid rgba(22, 14, 75, 0.07);
-  box-shadow: 0 8px 24px rgba(22, 14, 75, 0.10), 0 2px 6px rgba(22, 14, 75, 0.04) !important;
-  transition: box-shadow 0.25s ease, padding 0.25s ease;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 9px 24px !important;
+  border-radius: 999px;
+  background-color: #FFE4F2;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 232, 245, 0.82) 55%, rgba(255, 224, 241, 0.84) 100%),
+    url('../img/branding/site-hearts-bg.jpg?v=4');
+  background-size: auto, 300px 300px;
+  background-repeat: no-repeat, repeat;
+  background-position: center, center;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 3px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 6px rgba(248, 43, 169, 0.15),
+    0 14px 34px rgba(248, 43, 169, 0.15),
+    0 4px 12px rgba(22, 14, 75, 0.06) !important;
+  transition: box-shadow 0.25s ease, padding 0.25s ease, background-color 0.25s ease;
+}
+
+.main-navigation .navbar > .container {
+  max-width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.main-navigation.fixed-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 14px 0;
+  z-index: 1030;
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: fadeInDown 0.3s ease;
 }
 
 .main-navigation.fixed-top .navbar {
-  padding: 6px 0 !important;
-  box-shadow: 0 10px 28px rgba(22, 14, 75, 0.14) !important;
+  padding: 7px 24px !important;
+  box-shadow:
+    inset 0 3px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 6px rgba(248, 43, 169, 0.16),
+    0 16px 38px rgba(248, 43, 169, 0.18),
+    0 4px 12px rgba(22, 14, 75, 0.08) !important;
 }
 
 .main-navigation .navbar .navbar-nav {
-  gap: 14px !important;
+  gap: 9px !important;
   align-items: center;
 }
 
@@ -149,56 +288,96 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0 !important;
 }
 
-.main-navigation .navbar .nav-link {
-  color: #160E4B;
-  font-weight: 500;
-  font-size: 14.5px;
-  letter-spacing: 0.015em;
-  margin: 0 !important;
-  padding: 6px 2px !important;
-  line-height: 1.4 !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  position: relative;
-  transition: color 0.2s ease;
-}
+@media (min-width: 992px) {
+  /* Pure iOS Liquid Glass Nav Pill Buttons */
+  .main-navigation .navbar .nav-link {
+    color: #160E4B;
+    font-weight: 600;
+    font-size: 13.5px;
+    letter-spacing: 0.01em;
+    margin: 0 !important;
+    padding: 8px 17px !important;
+    line-height: 1.25 !important;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.64) 0%,
+      rgba(255, 255, 255, 0.26) 52%,
+      rgba(255, 255, 255, 0.44) 100%
+    ) !important;
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+    border-radius: 999px !important;
+    box-shadow:
+      inset 0 2px 2px rgba(255, 255, 255, 0.96),
+      inset 0 -1.5px 3px rgba(255, 255, 255, 0.35),
+      0 6px 16px rgba(248, 43, 169, 0.12),
+      0 2px 5px rgba(22, 14, 75, 0.06) !important;
+    position: relative;
+    transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
 
-.main-navigation .navbar .nav-link::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--sf-primary, #F82BA9);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.22s ease;
-}
+  .main-navigation .navbar .nav-link::before {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -3px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--sf-primary, #F82BA9);
+    box-shadow: 0 2px 10px rgba(248, 43, 169, 0.55);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.22s ease;
+  }
 
-.main-navigation .navbar .nav-link:hover,
-.main-navigation .navbar .nav-link.active {
-  color: var(--sf-primary, #F82BA9) !important;
-}
+  .main-navigation .navbar .nav-link:hover {
+    color: var(--sf-primary, #F82BA9) !important;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.40) 52%,
+      rgba(255, 255, 255, 0.60) 100%
+    ) !important;
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 2px 2px #ffffff,
+      inset 0 -1.5px 3px rgba(255, 255, 255, 0.45),
+      0 8px 20px rgba(248, 43, 169, 0.18),
+      0 2px 6px rgba(22, 14, 75, 0.06) !important;
+  }
 
-.main-navigation .navbar .nav-link.active::before,
-.main-navigation .navbar .nav-link:hover::before {
-  transform: scaleX(1);
+  .main-navigation .navbar .nav-link.active {
+    color: var(--sf-primary, #F82BA9) !important;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 212, 236, 0.42) 55%,
+      rgba(255, 255, 255, 0.58) 100%
+    ) !important;
+    border-color: rgba(255, 255, 255, 0.96) !important;
+    box-shadow:
+      inset 0 2px 2px #ffffff,
+      inset 0 -1.5px 4px rgba(248, 43, 169, 0.16),
+      0 8px 20px rgba(248, 43, 169, 0.20) !important;
+  }
+
+  .main-navigation .navbar .nav-link.active::before {
+    transform: scaleX(1);
+  }
 }
 
 .main-navigation .nav-right {
-  padding-left: 18px;
-  margin-left: 18px;
-  border-left: 1px solid rgba(22, 14, 75, 0.12);
+  padding-left: 16px;
+  margin-left: 14px;
+  border-left: 1px solid rgba(248, 43, 169, 0.22);
 }
 
 .nav-right-list {
   display: flex;
   align-items: center;
-  gap: 9px !important;
+  gap: 10px !important;
 }
 
 .nav-right-list > li {
@@ -207,17 +386,28 @@ h1, h2, h3, h4, h5, h6 {
 
 .nav-right-list .list-link,
 .mobile-menu-btn .nav-right-link {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 1px solid rgba(22, 14, 75, 0.10);
-  box-shadow: 0 3px 10px rgba(22, 14, 75, 0.06);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.28) 52%,
+    rgba(255, 255, 255, 0.48) 100%
+  );
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 2px 2px #ffffff,
+    inset 0 -1.5px 3px rgba(255, 255, 255, 0.40),
+    0 6px 16px rgba(248, 43, 169, 0.14),
+    0 2px 5px rgba(22, 14, 75, 0.06);
   color: var(--sf-primary, #F82BA9) !important;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 16px;
   position: relative;
   transition: all 0.2s ease;
 }
@@ -228,7 +418,7 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--sf-primary, #F82BA9) !important;
   color: #ffffff !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(248, 43, 169, 0.28);
+  box-shadow: 0 6px 16px rgba(248, 43, 169, 0.30);
 }
 
 .nav-right-list .list-link span,
@@ -251,13 +441,45 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 2px 6px rgba(248, 43, 169, 0.35);
 }
 
-.main-navigation.fixed-top {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1030;
-  animation: fadeInDown 0.35s ease;
+@media (max-width: 991.98px) {
+  .header {
+    padding: 6px 10px 4px;
+  }
+
+  .header-top {
+    border-radius: 16px;
+    padding: 6px 14px;
+    margin-bottom: 6px;
+  }
+
+  .main-navigation .navbar {
+    border-radius: 22px;
+    padding: 7px 14px !important;
+  }
+
+  .main-navigation .celoura-brand-link {
+    width: 54px;
+    height: 54px;
+    padding: 4px;
+    margin: -2px 0;
+  }
+
+  .main-navigation .celoura-brand-logo {
+    height: 44px;
+    width: 44px;
+    max-width: 44px;
+  }
+
+  .main-navigation .navbar .navbar-nav {
+    align-items: stretch;
+    gap: 2px !important;
+  }
+
+  .main-navigation .navbar .nav-link {
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+    font-weight: 600;
+  }
 }
 
 /* Category Carousel — Exact Gifoy Soft Blush Pill + Solid Hot Pink Circle Icon */
@@ -1533,18 +1755,24 @@ main.main > section + section {
    ===================================================== */
 @media (max-width: 991.98px) {
   .header-top {
-    padding: 6px 0;
+    padding: 6px 14px;
   }
 
   .header-top-left ul,
   .header-top-right ul {
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px 14px;
+    gap: 6px 12px;
+  }
+
+  .header-top-list > li + li {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
   }
 
   .celoura-brand-logo {
-    height: 60px;
+    height: 50px;
   }
 
   .hero-section.hs-1 .hero-banner,
