@@ -63,6 +63,7 @@ class RoleSeeder extends Seeder
             'update_user_management',
             'delete_user_management',
             'restore_user_management',
+            'reset_password_user_management',
             'notification_management',
             'view_notification_management',
             'manual_notification_management',

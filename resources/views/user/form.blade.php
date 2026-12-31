@@ -107,6 +107,11 @@
                             <p class="adm-panel-note mb-0">{{ $blocked }}</p>
                         @else
                             <div class="d-grid gap-2">
+                                @can('reset_password_user_management')
+                                    <button class="btn btn-secondary" type="button" data-bs-toggle="modal" data-bs-target="#resetUserPasswordModal">
+                                        <i class="bx bx-key me-1" aria-hidden="true"></i>Set / Reset Password
+                                    </button>
+                                @endcan
                                 @if ($member->invited_at && $me->can('create_user_management'))
                                     <button class="btn btn-secondary" type="submit" form="resendInvite">Resend invitation</button>
                                 @endif
@@ -194,5 +199,11 @@
                 </form>
             </div>
         </div>
+    @endif
+
+    @if ($editing && ! $blocked)
+        @can('reset_password_user_management')
+            @include('user.partials.reset-password-modal', ['targetUser' => $member])
+        @endcan
     @endif
 </x-app-layout>

@@ -117,6 +117,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::get('/force-password-change', [\App\Http\Controllers\Auth\ForcePasswordChangeController::class, 'show'])->name('password.force.show');
+    Route::post('/force-password-change', [\App\Http\Controllers\Auth\ForcePasswordChangeController::class, 'update'])->middleware('throttle:10,1')->name('password.force.update');
+
     Route::middleware('permission:superadmin_management')->group(function () {
         Route::prefix('superadmin')->group(function () {
             Route::get('/', [SuperAdminController::class, 'index'])->middleware('permission:view_superadmin_management')->name('superadmin.index');
@@ -169,6 +172,7 @@ Route::middleware('auth')->group(function () {
             Route::put('/{id}', [UserController::class, 'update'])->middleware('permission:update_user_management')->name('users.update');
             Route::post('/{id}/suspend', [UserController::class, 'suspend'])->middleware('permission:update_user_management')->name('users.suspend');
             Route::post('/{id}/invite', [UserController::class, 'resendInvitation'])->middleware('permission:create_user_management')->name('users.invite');
+            Route::post('/{id}/reset-password', [UserController::class, 'resetPassword'])->middleware('permission:reset_password_user_management')->name('users.reset-password');
             Route::delete('/{id}', [UserController::class, 'destroy'])->middleware('permission:delete_user_management')->name('users.destroy');
             Route::post('/{id}/restore', [UserController::class, 'restore'])->middleware('permission:restore_user_management')->name('users.restore');
         });

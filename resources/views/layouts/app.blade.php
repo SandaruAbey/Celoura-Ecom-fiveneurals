@@ -472,8 +472,13 @@
 
                 <div class="adm-sidebar-user">
                     <a href="{{ route('profile.edit') }}" class="adm-sidebar-user-card" title="My Profile">
+                        @php($sidebarAvatar = Auth::user()->avatarUrl())
                         <div class="adm-sidebar-user-avatar" aria-hidden="true">
-                            <span>{{ mb_strtoupper(mb_substr(Auth::User()->name, 0, 1)) }}</span>
+                            @if ($sidebarAvatar)
+                                <img src="{{ $sidebarAvatar }}" alt="{{ Auth::user()->name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block;">
+                            @else
+                                <span>{{ mb_strtoupper(mb_substr(Auth::User()->name, 0, 1)) }}</span>
+                            @endif
                         </div>
                         <div class="adm-sidebar-user-info">
                             <span class="adm-sidebar-user-name">{{ Auth::User()->name }}</span>

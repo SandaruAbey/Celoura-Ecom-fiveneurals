@@ -188,7 +188,7 @@
                             </li>
 
                             @if ($isCustomer)
-                                <li class="nav-item dropdown">
+                                <li class="nav-item dropdown d-lg-none">
                                     <a class="nav-link dropdown-toggle {{ request()->is('my-*') ? 'active' : '' }}" href="#" data-bs-toggle="dropdown">Account</a>
                                     <ul class="dropdown-menu fade-down">
                                         <li><a class="dropdown-item" href="{{ route('my.profile') }}"><i class="fa-regular fa-user me-2"></i>My Profile</a></li>
@@ -212,10 +212,78 @@
                                         <i class="fa-solid fa-magnifying-glass"></i>
                                     </a>
                                 </li>
-                                <li>
+                                <li class="dropdown-account">
                                     <a href="{{ $isCustomer ? route('my.profile') : ($isStaff ? route('dashboard') : route('login')) }}" class="list-link" aria-label="Account" title="Account">
                                         <i class="fa-regular fa-user"></i>
                                     </a>
+                                    <div class="dropdown-account-menu">
+                                        @auth
+                                            <div class="dropdown-account-header">
+                                                <div class="dropdown-account-name">{{ auth()->user()->name }}</div>
+                                                <div class="dropdown-account-email">{{ auth()->user()->email }}</div>
+                                            </div>
+                                            <ul class="dropdown-account-list">
+                                                @if ($isCustomer)
+                                                    <li>
+                                                        <a href="{{ route('my.profile') }}">
+                                                            <i class="fa-regular fa-user" aria-hidden="true"></i>
+                                                            <span>My Profile</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="{{ route('my.orders') }}">
+                                                            <i class="fa-solid fa-box" aria-hidden="true"></i>
+                                                            <span>My Orders</span>
+                                                        </a>
+                                                    </li>
+                                                @else
+                                                    <li>
+                                                        <a href="{{ route('dashboard') }}">
+                                                            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+                                                            <span>Dashboard</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="{{ route('profile.edit') }}">
+                                                            <i class="fa-regular fa-user" aria-hidden="true"></i>
+                                                            <span>My Profile</span>
+                                                        </a>
+                                                    </li>
+                                                @endif
+                                                <li class="dropdown-account-divider" aria-hidden="true"></li>
+                                                <li>
+                                                    <form method="POST" action="{{ route('logout') }}">
+                                                        @csrf
+                                                        <button type="submit" class="is-danger">
+                                                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                                                            <span>Logout</span>
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </ul>
+                                        @else
+                                            <div class="dropdown-account-header">
+                                                <div class="dropdown-account-name">Welcome</div>
+                                                <div class="dropdown-account-email">Sign in to manage orders &amp; profile</div>
+                                            </div>
+                                            <ul class="dropdown-account-list">
+                                                <li>
+                                                    <a href="{{ route('login') }}">
+                                                        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                                                        <span>Login</span>
+                                                    </a>
+                                                </li>
+                                                @if (\Illuminate\Support\Facades\Route::has('register'))
+                                                    <li>
+                                                        <a href="{{ route('register') }}">
+                                                            <i class="fa-regular fa-user" aria-hidden="true"></i>
+                                                            <span>Create Account</span>
+                                                        </a>
+                                                    </li>
+                                                @endif
+                                            </ul>
+                                        @endauth
+                                    </div>
                                 </li>
                                 @unless ($isStaff)
                                     <li class="dropdown-cart">

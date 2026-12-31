@@ -30,8 +30,18 @@
         $sfPrimary = brand()->sitePrimaryColor();
         $sfAccent = brand()->siteAccentColor();
         $sfAccentDark = brand()->darken($sfAccent, 0.16);
-        $sfAccentSoft = strtoupper($sfAccent) === '#F82BA9' ? '#FEEDF7' : brand()->rgba($sfAccent, 0.11);
-        $sfAccentSoftHover = strtoupper($sfAccent) === '#F82BA9' ? '#FCE0F1' : brand()->rgba($sfAccent, 0.18);
+        $mixWithWhite = function (string $hex, float $ratio): string {
+            $hex = ltrim($hex, '#');
+            if (strlen($hex) !== 6) {
+                return '#FEEDF7';
+            }
+            $r = (int) round(hexdec(substr($hex, 0, 2)) * $ratio + 255 * (1 - $ratio));
+            $g = (int) round(hexdec(substr($hex, 2, 2)) * $ratio + 255 * (1 - $ratio));
+            $b = (int) round(hexdec(substr($hex, 4, 2)) * $ratio + 255 * (1 - $ratio));
+            return sprintf('#%02X%02X%02X', $r, $g, $b);
+        };
+        $sfAccentSoft = strtoupper($sfAccent) === '#F82BA9' ? '#FEEDF7' : $mixWithWhite($sfAccent, 0.12);
+        $sfAccentSoftHover = strtoupper($sfAccent) === '#F82BA9' ? '#FCE0F1' : $mixWithWhite($sfAccent, 0.20);
         $sfNavbarBg = brand()->siteNavbarBg();
         $sfNavbarDark = brand()->isDarkColor($sfNavbarBg);
         $sfNavbarText = brand()->siteNavbarTextColor();
@@ -62,7 +72,12 @@
 
         .main-navigation .navbar,
         .main-navigation.fixed-top .navbar {
-            background: {{ $sfNavbarBg }} !important;
+            background-color: {{ $sfNavbarBg }} !important;
+            background-image:
+                linear-gradient({{ brand()->rgba($sfNavbarBg, 0.85) }}, {{ brand()->rgba($sfNavbarBg, 0.85) }}),
+                url('{{ asset('assets/img/branding/site-hearts-bg.jpg') }}?v=4') !important;
+            background-size: auto, 340px 340px !important;
+            background-repeat: repeat !important;
             @if ($sfNavbarDark) border-bottom-color: rgba(255, 255, 255, 0.12) !important; @endif
         }
         .main-navigation .navbar .nav-link,
@@ -77,6 +92,10 @@
         .nav-right-list .list-link,
         .mobile-menu-btn .nav-right-link {
             color: {{ $sfNavbarIconColor }} !important;
+        }
+        .nav-right-list .list-link:hover,
+        .mobile-menu-btn .nav-right-link:hover {
+            color: #ffffff !important;
         }
         .nav-right-list .list-link span,
         .mobile-menu-btn .nav-right-link span {

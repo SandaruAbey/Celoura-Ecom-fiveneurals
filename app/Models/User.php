@@ -25,6 +25,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'must_change_password',
         'profile_picture',
         'email_verified_at',
         'is_blocked',
@@ -54,8 +55,32 @@ class User extends Authenticatable
             'invited_at' => 'datetime',
             'last_login_at' => 'datetime',
             'is_blocked' => 'boolean',
+            'must_change_password' => 'boolean',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Public URL for the user's uploaded profile picture (or OAuth avatar), or null if none exists.
+     */
+    public function avatarUrl(): ?string
+    {
+        if ($this->profile_picture) {
+            $name = basename((string) $this->profile_picture);
+            // Ignore legacy stock cartoon placeholders (avt1.png, avt2.png...) so initial-letter avatars show until a real photo is uploaded.
+            if (! preg_match('/^avt\d+\.png$/i', $name)) {
+                $path = public_path('assets/img/avatars/' . $name);
+                if (is_file($path)) {
+                    return asset('assets/img/avatars/' . $name) . '?v=' . filemtime($path);
+                }
+            }
+        }
+
+        if ($this->avatar && str_starts_with((string) $this->avatar, 'http')) {
+            return $this->avatar;
+        }
+
+        return null;
     }
 
     /**
