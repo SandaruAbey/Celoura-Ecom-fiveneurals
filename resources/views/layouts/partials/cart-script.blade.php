@@ -35,6 +35,10 @@
             if (! form || event.defaultPrevented) {
                 return;
             }
+            // "Buy Now" submits normally so the server adds the item and redirects straight to checkout.
+            if (event.submitter && event.submitter.name === 'buy_now') {
+                return;
+            }
             event.preventDefault();
             const button = form.querySelector('[type=submit]') || document.querySelector('[form="' + form.id + '"]');
             if (button) {

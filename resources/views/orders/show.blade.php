@@ -102,6 +102,23 @@
                 <a class="btn btn-secondary" href="{{ route('my.orders.receipt', $order->isPaid() ? $order->receipt_uuid : $order->invoice_uuid) }}" target="_blank" rel="noopener">
                     <i class="bx bx-receipt me-1" aria-hidden="true"></i>Invoice / Receipt
                 </a>
+                <div class="btn-group">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bx bx-sticker me-1" aria-hidden="true"></i>Download Sticker
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="{{ route('orders.sticker', [$order->order_uuid, 'shape' => 'circle']) }}" target="_blank" rel="noopener">
+                                <i class="bx bx-circle me-2" aria-hidden="true"></i>Circle Sticker
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('orders.sticker', [$order->order_uuid, 'shape' => 'square']) }}" target="_blank" rel="noopener">
+                                <i class="bx bx-square-rounded me-2" aria-hidden="true"></i>Square Sticker
+                            </a>
+                        </li>
+                    </ul>
+                </div>
                 <button class="btn btn-secondary" type="button" onclick="window.print()">
                     <i class="bx bx-printer me-1" aria-hidden="true"></i>Print
                 </button>
@@ -174,7 +191,7 @@
                             <form class="adm-no-print" method="POST" action="{{ route('orders.payment', $order->order_uuid) }}">
                                 @csrf
                                 <input type="hidden" name="payment_status" value="{{ $order->isPaid() ? 'pending' : 'paid' }}">
-                                <button class="btn btn-sm {{ $order->isPaid() ? 'btn-link' : 'btn-primary' }}" type="submit">
+                                <button class="btn btn-sm {{ $order->isPaid() ? 'btn-danger' : 'btn-primary' }}" type="submit">
                                     {{ $order->isPaid() ? 'Mark as not paid' : 'Mark as paid' }}
                                 </button>
                             </form>
@@ -261,7 +278,7 @@
                             </div>
                             <div class="d-flex flex-wrap gap-2 justify-content-end">
                                 @if ($order->isPaid())
-                                    <button class="btn btn-sm btn-secondary" type="submit" name="payment_status" value="pending">
+                                    <button class="btn btn-sm btn-danger" type="submit" name="payment_status" value="pending">
                                         Mark as not paid
                                     </button>
                                     <button class="btn btn-sm btn-primary" type="submit" name="payment_status" value="paid">
@@ -378,7 +395,7 @@
                                 <label class="form-label small mb-1">Relevant Details / Notes</label>
                                 <textarea name="courier_notes" class="form-control form-control-sm js-courier-notes" rows="2" maxlength="500" placeholder="Delivery notes or courier phone">{{ old('courier_notes', $order->courier_notes) }}</textarea>
                             </div>
-                            <button type="submit" class="btn btn-secondary btn-sm w-100">Save Courier Details</button>
+                            <button type="submit" class="btn btn-secondary w-100">Save Courier Details</button>
                         </form>
                     @elseif ($order->hasTracking())
                         <dl class="adm-order-facts mb-0">

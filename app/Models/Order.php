@@ -62,6 +62,7 @@ class Order extends Model
         'courier_notes',
         'stock_reserved',
         'cancellation_reason',
+        'order_number',
     ];
 
 
@@ -130,12 +131,84 @@ class Order extends Model
 
     public static function newPublicReferences(): array
     {
-        return [
+        $refs = [
             'order_uuid' => (string) Str::uuid(),
             'invoice_uuid' => (string) Str::uuid(),
             'receipt_uuid' => (string) Str::uuid(),
             'reference_code' => strtoupper(implode('-', str_split(bin2hex(random_bytes(6)), 4))),
         ];
+
+        $sequential = self::reserveNextSequentialNumber();
+        if ($sequential !== null) {
+            $refs['order_number'] = $sequential;
+        }
+
+        return $refs;
+    }
+
+    /**
+     * Atomically reserves the next configured sequential order number when sequential mode is enabled.
+     */
+    private static function reserveNextSequentialNumber(): ?string
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('configurations')
+            || ! \Illuminate\Support\Facades\Schema::hasColumn('configurations', 'order_number_mode')) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\DB::transaction(function () {
+            $config = Configuration::query()->lockForUpdate()->first();
+            if (! $config || $config->order_number_mode !== 'sequential') {
+                return null;
+            }
+
+            $prefix = strtoupper(trim((string) ($config->order_number_prefix ?? 'ORD')));
+            $next = max(1, (int) ($config->order_number_next ?? 1));
+            $padding = max(1, min(10, (int) ($config->order_number_padding ?? 5)));
+            $pattern = trim((string) ($config->order_number_pattern ?? '{PREFIX}-{SEQ}')) ?: '{PREFIX}-{SEQ}';
+
+            // Guarantee uniqueness even if an admin manually lowered the next sequence number.
+            $candidate = self::formatSequentialNumber($prefix, $next, $padding, $pattern);
+            while (self::where('order_number', $candidate)->exists()) {
+                $next++;
+                $candidate = self::formatSequentialNumber($prefix, $next, $padding, $pattern);
+            }
+
+            $config->forceFill(['order_number_next' => $next + 1])->saveQuietly();
+
+            return $candidate;
+        });
+    }
+
+    public static function formatSequentialNumber(
+        string $prefix,
+        int $sequence,
+        int $padding,
+        ?string $pattern = null,
+        ?\Carbon\CarbonInterface $now = null
+    ): string {
+        $now ??= now();
+        $num = str_pad((string) max(1, $sequence), max(1, min(10, $padding)), '0', STR_PAD_LEFT);
+        $template = trim((string) $pattern);
+
+        if ($template === '') {
+            $template = '{PREFIX}-{SEQ}';
+        }
+        if (! str_contains(strtoupper($template), '{SEQ}')) {
+            $template .= '-{SEQ}';
+        }
+
+        $formatted = str_ireplace(
+            ['{PREFIX}', '{YYYY}', '{YY}', '{MM}', '{DD}', '{SEQ}'],
+            [strtoupper(trim($prefix)), $now->format('Y'), $now->format('y'), $now->format('m'), $now->format('d'), $num],
+            $template
+        );
+
+        // Collapse duplicate or edge separators when {PREFIX} is left blank.
+        $formatted = preg_replace('/([-_\/]){2,}/', '$1', $formatted) ?? $formatted;
+        $formatted = trim($formatted, "-_/\t\n\r ");
+
+        return strtoupper($formatted !== '' ? $formatted : $num);
     }
 
     public function getRouteKeyName(): string
@@ -145,16 +218,28 @@ class Order extends Model
 
     public function orderNumber(): string
     {
-        return 'ORD-'.$this->reference_code;
+        return $this->order_number ?: 'ORD-'.$this->reference_code;
     }
 
     public function invoiceNumber(): string
     {
+        if ($this->order_number) {
+            return str_starts_with($this->order_number, 'ORD-')
+                ? 'INV-'.substr($this->order_number, 4)
+                : 'INV-'.$this->order_number;
+        }
+
         return 'INV-'.$this->reference_code;
     }
 
     public function receiptNumber(): string
     {
+        if ($this->order_number) {
+            return str_starts_with($this->order_number, 'ORD-')
+                ? 'RCP-'.substr($this->order_number, 4)
+                : 'RCP-'.$this->order_number;
+        }
+
         return 'RCP-'.$this->reference_code;
     }
 
@@ -169,12 +254,26 @@ class Order extends Model
             });
         }
 
-        if (! preg_match('/^(ORD|INV|RCP)-([A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4})$/', $value, $parts)) {
+        if (preg_match('/^(ORD|INV|RCP)-([A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4})$/', $value, $parts)) {
+            return $query->where('reference_code', $parts[2])
+                ->when($parts[1] === 'RCP', fn ($q) => $q->where('payment_status', 'paid'));
+        }
+
+        // Match custom sequential order numbers (exact, or INV-/RCP- document numbers).
+        if ($value === '') {
             return $query->whereRaw('1 = 0');
         }
 
-        return $query->where('reference_code', $parts[2])
-            ->when($parts[1] === 'RCP', fn ($q) => $q->where('payment_status', 'paid'));
+        $isReceipt = str_starts_with($value, 'RCP-');
+        $stripped = preg_replace('/^(INV|RCP)-/', '', $value);
+        $candidates = array_values(array_unique(array_filter([
+            $value,
+            $stripped,
+            $stripped !== $value ? 'ORD-'.$stripped : null,
+        ])));
+
+        return $query->whereIn('order_number', $candidates)
+            ->when($isReceipt, fn ($q) => $q->where('payment_status', 'paid'));
     }
 
     public function isPaid(): bool

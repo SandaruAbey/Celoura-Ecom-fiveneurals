@@ -36,7 +36,7 @@ class CategoryRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:2000'],
             // SVG is left out on purpose: it can carry scripts.
             'icon' => ['nullable', 'image', 'mimes:webp,jpeg,png,jpg,gif', 'max:2048'],
-            'icon_class' => ['nullable', 'string', 'max:80', Rule::in(array_keys(\App\Support\CategoryIcons::all()))],
+            'icon_class' => ['nullable', 'string', 'max:80', 'regex:/^fa-(solid|regular|brands)\s+fa-[a-z0-9-]+$/'],
             'is_active' => ['nullable', 'boolean'],
             'remove_icon' => ['nullable', 'boolean'],
         ];

@@ -295,7 +295,7 @@ class ProductController extends Controller
                 'name' => $request->validated('name'),
                 'description' => $request->validated('description'),
                 'price' => $rows->min('price'),
-                'purchase_price' => $request->validated('purchase_price') ?? 0,
+                'purchase_price' => $rows->pluck('purchase_price')->filter(fn ($v) => $v !== null)->min() ?? ($request->validated('purchase_price') ?? 0),
                 'discount_price' => null,
                 'deal_ends_at' => $request->validated('deal_ends_at'),
                 'category_id' => $request->validated('category_id'),
@@ -387,7 +387,7 @@ class ProductController extends Controller
             $key = (string) $key;
             $variant = $product->variants()->updateOrCreate(['option_key' => $key], [
                 'price' => $row['price'],
-                'purchase_price' => $row['purchase_price'] ?? $product->purchase_price,
+                'purchase_price' => $row['purchase_price'] !== null ? $row['purchase_price'] : ($product->purchase_price ?? 0),
                 'discount_price' => $row['discount_price'],
                 'stock' => (int) $row['stock'],
                 'is_active' => (bool) $row['is_active'],

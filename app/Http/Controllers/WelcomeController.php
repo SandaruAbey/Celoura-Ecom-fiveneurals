@@ -480,7 +480,7 @@ class WelcomeController extends Controller
     {
         $cartItems = $this->currentCartLines();
         $config = Configuration::first();
-        $cartItemCount = $cartItems->count();
+        $cartItemCount = Cart::current()->where('status', 'pending')->count();
 
         return view('cart', compact(['cartItems', 'config', 'cartItemCount']));
     }
@@ -514,7 +514,7 @@ class WelcomeController extends Controller
      */
     private function cartState(): array
     {
-        $lines = Cart::current()->where('status', 'pending')->with('product')->latest()->get();
+        $lines = Cart::current()->where('status', 'pending')->with(['product', 'variant'])->latest()->get();
 
         return [
             'count' => $lines->count(),
@@ -626,9 +626,31 @@ class WelcomeController extends Controller
             }
         }
 
+        $problem = $this->addLineToCart($product, (int) $request->qty, $variant);
+
+        if ($request->boolean('buy_now')) {
+            if ($problem) {
+                return redirect()->back()->with('danger', $problem);
+            }
+
+            $line = Cart::current()
+                ->where('product_id', $product->id)
+                ->where('status', 'pending')
+                ->where('product_variant_id', $variant?->id)
+                ->latest('id')
+                ->first();
+
+            if ($line) {
+                session(['buy_now_target' => ['product_id' => $product->id, 'variant_id' => $variant?->id]]);
+                return redirect()->route('cart.checkout', ['items' => [$line->id]]);
+            }
+
+            return redirect()->route('cart.checkout');
+        }
+
         return $this->cartReply(
             $request,
-            $this->addLineToCart($product, (int) $request->qty, $variant),
+            $problem,
             'Product added to cart successfully.'
         );
     }
@@ -649,6 +671,24 @@ class WelcomeController extends Controller
             'model_id' => $line->id,
             'description' => 'Product removed from cart successfully.',
         ]);
+
+        if ($request->filled('from_checkout')) {
+            $remaining = collect((array) $request->input('remaining_items', []))
+                ->map(fn ($v) => (int) $v)
+                ->filter(fn ($v) => $v > 0 && $v !== (int) $line->id)
+                ->values()
+                ->all();
+
+            if ($request->boolean('was_filtered')) {
+                return $remaining !== []
+                    ? redirect()->route('cart.checkout', ['items' => $remaining])->with('success', "Removed {$name} from checkout.")
+                    : redirect()->route('cart')->with('info', 'No items left for checkout.');
+            }
+
+            return Cart::current()->where('status', 'pending')->exists()
+                ? redirect()->route('cart.checkout')->with('success', "Removed {$name} from your cart.")
+                : redirect()->route('cart')->with('info', 'Your cart is now empty.');
+        }
 
         return $this->cartReply($request, null, "{$name} removed from your cart.");
     }
@@ -701,12 +741,39 @@ class WelcomeController extends Controller
         ] + $this->cartState(), $problem ? 422 : 200);
     }
 
+    /**
+     * Resolves the cart lines being checked out: either explicitly selected item IDs (from Cart checkboxes or Buy Now)
+     * or all pending cart lines when no filter was passed.
+     */
+    private function selectedCheckoutLines(Request $request): array
+    {
+        $allLines = $this->currentCartLines();
+        $rawIds = $request->input('items');
+
+        if (is_array($rawIds) && $rawIds !== []) {
+            $selectedIds = collect($rawIds)->map(fn ($id) => (int) $id)->filter()->unique()->values()->all();
+            $filtered = $allLines->whereIn('id', $selectedIds)->values();
+
+            // Guest Buy Now fallback: after login merges guest cart, the cart row ID may have changed.
+            if ($filtered->isEmpty() && ($target = session('buy_now_target'))) {
+                $filtered = $allLines
+                    ->where('product_id', (int) ($target['product_id'] ?? 0))
+                    ->where('product_variant_id', $target['variant_id'] ?? null)
+                    ->values();
+            }
+
+            return [$filtered, true];
+        }
+
+        return [$allLines, false];
+    }
+
     public function checkoutCart(Request $request)
     {
-        $cartItems = $this->currentCartLines();
+        [$cartItems, $isSelectedCheckout] = $this->selectedCheckoutLines($request);
 
         if ($cartItems->isEmpty()) {
-            return redirect()->route('cart')->with('info', 'Your cart is empty.');
+            return redirect()->route('cart')->with('info', $isSelectedCheckout ? 'Please select at least one item to check out.' : 'Your cart is empty.');
         }
 
         if ($cartItems->contains(fn ($item) => $item->problem())) {
@@ -720,22 +787,22 @@ class WelcomeController extends Controller
             return redirect()->route('cart')->with('danger', 'Minimum order amount is ' . money()->format(money()->fee($config->minimum_spent)));
         }
 
-        $cartItemCount = $cartItems->count();
+        $cartItemCount = Cart::current()->where('status', 'pending')->count();
 
         $paymentOptions = PaymentOption::where('is_active', true)->get();
 
         // Every zone's options. The page shows those for the chosen country, and the server checks the choice.
         $deliveryZones = \App\Models\DeliveryZone::with(['options' => fn ($query) => $query->where('is_active', true)])->orderBy('position')->orderBy('id')->get();
 
-        return view('checkout', compact(['cartItems', 'config', 'cartItemCount', 'paymentOptions', 'deliveryZones']));
+        return view('checkout', compact(['cartItems', 'config', 'cartItemCount', 'paymentOptions', 'deliveryZones', 'isSelectedCheckout']));
     }
 
     public function checkoutProcess(Request $request)
     {
-        $cartItems = $this->currentCartLines();
+        [$cartItems, $isSelectedCheckout] = $this->selectedCheckoutLines($request);
 
         if ($cartItems->isEmpty()) {
-            return redirect()->route('cart')->with('info', 'Your cart is empty.');
+            return redirect()->route('cart')->with('info', $isSelectedCheckout ? 'Please select at least one item to check out.' : 'Your cart is empty.');
         }
 
         if ($cartItems->contains(fn ($item) => $item->problem())) {
@@ -875,7 +942,7 @@ class WelcomeController extends Controller
                 $payHereService = new PayHereService();
                 $paymentData = $payHereService->preparePaymentData($order, $customerInfo);
                 session(['pending_order_id' => $order->id]);
-                $cartItemCount = $cartItems->count();
+                $cartItemCount = Cart::current()->where('status', 'pending')->count();
                 return view('payment.payhere', compact('paymentData', 'config', 'cartItemCount'));
             } else if ($placedAtCheckout) {
                 return redirect()->route('order.success', $order->order_uuid)->with('success', 'Order placed successfully!');
@@ -1310,16 +1377,22 @@ class WelcomeController extends Controller
 
             $order->update([
                 'payment_status' => 'paid',
-                'payment_id' => $request->payment_id,
-                'payhere_payment_id' => $request->payment_id,
-                'payment_method_used' => $request->method,
+                'payment_id' => $request->input('payment_id'),
+                'payhere_payment_id' => $request->input('payment_id'),
+                'payment_method_used' => $request->input('method'),
                 'payment_completed_at' => now(),
-                'card_holder_name' => $request->card_holder_name,
-                'card_no' => $request->card_no,
-                'card_expiry' => $request->card_expiry,
+                'card_holder_name' => $request->input('card_holder_name'),
+                'card_no' => $request->input('card_no'),
+                'card_expiry' => $request->input('card_expiry'),
             ]);
             $order->load('orderItems')->syncStock();
-            Cart::where('user_id', $order->user_id)->delete();
+            foreach ($order->orderItems as $orderedItem) {
+                Cart::where('user_id', $order->user_id)
+                    ->where('product_id', $orderedItem->product_id)
+                    ->where('product_variant_id', $orderedItem->product_variant_id)
+                    ->where('status', 'pending')
+                    ->delete();
+            }
             $this->notifyNewOrder($order);
 
             return true;
