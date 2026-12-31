@@ -31,17 +31,24 @@
                     <p class="adm-page-sub">Customer since {{ $customer->created_at->format('j M Y') }}</p>
                 </div>
             </div>
-            @if ($canBlock)
+            @if ($canBlock || auth()->user()->can('reset_password_user_management'))
                 <div class="adm-page-actions">
-                    @if ($awaitingApproval)
+                    @can('reset_password_user_management')
+                        <button class="btn btn-secondary" type="button" data-bs-toggle="modal" data-bs-target="#resetUserPasswordModal">
+                            <i class="bx bx-key me-1" aria-hidden="true"></i>Reset Password
+                        </button>
+                    @endcan
+                    @if ($canBlock && $awaitingApproval)
                         <form method="POST" action="{{ route('customers.approve', $customer->id) }}">
                             @csrf
                             <button class="btn btn-primary" type="submit"><i class="bx bx-check me-1" aria-hidden="true"></i>Approve sign-up</button>
                         </form>
                     @endif
-                    <button class="btn {{ $customer->is_blocked ? 'btn-primary' : 'btn-outline-danger' }}" type="button" data-bs-toggle="modal" data-bs-target="#blockCustomer">
-                        <i class="bx {{ $customer->is_blocked ? 'bx-lock-open-alt' : 'bx-block' }} me-1" aria-hidden="true"></i>{{ $customer->is_blocked ? 'Unblock' : 'Block customer' }}
-                    </button>
+                    @if ($canBlock)
+                        <button class="btn {{ $customer->is_blocked ? 'btn-primary' : 'btn-outline-danger' }}" type="button" data-bs-toggle="modal" data-bs-target="#blockCustomer">
+                            <i class="bx {{ $customer->is_blocked ? 'bx-lock-open-alt' : 'bx-block' }} me-1" aria-hidden="true"></i>{{ $customer->is_blocked ? 'Unblock' : 'Block customer' }}
+                        </button>
+                    @endif
                 </div>
             @endif
         </header>
@@ -208,4 +215,8 @@
             </div>
         </div>
     @endif
+
+    @can('reset_password_user_management')
+        @include('user.partials.reset-password-modal', ['targetUser' => $customer])
+    @endcan
 </x-app-layout>

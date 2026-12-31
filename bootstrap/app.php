@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SecurityHeaders::class,
             VerifyCsrfToken::class,
             \App\Http\Middleware\LogOutBlockedCustomers::class,
+            \App\Http\Middleware\EnsurePasswordChanged::class,
             \App\Http\Middleware\ResolveCurrency::class,
             \App\Http\Middleware\EnsureSystemActive::class,
         ]);

@@ -185,6 +185,84 @@ class UserController extends Controller
         return back()->with('success', "A new invitation was sent to {$member->email}.");
     }
 
+    public function resetPassword(Request $request, $id)
+    {
+        $target = User::with('roles')->findOrFail($id);
+        $actor = Auth::user();
+        $actorIsSuper = systemControl()->isSuperAdmin($actor);
+
+        if ($target->hasRole('superadmin') && ! $actorIsSuper) {
+            abort(403, 'You cannot reset the password for a Super Admin account.');
+        }
+
+        if ($target->hasRole('admin') && ! $actorIsSuper && ! $actor->hasRole('admin')) {
+            return back()->with('error', 'Only an admin can reset another admin\'s password.');
+        }
+
+        $validated = $request->validate([
+            'password_mode' => ['required', 'in:manual,random'],
+            'new_password' => ['required_if:password_mode,manual', 'nullable', 'string', 'min:8', 'max:128', 'confirmed'],
+            'send_email' => ['nullable', 'boolean'],
+            'must_change_password' => ['nullable', 'boolean'],
+        ], [
+            'new_password.required_if' => 'Enter a new password (at least 8 characters), or choose Generate random password.',
+        ]);
+
+        $isRandom = $validated['password_mode'] === 'random';
+        $plainPassword = $isRandom
+            ? \Illuminate\Support\Str::password(12, true, true, true, false)
+            : (string) $validated['new_password'];
+        $sendEmail = $request->boolean('send_email');
+        $mustChange = $request->boolean('must_change_password');
+
+        $target->forceFill([
+            'password' => $plainPassword,
+            'must_change_password' => $mustChange,
+            'invited_at' => null,
+        ])->save();
+
+        if (! $target->is($actor)) {
+            DB::table('sessions')->where('user_id', $target->id)->delete();
+        }
+
+        $emailSent = false;
+        if ($sendEmail) {
+            try {
+                Mail::to($target->email, $target->name)->send(new \App\Mail\AdminPasswordResetMail($target, $plainPassword, $mustChange));
+                $emailSent = true;
+            } catch (\Throwable $e) {
+                \Log::error("Admin password reset email failed for {$target->email}: " . $e->getMessage());
+            }
+        }
+
+        $this->log(
+            'password reset',
+            $target,
+            sprintf(
+                'Reset password for %s (%s%s%s).',
+                $target->email,
+                $isRandom ? 'random' : 'manual',
+                $mustChange ? ', require change on next login' : '',
+                $emailSent ? ', emailed' : ''
+            )
+        );
+
+        $msg = "Password updated for {$target->name}.";
+        if ($sendEmail) {
+            $msg .= $emailSent ? " Email sent to {$target->email}." : ' Email could not be sent — copy the password below.';
+        }
+        if ($mustChange) {
+            $msg .= ' They will be asked to change it on next login.';
+        }
+
+        $redirect = back()->with('success', $msg);
+        if ($isRandom && (! $sendEmail || ! $emailSent)) {
+            $redirect->with('generated_password', $plainPassword);
+        }
+
+        return $redirect;
+    }
+
     public function destroy($id)
     {
         $member = self::staff()->findOrFail($id);

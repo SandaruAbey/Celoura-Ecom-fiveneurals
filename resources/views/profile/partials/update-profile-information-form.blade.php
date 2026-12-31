@@ -51,8 +51,37 @@
         </div>
         <div class="mb-3">
             <label class="form-label" for="profile_picture">Profile Picture</label>
-            <input type="file" class="form-control" id="profile_picture" name="profile_picture">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                @php($currentAvatar = $user->avatarUrl())
+                <div id="profileAvatarPreviewWrap" style="width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 1px solid #e4e4e7; background: #18181b; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; flex-shrink: 0;">
+                    @if ($currentAvatar)
+                        <img id="profileAvatarPreview" src="{{ $currentAvatar }}" alt="{{ $user->name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    @else
+                        <span id="profileAvatarInitial">{{ mb_strtoupper(mb_substr(trim((string) $user->name), 0, 1)) ?: '?' }}</span>
+                    @endif
+                </div>
+                <div class="flex-grow-1">
+                    <input type="file" class="form-control @error('profile_picture') is-invalid @enderror" id="profile_picture" name="profile_picture" accept="image/jpeg,image/png,image/jpg,image/gif">
+                    <div class="form-text">JPG, PNG, or GIF (max 2 MB).</div>
+                    @error('profile_picture')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
         </div>
+
+        <script>
+            document.getElementById('profile_picture')?.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                const wrap = document.getElementById('profileAvatarPreviewWrap');
+                if (!file || !wrap) return;
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.alt = '';
+                img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+                wrap.replaceChildren(img);
+            });
+        </script>
 
         <div class="d-flex align-items-center gap-3">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
