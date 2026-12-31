@@ -27,7 +27,7 @@ class ConfigController extends Controller
         'social' => ['Social links', 'bx-share-alt', 'Shown in the store footer'],
         'payments' => ['Payments', 'bx-credit-card', 'Which ways to pay are offered'],
         'delivery' => ['Delivery', 'bx-package', 'Delivery choices and their fees'],
-        'orders' => ['Order minimum', 'bx-cart', 'Smallest order customers can place'],
+        'orders' => ['Order', 'bx-cart', 'Smallestr and order number sequenn place'],
         'homepage' => ['Home page', 'bx-home', 'Main banner text, photo and slides'],
         'whatsapp' => ['WhatsApp', 'bx-message-rounded-dots', 'Chat button on the store'],
     ];
@@ -214,15 +214,48 @@ class ConfigController extends Controller
 
     public function updateThreshold(Request $request)
     {
-        $data = $request->validate(['minimum_spent' => ['nullable', 'numeric', 'min:0', 'max:99999999']], [
+        $data = $request->validate([
+            'minimum_spent' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'order_number_mode' => ['nullable', 'string', Rule::in(['random', 'sequential'])],
+            'order_number_prefix' => ['nullable', 'string', 'max:16', 'regex:/^[A-Za-z0-9_-]*$/'],
+            'order_number_next' => ['nullable', 'integer', 'min:1', 'max:999999999'],
+            'order_number_padding' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'order_number_pattern' => ['nullable', 'string', 'max:60', 'regex:/^[A-Za-z0-9{}\/_-]*$/'],
+        ], [
             'minimum_spent.numeric' => 'Enter the amount as a number, or leave it empty for no minimum.',
+            'order_number_prefix.regex' => 'Prefix may only contain letters, numbers, hyphens, or underscores.',
+            'order_number_next.integer' => 'Enter a whole number starting from 1.',
+            'order_number_next.min' => 'Next sequence number must be at least 1.',
+            'order_number_pattern.regex' => 'Format pattern may only use letters, numbers, tokens like {PREFIX}, {YYYY}, {MM}, {DD}, {SEQ}, and separators (-, /, _).',
         ]);
 
+        $config = $this->config();
         // Empty or 0 means no minimum.
         $minimum = (float) ($data['minimum_spent'] ?? 0);
+        $mode = $data['order_number_mode'] ?? ($config->order_number_mode ?: 'random');
+        $prefix = array_key_exists('order_number_prefix', $data)
+            ? strtoupper(trim((string) $data['order_number_prefix']))
+            : ($config->order_number_prefix ?? 'ORD');
+        $next = (int) ($data['order_number_next'] ?? ($config->order_number_next ?: 1));
+        $padding = (int) ($data['order_number_padding'] ?? ($config->order_number_padding ?: 5));
+        $pattern = array_key_exists('order_number_pattern', $data)
+            ? trim((string) $data['order_number_pattern'])
+            : ($config->order_number_pattern ?: '{PREFIX}-{SEQ}');
+        if ($pattern === '') {
+            $pattern = '{PREFIX}-{SEQ}';
+        }
+        if (! str_contains(strtoupper($pattern), '{SEQ}')) {
+            $pattern .= '-{SEQ}';
+        }
 
-        return $this->save(['minimum_spent' => $minimum > 0 ? $minimum : null], 'orders',
-            $minimum > 0 ? 'The order minimum was saved.' : 'There is no order minimum now.');
+        return $this->save([
+            'minimum_spent' => $minimum > 0 ? $minimum : null,
+            'order_number_mode' => $mode,
+            'order_number_prefix' => $prefix,
+            'order_number_next' => max(1, $next),
+            'order_number_padding' => max(1, min(10, $padding)),
+            'order_number_pattern' => strtoupper($pattern),
+        ], 'orders', 'Order settings were saved.');
     }
 
     public function heroUpdate(Request $request)

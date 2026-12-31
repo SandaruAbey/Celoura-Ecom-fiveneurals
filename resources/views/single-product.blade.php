@@ -196,7 +196,7 @@
                                                 </div>
                                             @endif
 
-                                            <div class="product-extra-link2">
+                                            <div class="product-extra-link2 d-flex align-items-center gap-2 flex-wrap">
                                                 @if (! $inStock)
                                                     <button class="button button-add-to-cart opacity-50" type="button" disabled>Out of Stock</button>
                                                 @elseif (! $canBuy)
@@ -204,6 +204,9 @@
                                                 @else
                                                     <button class="button button-add-to-cart" type="submit" data-buy-button @disabled(! $chosenInStock)>
                                                         <i class="fi-rs-shopping-cart mr-5"></i><span data-buy-label>{{ $chosenInStock ? 'Add to cart' : 'Out of stock' }}</span><span data-buy-total hidden></span>
+                                                    </button>
+                                                    <button class="button button-buy-now" type="submit" name="buy_now" value="1" data-buy-now-button @disabled(! $chosenInStock)>
+                                                        <i class="fa-solid fa-bolt me-1" aria-hidden="true"></i>Buy Now
                                                     </button>
                                                 @endif
                                             </div>
@@ -461,6 +464,9 @@
                     document.querySelectorAll('[data-buy-button]').forEach(function (button) {
                         button.disabled = left < 1;
                         button.querySelector('[data-buy-label]').textContent = left > 0 ? 'Add to cart' : (variant ? 'Out of stock' : 'Not available');
+                    });
+                    document.querySelectorAll('[data-buy-now-button]').forEach(function (button) {
+                        button.disabled = left < 1;
                     });
                     if (quantity) {
                         quantity.max = Math.max(1, left);

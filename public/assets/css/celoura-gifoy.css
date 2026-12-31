@@ -2276,12 +2276,68 @@ button[data-sf-order-toggle]:hover {
     gap: 7px;
 }
 
-.sf-color-swatch {
-    display: inline-block;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(15, 23, 42, 0.2);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+.sf-detail-chip .sf-color-swatch {
+    display: inline-block !important;
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    border: 1.5px solid rgba(15, 23, 42, 0.22) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
     flex-shrink: 0;
+}
+
+/* Buy Now button on product detail page */
+.button.button-buy-now {
+    background: var(--sf-dark, #160E4B) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 0 24px !important;
+    height: 48px !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.22s ease;
+    cursor: pointer;
+}
+
+.button.button-buy-now:hover:not(:disabled) {
+    background: var(--sf-primary, #F82BA9) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(248, 43, 169, 0.26);
+}
+
+.button.button-buy-now:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* Sticky right-side summary & CTA card on Cart & Checkout (desktop) */
+@media (min-width: 992px) {
+    html,
+    body,
+    main.main {
+        overflow-x: clip !important;
+    }
+
+    #sfCartPage .cart-totals,
+    #checkoutForm .cart-totals {
+        position: sticky;
+        top: 112px;
+        z-index: 5;
+    }
+
+    #checkoutForm .order_table.checkout {
+        max-height: 290px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
 }

@@ -38,6 +38,11 @@
 
             <form id="checkoutForm" action="{{ route('cart.checkout.process') }}" method="POST" enctype="multipart/form-data">
                 @csrf
+                @if (! empty($isSelectedCheckout))
+                    @foreach ($cartItems as $selectedItem)
+                        <input type="hidden" name="items[]" value="{{ $selectedItem->id }}">
+                    @endforeach
+                @endif
                 <div class="row g-4">
                     <div class="col-lg-7">
                         <div class="border p-md-4 p-3 border-radius-15 mb-30">
@@ -165,9 +170,17 @@
                                 <table class="table no-border align-middle">
                                     <tbody>
                                         @foreach ($cartItems as $item)
+                                            @php
+                                                $thumbUrl = $item->variant?->imageUrl()
+                                                    ?: ($item->product->image ? asset('storage/products/' . $item->product->image) : asset('assets/img/no-product.png'));
+                                                $remainingIds = $cartItems->pluck('id')->reject(fn ($id) => (int) $id === (int) $item->id)->values()->all();
+                                                $excludeUrl = $remainingIds !== []
+                                                    ? route('cart.checkout', ['items' => $remainingIds])
+                                                    : route('cart');
+                                            @endphp
                                             <tr>
                                                 <td class="image product-thumbnail" style="width: 68px;">
-                                                    <img src="{{ $item->product->image ? asset('storage/products/' . $item->product->image) : asset('assets/img/no-product.png') }}" alt="{{ $item->product->name }}" class="rounded-3 border" style="width: 56px; height: 56px; object-fit: cover;" loading="lazy" />
+                                                    <img src="{{ $thumbUrl }}" alt="{{ $item->product->name }}" class="rounded-3 border" style="width: 56px; height: 56px; object-fit: cover;" loading="lazy" />
                                                 </td>
                                                 <td>
                                                     <h6 class="mb-5"><a href="{{ route('product.show', $item->product_id) }}" class="text-heading">{{ $item->product->name }}</a></h6>
@@ -181,6 +194,13 @@
                                                 </td>
                                                 <td><h6 class="text-muted mb-0 text-nowrap">x {{ $item->quantity }}</h6></td>
                                                 <td class="text-end"><h6 class="text-brand mb-0 text-nowrap">{{ money()->format(money()->line($item->price, $item->quantity)) }}</h6></td>
+                                                <td class="text-end" style="width: 32px;">
+                                                    <a href="{{ $excludeUrl }}" class="btn btn-sm p-1 border-0 bg-transparent text-muted"
+                                                        title="Remove {{ $item->product->name }} from this checkout (stays in your cart)"
+                                                        aria-label="Remove {{ $item->product->name }} from this checkout">
+                                                        <i class="fa-solid fa-xmark"></i>
+                                                    </a>
+                                                </td>
                                             </tr>
                                         @endforeach
                                     </tbody>

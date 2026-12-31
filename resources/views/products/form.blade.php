@@ -71,7 +71,7 @@
                     </div>
                     <div class="form-text" id="productSaleHelp" aria-live="polite">Leave empty when there is no sale.</div>
                 </div>
-                <div class="col-sm-6">
+                <div class="col-sm-6" data-simple-only>
                     <label class="form-label" for="productPurchasePrice">Purchase value (Cost)</label>
                     <div class="input-group @error('purchase_price') has-validation @enderror">
                         @if ($currency)<span class="input-group-text">{{ $currency }}</span>@endif
@@ -273,8 +273,10 @@
                     values[key] = {
                         price: row.price ?? '',
                         discount_price: row.discount_price ?? '',
+                        purchase_price: row.purchase_price ?? '',
                         stock: row.stock ?? '',
                         is_active: row.is_active === undefined ? true : [true, 1, '1', 'true'].includes(row.is_active),
+                        image_url: row.image_url ?? null,
                     };
                     key.split('-').forEach((id) => chosen.add(Number(id)));
                 });
@@ -345,7 +347,7 @@
                     }
 
                     const uploadLabel = document.createElement('label');
-                    uploadLabel.className = 'btn btn-sm btn-secondary adm-variant-img-btn';
+                    uploadLabel.className = 'btn btn-sm btn-primary adm-variant-img-btn';
                     const uploadText = document.createElement('span');
                     uploadLabel.append(uploadText, fileInput);
 
@@ -402,12 +404,13 @@
 
                 const drawRows = () => {
                     const combos = combinations();
-                    // A product just being split into options starts each row at its single price. Later rows start empty.
+                    // A product just being split into options starts each row at its single price & cost. Later rows start empty.
                     const simplePrice = Object.keys(values).length ? '' : document.getElementById('productPrice').value;
+                    const simpleCost = Object.keys(values).length ? '' : (document.getElementById('productPurchasePrice')?.value ?? '');
                     rows.replaceChildren(...combos.map((combo) => {
                         const key = keyFor(combo.map((option) => option.id));
                         const label = combo.map((option) => option.name).join(' · ');
-                        values[key] ??= { price: simplePrice, discount_price: '', stock: '', is_active: true, image_url: null };
+                        values[key] ??= { price: simplePrice, discount_price: '', purchase_price: simpleCost, stock: '', is_active: true, image_url: null };
 
                         const tr = document.createElement('tr');
                         tr.dataset.options = combo.map((option) => option.id).join(',');
@@ -423,6 +426,7 @@
                         tr.append(imageCell(key, label));
                         tr.append(cell(key, 'price', { min: '0.01', step: '0.01', required: '', inputmode: 'decimal', 'aria-label': `Price for ${label}` }));
                         tr.append(cell(key, 'discount_price', { min: '0.01', step: '0.01', inputmode: 'decimal', placeholder: 'None', 'aria-label': `Sale price for ${label}` }));
+                        tr.append(cell(key, 'purchase_price', { min: '0', step: '0.01', inputmode: 'decimal', placeholder: '0.00', 'aria-label': `Purchase price for ${label}` }));
                         tr.append(cell(key, 'stock', { min: '0', step: '1', required: '', inputmode: 'numeric', 'aria-label': `Stock for ${label}` }));
 
                         const show = document.createElement('td');
@@ -501,6 +505,7 @@
                     const fill = {
                         price: document.getElementById('variantBulkPrice').value,
                         discount_price: document.getElementById('variantBulkSale').value,
+                        purchase_price: document.getElementById('variantBulkCost').value,
                         stock: document.getElementById('variantBulkStock').value,
                     };
                     const only = bulkRows.value;

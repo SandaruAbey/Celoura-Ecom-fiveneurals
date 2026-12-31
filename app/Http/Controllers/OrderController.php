@@ -162,6 +162,20 @@ class OrderController extends Controller
         ]);
     }
 
+    public function sticker(Request $request, $id)
+    {
+        $order = Order::with(['customerInfo', 'user', 'orderItems.product'])->where('order_uuid', $id)->firstOrFail();
+        $shape = $request->query('shape') === 'square' ? 'square' : 'circle';
+        $theme = $request->query('theme') === 'pink' ? 'pink' : 'bw';
+
+        return view('orders.sticker', [
+            'order' => $order,
+            'config' => Configuration::first(),
+            'shape' => $shape,
+            'theme' => $theme,
+        ]);
+    }
+
     public function paymentSlip($id)
     {
         $order = Order::where('order_uuid', $id)->firstOrFail();

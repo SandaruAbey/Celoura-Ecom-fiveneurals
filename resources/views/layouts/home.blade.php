@@ -27,13 +27,17 @@
     <link rel="stylesheet" href="{{ asset('assets/css/celoura-gifoy.css') }}?v={{ filemtime(public_path('assets/css/celoura-gifoy.css')) }}" />
 
     @php
-        // Use CelouraOnline Pink (#F82BA9) & Deep Navy (#160E4B) unless admin explicitly picked a non-legacy custom color.
-        $rawPrimary = strtoupper(brand()->sitePrimaryColor());
-        $rawAccent = strtoupper(brand()->siteAccentColor());
-        $sfPrimary = in_array($rawPrimary, ['#243D2B', '#17171A'], true) ? '#160E4B' : $rawPrimary;
-        $sfAccent = in_array($rawAccent, ['#A26831', '#F26B1D', '#3BB77E'], true) ? '#F82BA9' : $rawAccent;
+        $sfPrimary = brand()->sitePrimaryColor();
+        $sfAccent = brand()->siteAccentColor();
         $sfAccentDark = brand()->darken($sfAccent, 0.16);
-        $sfAccentSoft = '#FEEDF7';
+        $sfAccentSoft = strtoupper($sfAccent) === '#F82BA9' ? '#FEEDF7' : brand()->rgba($sfAccent, 0.11);
+        $sfAccentSoftHover = strtoupper($sfAccent) === '#F82BA9' ? '#FCE0F1' : brand()->rgba($sfAccent, 0.18);
+        $sfNavbarBg = brand()->siteNavbarBg();
+        $sfNavbarDark = brand()->isDarkColor($sfNavbarBg);
+        $sfNavbarText = brand()->siteNavbarTextColor();
+        $sfNavbarIconColor = $sfNavbarDark ? '#FFFFFF' : $sfAccent;
+        $sfNavbarHover = $sfNavbarDark ? brand()->rgba('#FFFFFF', 0.85) : $sfAccent;
+        $sfFooterBg = strtoupper($sfPrimary) === '#160E4B' ? '#1D222B' : $sfPrimary;
     @endphp
     <style>
         :root {
@@ -43,8 +47,80 @@
             --theme-color: {{ $sfAccent }};
             --sf-primary: {{ $sfAccent }};
             --sf-primary-dark: {{ $sfAccentDark }};
+            --nest-brand: {{ $sfAccent }};
+            --nest-brand-dark: {{ $sfAccentDark }};
             --theme-color-light: {{ $sfAccentSoft }};
             --sf-primary-soft: {{ $sfAccentSoft }};
+            --sf-navbar-bg: {{ $sfNavbarBg }};
+            --sf-navbar-text: {{ $sfNavbarText }};
+        }
+
+        /* Live Admin Theme Bindings */
+        .header-top { background: {{ $sfAccentSoft }} !important; }
+        .header-top-list li, .header-top-list li a, .header-top-social span { color: {{ $sfPrimary }} !important; }
+        .header-top-list li i, .header-top-list li a i, .header-top-list li a:hover, .header-top-social a { color: {{ $sfAccent }} !important; }
+
+        .main-navigation .navbar,
+        .main-navigation.fixed-top .navbar {
+            background: {{ $sfNavbarBg }} !important;
+            @if ($sfNavbarDark) border-bottom-color: rgba(255, 255, 255, 0.12) !important; @endif
+        }
+        .main-navigation .navbar .nav-link,
+        .main-navigation .navbar .navbar-toggler,
+        .main-navigation .navbar .navbar-toggler i {
+            color: {{ $sfNavbarText }} !important;
+        }
+        .main-navigation .navbar .nav-link.active,
+        .main-navigation .navbar .nav-link:hover {
+            color: {{ $sfNavbarHover }} !important;
+        }
+        .nav-right-list .list-link,
+        .mobile-menu-btn .nav-right-link {
+            color: {{ $sfNavbarIconColor }} !important;
+        }
+        .nav-right-list .list-link span,
+        .mobile-menu-btn .nav-right-link span {
+            background: {{ $sfAccent }} !important;
+            color: #ffffff !important;
+        }
+
+        h1, h2, h3, h4, h5, h6,
+        .site-title,
+        .product-item .product-title a,
+        .category-area .category-info .content h4 {
+            color: {{ $sfPrimary }};
+        }
+        .product-item .product-title a:hover,
+        .site-title span,
+        .text-brand {
+            color: {{ $sfAccent }} !important;
+        }
+        .category-area .category-item { background: {{ $sfAccentSoft }}; }
+        .category-area .category-item:hover { background: {{ $sfAccentSoftHover }}; }
+        .category-area .category-info .icon { background: {{ $sfAccent }}; }
+        .category-area .category-item:hover .icon { background: {{ $sfPrimary }}; }
+        .product-item .product-img .type.new,
+        .product-item .product-cart-btn:hover,
+        .theme-btn,
+        .button-add-to-cart,
+        #scroll-top {
+            background: {{ $sfAccent }} !important;
+        }
+        .theme-btn:hover,
+        .button-add-to-cart:hover,
+        #scroll-top:hover {
+            background: {{ $sfAccentDark }} !important;
+        }
+        .footer-area {
+            background: {{ $sfFooterBg }} !important;
+        }
+        .footer-widget-title::after,
+        .footer-contact li i,
+        .footer-social a:hover {
+            background: {{ $sfAccent }} !important;
+        }
+        .copyright a {
+            color: {{ $sfAccent }} !important;
         }
     </style>
     @stack('styles')
@@ -55,7 +131,7 @@
         $navCategories = App\Models\Category::where('is_active', true)->withCount(['products' => fn ($q) => $q->onStore()])->orderBy('name')->get();
         $categories = $categories ?? $navCategories;
         $hasActiveDeals = \App\Models\Product::onStore()->activeDeal()->exists();
-        $miniCartItems = \App\Models\Cart::current()->where('status', 'pending')->with('product')->latest()->get();
+        $miniCartItems = \App\Models\Cart::current()->where('status', 'pending')->with(['product', 'variant'])->latest()->get();
         if (! isset($config)) {
             $config = App\Models\Configuration::first();
         }

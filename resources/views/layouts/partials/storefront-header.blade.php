@@ -214,41 +214,8 @@
                                             <i class="fa-solid fa-bag-shopping"></i>
                                             <span data-cart-count data-cart-badge @if ($cartItemCount < 1) hidden @endif>{{ $cartItemCount }}</span>
                                         </a>
-                                        <div class="dropdown-cart-menu">
-                                            <div class="dropdown-cart-header">
-                                                <span>{{ $cartItemCount }} {{ \Illuminate\Support\Str::plural('Item', $cartItemCount) }}</span>
-                                                <a href="{{ route('cart') }}">View Cart</a>
-                                            </div>
-                                            @if ($miniCartItems->isEmpty())
-                                                <div class="p-3 text-center text-muted small">Your shopping bag is empty.</div>
-                                            @else
-                                                <ul class="dropdown-cart-list">
-                                                    @foreach ($miniCartItems->take(4) as $cItem)
-                                                        @if ($cItem->product)
-                                                            <li>
-                                                                <div class="dropdown-cart-item">
-                                                                    <div class="cart-img">
-                                                                        <a href="{{ route('product.show', $cItem->product->id) }}">
-                                                                            <img src="{{ $cItem->product->image ? asset('storage/products/' . $cItem->product->image) : asset('assets/img/no-product.png') }}" alt="{{ $cItem->product->name }}">
-                                                                        </a>
-                                                                    </div>
-                                                                    <div class="cart-info">
-                                                                        <h4><a href="{{ route('product.show', $cItem->product->id) }}">{{ \Illuminate\Support\Str::limit($cItem->product->name, 26) }}</a></h4>
-                                                                        <p class="cart-qty">{{ $cItem->quantity }}x - <span class="cart-amount">{{ money()->show($cItem->price ?? $cItem->product->sellingPrice()) }}</span></p>
-                                                                    </div>
-                                                                </div>
-                                                            </li>
-                                                        @endif
-                                                    @endforeach
-                                                </ul>
-                                                <div class="dropdown-cart-bottom">
-                                                    <div class="dropdown-cart-total">
-                                                        <span>Total</span>
-                                                        <span class="total-amount">{{ money()->show($miniCartTotal) }}</span>
-                                                    </div>
-                                                    <a href="{{ route('cart.checkout') }}" class="theme-btn w-100 justify-content-center">Checkout</a>
-                                                </div>
-                                            @endif
+                                        <div class="dropdown-cart-menu" id="sfMiniCart">
+                                            @include('layouts.partials.mini-cart')
                                         </div>
                                     </li>
                                 @endunless

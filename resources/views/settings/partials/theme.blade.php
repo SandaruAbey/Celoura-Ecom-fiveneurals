@@ -50,22 +50,30 @@
             {{-- Section 2: Website (Storefront) --}}
             <div class="p-3 rounded-3 mb-4" style="background: #FAFAFA; border: 1px solid #EBEBED;">
                 <div class="fw-semibold text-dark mb-1" style="font-size: 14px;">Website (Storefront) Theme</div>
-                <p class="text-muted mb-3" style="font-size: 12.5px;">Controls the customer-facing header, footer, headings, and primary buttons.</p>
+                <p class="text-muted mb-3" style="font-size: 12.5px;">Controls the customer-facing navbar, footer, headings, buttons, and highlights.</p>
 
                 <div class="row g-3">
-                    <div class="col-12 col-sm-6">
-                        <label class="form-label" for="sitePrimaryColor">Website Header, Footer &amp; Headings</label>
+                    <div class="col-12 col-sm-4">
+                        <label class="form-label" for="sitePrimaryColor">Website Footer &amp; Headings</label>
                         <div class="adm-color-field">
-                            <input type="color" class="adm-color-swatch" data-sync-target="sitePrimaryColor" value="{{ brand()->sitePrimaryColor() }}" aria-label="Pick website primary dark color">
+                            <input type="color" class="adm-color-swatch" data-sync-target="sitePrimaryColor" value="{{ brand()->sitePrimaryColor() }}" aria-label="Pick website primary color">
                             <input id="sitePrimaryColor" type="text" class="form-control adm-color-hex" name="sitePrimaryColor" value="{{ brand()->sitePrimaryColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
 
-                    <div class="col-12 col-sm-6">
+                    <div class="col-12 col-sm-4">
                         <label class="form-label" for="siteAccentColor">Website Buttons &amp; Highlights</label>
                         <div class="adm-color-field">
                             <input type="color" class="adm-color-swatch" data-sync-target="siteAccentColor" value="{{ brand()->siteAccentColor() }}" aria-label="Pick website accent color">
                             <input id="siteAccentColor" type="text" class="form-control adm-color-hex" name="siteAccentColor" value="{{ brand()->siteAccentColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-4">
+                        <label class="form-label" for="siteNavbarBg">Website Navbar Background</label>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="siteNavbarBg" value="{{ brand()->siteNavbarBg() }}" aria-label="Pick website navbar background color">
+                            <input id="siteNavbarBg" type="text" class="form-control adm-color-hex" name="siteNavbarBg" value="{{ brand()->siteNavbarBg() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
                 </div>

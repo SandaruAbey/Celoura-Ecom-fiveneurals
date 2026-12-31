@@ -447,9 +447,19 @@ class McpServerService
         $netProfit = $totalIncome - $totalSpend;
         $margin = $totalIncome > 0 ? round(($netProfit / $totalIncome) * 100, 1) : 0.0;
 
-        $inventoryValue = (float) Product::query()
+        $simpleInventoryValue = (float) Product::query()
+            ->where('has_variants', false)
             ->selectRaw('COALESCE(SUM(CAST(available_qty AS DECIMAL(12,2)) * COALESCE(purchase_price, 0)), 0) as val')
             ->value('val');
+
+        $variantInventoryValue = (float) DB::table('product_variants as pv')
+            ->join('products as p', 'p.id', '=', 'pv.product_id')
+            ->where('p.has_variants', true)
+            ->where('pv.is_active', true)
+            ->selectRaw('COALESCE(SUM(pv.stock * COALESCE(pv.purchase_price, p.purchase_price, 0)), 0) as val')
+            ->value('val');
+
+        $inventoryValue = $simpleInventoryValue + $variantInventoryValue;
 
         $ordersCount = (int) Order::sale()
             ->when($start, fn ($q) => $q->where('created_at', '>=', $start))
@@ -494,21 +504,39 @@ class McpServerService
                 SUM(COALESCE(order_items.unit_cost, pv_cost.purchase_price, p_cost.purchase_price, 0) * order_items.quantity) as total_spend
             ');
 
+        $variantStockAgg = DB::table('product_variants as pv')
+            ->join('products as p', 'p.id', '=', 'pv.product_id')
+            ->where('pv.is_active', true)
+            ->groupBy('pv.product_id')
+            ->selectRaw('
+                pv.product_id,
+                SUM(pv.stock) as variant_stock_qty,
+                SUM(pv.stock * COALESCE(pv.purchase_price, p.purchase_price, 0)) as variant_stock_value
+            ');
+
         $query = Product::query()
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
             ->leftJoinSub($salesAgg, 'sa', fn ($join) => $join->on('products.id', '=', 'sa.product_id'))
+            ->leftJoinSub($variantStockAgg, 'vs', fn ($join) => $join->on('products.id', '=', 'vs.product_id'))
             ->selectRaw('
                 products.id,
                 products.name,
                 products.price,
-                COALESCE(products.purchase_price, 0) as purchase_price,
+                CASE
+                    WHEN products.has_variants = 1 AND COALESCE(vs.variant_stock_qty, 0) > 0
+                        THEN ROUND(vs.variant_stock_value / vs.variant_stock_qty, 2)
+                    ELSE COALESCE(products.purchase_price, 0)
+                END as purchase_price,
                 CAST(products.available_qty AS DECIMAL(12,0)) as available_qty,
                 categories.name as category_name,
                 COALESCE(sa.units_sold, 0) as units_sold,
                 COALESCE(sa.total_income, 0) as total_income,
                 COALESCE(sa.total_spend, 0) as total_spend,
                 (COALESCE(sa.total_income, 0) - COALESCE(sa.total_spend, 0)) as net_profit,
-                (CAST(products.available_qty AS DECIMAL(12,2)) * COALESCE(products.purchase_price, 0)) as stock_value
+                CASE
+                    WHEN products.has_variants = 1 THEN COALESCE(vs.variant_stock_value, 0)
+                    ELSE (CAST(products.available_qty AS DECIMAL(12,2)) * COALESCE(products.purchase_price, 0))
+                END as stock_value
             ');
 
         if ($search !== '') {

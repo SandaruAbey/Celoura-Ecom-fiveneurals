@@ -15,6 +15,7 @@ class BrandSettings
         'accent_color' => '#F82BA9',
         'site_primary_color' => '#160E4B',
         'site_accent_color' => '#F82BA9',
+        'site_navbar_bg' => '#FFFFFF',
         'email_header_bg' => '#160E4B',
         'email_header_text' => '#FFFFFF',
         'email_accent_color' => '#F82BA9',
@@ -83,6 +84,16 @@ class BrandSettings
     public function siteAccentColor(): string
     {
         return $this->hexColor($this->setting()?->site_accent_color, self::DEFAULTS['site_accent_color']);
+    }
+
+    public function siteNavbarBg(): string
+    {
+        return $this->hexColor($this->setting()?->site_navbar_bg, self::DEFAULTS['site_navbar_bg']);
+    }
+
+    public function siteNavbarTextColor(): string
+    {
+        return $this->isDarkColor($this->siteNavbarBg()) ? '#FFFFFF' : $this->sitePrimaryColor();
     }
 
     public function emailHeaderBg(): string

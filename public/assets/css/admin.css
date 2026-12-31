@@ -6202,3 +6202,8 @@ a.adm-sidebar-user-card:hover {
     line-height: 1;
     text-decoration: none;
 }
+
+
+.adm-variant-table input[type="number"] {
+    min-width: 96px;
+}

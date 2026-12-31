@@ -29,6 +29,7 @@ class Setting extends BaseModel
         'accent_color',
         'site_primary_color',
         'site_accent_color',
+        'site_navbar_bg',
         'email_header_bg',
         'email_header_text',
         'email_accent_color',

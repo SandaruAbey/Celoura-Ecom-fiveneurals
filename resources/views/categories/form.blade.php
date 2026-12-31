@@ -58,31 +58,52 @@
 
     <div class="adm-form-side">
         @php
+            $iconGroups = \App\Support\CategoryIcons::grouped();
             $iconOptions = \App\Support\CategoryIcons::all();
             $selectedIconClass = old('icon_class', $category->icon_class ?? '');
         @endphp
         <div class="card adm-panel">
             <label class="form-label d-flex align-items-center justify-content-between mb-2">
-                <span>Category Icon</span>
-                @if ($selectedIconClass)
-                    <span class="small text-muted" id="selectedIconLabel">{{ $iconOptions[$selectedIconClass] ?? '' }}</span>
-                @else
-                    <span class="small text-muted" id="selectedIconLabel">None selected</span>
-                @endif
+                <span>Category Icon <span class="text-muted fw-normal">({{ count($iconOptions) }} icons)</span></span>
+                <span class="small d-inline-flex align-items-center gap-1 text-muted" id="selectedIconPreview">
+                    @if ($selectedIconClass)
+                        <i class="{{ $selectedIconClass }}" style="color: #F82BA9;" aria-hidden="true"></i>
+                        <span id="selectedIconLabel">{{ $iconOptions[$selectedIconClass] ?? $selectedIconClass }}</span>
+                    @else
+                        <span id="selectedIconLabel">None selected</span>
+                    @endif
+                </span>
             </label>
             <input type="hidden" name="icon_class" id="categoryIconClass" value="{{ $selectedIconClass }}">
-            <div class="d-grid gap-2" style="grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 240px; overflow-y: auto; padding: 2px;" id="catIconPicker">
-                @foreach ($iconOptions as $iconClass => $iconLabel)
-                    <button type="button"
-                        class="btn btn-sm d-flex flex-column align-items-center justify-content-center py-2 px-1 js-cat-icon-btn {{ $selectedIconClass === $iconClass ? 'btn-primary' : 'btn-outline-secondary' }}"
-                        data-icon-class="{{ $iconClass }}"
-                        data-icon-label="{{ $iconLabel }}"
-                        title="{{ $iconLabel }}">
-                        <i class="{{ $iconClass }}" style="font-size: 18px;" aria-hidden="true"></i>
-                        <span class="text-truncate w-100 mt-1" style="font-size: 10px;">{{ $iconLabel }}</span>
-                    </button>
+
+            <div class="d-flex gap-2 mb-2">
+                <input type="search" class="form-control form-control-sm" id="catIconSearch" placeholder="Search icons (e.g. gift, mobile, shoe, cake)..." autocomplete="off">
+                <select class="form-select form-select-sm" id="catIconGroup" style="max-width: 145px;" aria-label="Filter icon group">
+                    <option value="">All groups</option>
+                    @foreach (array_keys($iconGroups) as $groupName)
+                        <option value="{{ $groupName }}">{{ $groupName }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="d-grid gap-2" style="grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 290px; overflow-y: auto; padding: 2px;" id="catIconPicker">
+                @foreach ($iconGroups as $groupName => $icons)
+                    @foreach ($icons as $iconClass => $iconLabel)
+                        <button type="button"
+                            class="btn btn-sm d-flex flex-column align-items-center justify-content-center py-2 px-1 js-cat-icon-btn {{ $selectedIconClass === $iconClass ? 'btn-primary' : 'btn-outline-secondary' }}"
+                            data-icon-class="{{ $iconClass }}"
+                            data-icon-label="{{ $iconLabel }}"
+                            data-icon-group="{{ $groupName }}"
+                            data-icon-search="{{ strtolower($iconLabel . ' ' . $groupName . ' ' . str_replace(['fa-solid', 'fa-'], '', $iconClass)) }}"
+                            title="{{ $iconLabel }} ({{ $groupName }})">
+                            <i class="{{ $iconClass }}" style="font-size: 18px;" aria-hidden="true"></i>
+                            <span class="text-truncate w-100 mt-1" style="font-size: 10px;">{{ $iconLabel }}</span>
+                        </button>
+                    @endforeach
                 @endforeach
             </div>
+            <p class="small text-muted text-center my-2" id="catIconEmpty" hidden>No matching icons found.</p>
+
             <div class="d-flex justify-content-between align-items-center mt-2">
                 <span class="form-text m-0">Shown in category carousels &amp; menus.</span>
                 <button type="button" class="btn btn-link btn-sm p-0 text-muted" id="clearCatIcon">Clear</button>
@@ -153,16 +174,54 @@
             slug.addEventListener('input', () => { follow = false; });
             slug.addEventListener('blur', () => { slug.value = makeSlug(slug.value); });
 
-            // Category icon picker
+            // Category icon picker with live search + group filter
             const iconInput = document.getElementById('categoryIconClass');
-            const iconLabel = document.getElementById('selectedIconLabel');
-            const buttons = document.querySelectorAll('.js-cat-icon-btn');
+            const iconPreview = document.getElementById('selectedIconPreview');
+            const iconSearch = document.getElementById('catIconSearch');
+            const iconGroup = document.getElementById('catIconGroup');
+            const iconEmpty = document.getElementById('catIconEmpty');
+            const buttons = Array.from(document.querySelectorAll('.js-cat-icon-btn'));
+
+            const renderPreview = (cls, lbl) => {
+                if (!iconPreview) return;
+                if (cls) {
+                    iconPreview.innerHTML = '';
+                    const i = document.createElement('i');
+                    i.className = cls;
+                    i.style.color = '#F82BA9';
+                    i.setAttribute('aria-hidden', 'true');
+                    const span = document.createElement('span');
+                    span.id = 'selectedIconLabel';
+                    span.textContent = lbl || cls;
+                    iconPreview.append(i, span);
+                } else {
+                    iconPreview.innerHTML = '<span id="selectedIconLabel">None selected</span>';
+                }
+            };
+
+            const filterIcons = () => {
+                const q = (iconSearch?.value || '').trim().toLowerCase();
+                const g = iconGroup?.value || '';
+                let visible = 0;
+                buttons.forEach((btn) => {
+                    const matchGroup = !g || btn.dataset.iconGroup === g;
+                    const matchQuery = !q || (btn.dataset.iconSearch || '').includes(q);
+                    const show = matchGroup && matchQuery;
+                    btn.classList.toggle('d-none', !show);
+                    if (show) visible++;
+                });
+                if (iconEmpty) iconEmpty.hidden = visible > 0;
+            };
+
+            iconSearch?.addEventListener('input', filterIcons);
+            iconGroup?.addEventListener('change', filterIcons);
+
             buttons.forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const cls = btn.dataset.iconClass || '';
                     const lbl = btn.dataset.iconLabel || 'None selected';
                     if (iconInput) iconInput.value = cls;
-                    if (iconLabel) iconLabel.textContent = lbl;
+                    renderPreview(cls, lbl);
                     buttons.forEach((b) => {
                         b.classList.toggle('btn-primary', b === btn);
                         b.classList.toggle('btn-outline-secondary', b !== btn);
@@ -171,7 +230,7 @@
             });
             document.getElementById('clearCatIcon')?.addEventListener('click', () => {
                 if (iconInput) iconInput.value = '';
-                if (iconLabel) iconLabel.textContent = 'None selected';
+                renderPreview('', 'None selected');
                 buttons.forEach((b) => {
                     b.classList.remove('btn-primary');
                     b.classList.add('btn-outline-secondary');

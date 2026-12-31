@@ -302,6 +302,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [OrderController::class, 'index'])->middleware('permission:view_order_management')->name('orders');
             Route::get('/export', [OrderController::class, 'export'])->middleware(['feature:csv_exports', 'permission:view_order_management'])->name('orders.export');
             Route::get('/show/{id}', [OrderController::class, 'show'])->whereUuid('id')->middleware('permission:view_order_management')->name('orders.show');
+            Route::get('/sticker/{id}', [OrderController::class, 'sticker'])->whereUuid('id')->middleware('permission:view_order_management')->name('orders.sticker');
             Route::get('/edit/{id}', [OrderController::class, 'edit'])->whereUuid('id')->middleware('permission:view_order_management')->name('orders.edit');
             Route::post('/status/{id}', [OrderController::class, 'updateStatus'])->whereUuid('id')->middleware('permission:update_order_management')->name('orders.status');
             Route::post('/tracking/{id}', [OrderController::class, 'updateTracking'])->whereUuid('id')->middleware('permission:update_order_management')->name('orders.tracking');

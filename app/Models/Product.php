@@ -152,6 +152,7 @@ class Product extends Model
         $this->forceFill([
             'has_variants' => true,
             'price' => $cheapest->price,
+            'purchase_price' => $cheapest->purchase_price !== null ? $cheapest->purchase_price : $this->purchase_price,
             'discount_price' => $cheapest->hasSale() ? $cheapest->discount_price : null,
             'available_qty' => $stock,
             'is_stock_available' => $stock > 0,
