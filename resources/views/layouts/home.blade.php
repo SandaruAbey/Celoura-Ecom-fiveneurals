@@ -65,21 +65,49 @@
             --sf-navbar-text: {{ $sfNavbarText }};
         }
 
-        /* Live Admin Theme Bindings */
-        .header-top { background: {{ $sfAccentSoft }} !important; }
+        /* Live Admin Theme Bindings (3D Blush Capsule Shell + Liquid Glass Buttons) */
+        .header-top {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.92) 0%,
+                {{ brand()->rgba($sfAccentSoft, 0.85) }} 55%,
+                {{ brand()->rgba($sfAccent, 0.14) }} 100%
+            ) !important;
+        }
         .header-top-list li, .header-top-list li a, .header-top-social span { color: {{ $sfPrimary }} !important; }
         .header-top-list li i, .header-top-list li a i, .header-top-list li a:hover, .header-top-social a { color: {{ $sfAccent }} !important; }
+        .header-top-social a:hover, .header-top-social a:hover i { color: #ffffff !important; }
 
         .main-navigation .navbar,
         .main-navigation.fixed-top .navbar {
-            background-color: {{ $sfNavbarBg }} !important;
+            background-color: {{ $sfNavbarDark ? $sfNavbarBg : $sfAccentSoft }} !important;
             background-image:
-                linear-gradient({{ brand()->rgba($sfNavbarBg, 0.85) }}, {{ brand()->rgba($sfNavbarBg, 0.85) }}),
+                linear-gradient(
+                    180deg,
+                    {{ brand()->rgba($sfNavbarDark ? $sfNavbarBg : '#FFFFFF', $sfNavbarDark ? 0.90 : 0.88) }} 0%,
+                    {{ brand()->rgba($sfNavbarDark ? $sfNavbarBg : $sfAccentSoft, $sfNavbarDark ? 0.86 : 0.82) }} 55%,
+                    {{ brand()->rgba($sfNavbarDark ? $sfNavbarBg : $sfAccentSoft, $sfNavbarDark ? 0.88 : 0.84) }} 100%
+                ),
                 url('{{ asset('assets/img/branding/site-hearts-bg.jpg') }}?v=4') !important;
-            background-size: auto, 340px 340px !important;
-            background-repeat: repeat !important;
-            @if ($sfNavbarDark) border-bottom-color: rgba(255, 255, 255, 0.12) !important; @endif
+            background-size: auto, 300px 300px !important;
+            background-repeat: no-repeat, repeat !important;
+            background-position: center, center !important;
+            @if ($sfNavbarDark) border-color: rgba(255, 255, 255, 0.22) !important; @endif
         }
+        @if ($sfNavbarDark)
+            @media (min-width: 992px) {
+                .main-navigation .navbar .nav-link {
+                    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+                    border-color: rgba(255, 255, 255, 0.22) !important;
+                    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.16) !important;
+                }
+                .nav-right-list .list-link,
+                .mobile-menu-btn .nav-right-link {
+                    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.09) 100%) !important;
+                    border-color: rgba(255, 255, 255, 0.24) !important;
+                }
+            }
+        @endif
         .main-navigation .navbar .nav-link,
         .main-navigation .navbar .navbar-toggler,
         .main-navigation .navbar .navbar-toggler i {
@@ -88,6 +116,9 @@
         .main-navigation .navbar .nav-link.active,
         .main-navigation .navbar .nav-link:hover {
             color: {{ $sfNavbarHover }} !important;
+        }
+        .main-navigation .navbar .nav-link::before {
+            background: {{ $sfAccent }} !important;
         }
         .nav-right-list .list-link,
         .mobile-menu-btn .nav-right-link {
@@ -137,6 +168,10 @@
         .footer-contact li i,
         .footer-social a:hover {
             background: {{ $sfAccent }} !important;
+        }
+        .footer-social a:hover,
+        .footer-social a:hover i {
+            color: #ffffff !important;
         }
         .copyright a {
             color: {{ $sfAccent }} !important;
