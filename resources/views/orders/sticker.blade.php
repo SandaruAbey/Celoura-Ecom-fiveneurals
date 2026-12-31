@@ -12,7 +12,7 @@
     $fullAddress = implode(', ', $addressParts) ?: '—';
     $storePhone = trim((string) ($config?->whatsapp_number ?: $config?->support_phone ?: '074 069 7024'));
     $socialHandle = '@celoura.rc';
-    if ($config?->instagram_url && preg_match('#instagram\.com/([^/?#]+)#i', $config->instagram_url, $m)) {
+    if ($config?->instagram_url && preg_match('~instagram\.com/([^/?#]+)~i', $config->instagram_url, $m)) {
         $socialHandle = '@' . ltrim($m[1], '@');
     }
     $isCod = $order->payment_option === 'cash_on_delivery' && ! $order->isPaid();
@@ -26,13 +26,13 @@
     <link rel="icon" type="image/png" href="{{ asset('assets/img/branding/favicon.png') }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Dancing+Script:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Dancing+Script:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>
         * { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 24px 16px 48px;
-            background: #f3f4f6;
+            background: #f1f3f7;
             font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             color: #111111;
             display: flex;
@@ -44,18 +44,18 @@
         /* Toolbar */
         .stk-toolbar {
             width: 100%;
-            max-width: 780px;
+            max-width: 820px;
             background: #ffffff;
             border: 1px solid #e5e7eb;
             border-radius: 14px;
-            padding: 12px 16px;
+            padding: 10px 14px;
             margin-bottom: 24px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            gap: 8px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
         }
         .stk-group {
             display: inline-flex;
@@ -69,7 +69,7 @@
             background: #ffffff;
             color: #1f2937;
             font-family: inherit;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             padding: 7px 12px;
             border-radius: 9px;
@@ -77,7 +77,7 @@
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             transition: all 0.15s ease;
         }
         .stk-btn:hover { background: #f9fafb; border-color: #9ca3af; }
@@ -96,7 +96,7 @@
             border: 1px solid #d1d5db;
             border-radius: 9px;
             padding: 7px 10px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             font-family: inherit;
             color: #1f2937;
@@ -108,94 +108,105 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 12px;
+            padding: 10px;
         }
 
-        /* Sticker Base (560x560 crisp design canvas) */
+        /* Sticker Base (600x600 ultra-crisp print canvas) */
         .stk-canvas {
-            --ink: #111111;
-            --muted: #374151;
+            --ink: #0f0f12;
+            --muted: #3f4654;
             --accent: #111111;
             --pill-bg: #111111;
             --pill-text: #ffffff;
-            --field-bg: #ffffff;
-            --field-border: #222222;
+            --field-bg: #fafafa;
+            --field-border: #1e1e24;
+            --card-bg: #f6f7f9;
+            --card-border: #d4d7de;
+            --icon-bg: #111111;
+            --icon-fg: #ffffff;
             --outer-border: #111111;
             --bg: #ffffff;
 
-            width: 560px;
-            height: 560px;
+            width: 600px;
+            height: 600px;
             background: var(--bg);
             color: var(--ink);
-            border: 4px solid var(--outer-border);
+            border: 4.5px solid var(--outer-border);
             position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 22px 54px rgba(15, 23, 42, 0.16);
             overflow: hidden;
         }
 
-        /* Theme: Celoura Pink */
+        /* Theme: Celoura Pink Luxury */
         .stk-canvas.is-pink {
             --ink: #160E4B;
             --muted: #4b5563;
             --accent: #F82BA9;
             --pill-bg: #F82BA9;
             --pill-text: #ffffff;
-            --field-bg: #FFF7FB;
-            --field-border: #F5A3D2;
+            --field-bg: #FFF9FC;
+            --field-border: #F497CD;
+            --card-bg: #FFF2F9;
+            --card-border: #F8C4E2;
+            --icon-bg: #F82BA9;
+            --icon-fg: #ffffff;
             --outer-border: #F82BA9;
-            --bg: #ffffff;
+            --bg: radial-gradient(circle at 50% 0%, #FFF7FC 0%, #FFFFFF 48%, #FFF9FC 100%);
         }
 
         /* Shape: Circle */
         .stk-canvas.is-circle {
             border-radius: 50%;
-            padding: 30px 58px 40px;
+            padding: 28px 60px 38px;
+        }
+        .stk-canvas.is-circle::before {
+            content: '';
+            position: absolute;
+            inset: 7px;
+            border-radius: 50%;
+            border: 1.5px solid var(--outer-border);
+            opacity: 0.32;
+            pointer-events: none;
         }
         .stk-canvas.is-circle .stk-head {
-            padding-inline: 22px;
+            padding-inline: 28px;
+        }
+        .stk-canvas.is-circle .stk-contact-card {
+            margin-inline: 10px;
         }
         .stk-canvas.is-circle .stk-handling {
-            max-width: 252px;
+            max-width: 286px;
         }
         .stk-canvas.is-circle .stk-h-box {
-            width: 30px;
-            height: 30px;
+            width: 34px;
+            height: 34px;
         }
         .stk-canvas.is-circle .stk-h-box svg {
-            width: 19px;
-            height: 19px;
+            width: 21px;
+            height: 21px;
         }
         .stk-canvas.is-circle .stk-h-item {
             padding: 0 3px;
         }
         .stk-canvas.is-circle .stk-h-label {
-            font-size: 6.8px;
-        }
-        .stk-canvas.is-circle::after {
-            content: '';
-            position: absolute;
-            inset: 6px;
-            border-radius: 50%;
-            border: 1.5px solid var(--outer-border);
-            opacity: 0.25;
-            pointer-events: none;
+            font-size: 7.4px;
         }
 
         /* Shape: Square */
         .stk-canvas.is-square {
-            border-radius: 20px;
+            border-radius: 22px;
             padding: 22px 28px 20px;
         }
-        .stk-canvas.is-square::after {
+        .stk-canvas.is-square::before {
             content: '';
             position: absolute;
             inset: 7px;
-            border-radius: 13px;
+            border-radius: 15px;
             border: 1.5px solid var(--outer-border);
-            opacity: 0.22;
+            opacity: 0.28;
             pointer-events: none;
         }
 
@@ -204,95 +215,117 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 14px;
             position: relative;
             z-index: 1;
         }
+        .stk-logo-ring {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: 2px solid var(--outer-border);
+            background: #ffffff;
+            padding: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
         .stk-logo {
-            width: 56px;
-            height: 56px;
+            width: 100%;
+            height: 100%;
             border-radius: 50%;
             object-fit: contain;
-            background: #ffffff;
-            border: 1.5px solid rgba(17, 17, 17, 0.14);
-            padding: 3px;
-            flex-shrink: 0;
         }
         .stk-brand-text {
             text-align: center;
-            line-height: 1.15;
+            line-height: 1.12;
+        }
+        .stk-crown {
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 1px;
         }
         .stk-brand-name {
             font-family: 'Cinzel', Georgia, serif;
-            font-size: 27px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
             color: var(--ink);
             margin: 0;
         }
         .stk-brand-sub {
             font-size: 8.5px;
             font-weight: 700;
-            letter-spacing: 0.18em;
+            letter-spacing: 0.2em;
             color: var(--muted);
             text-transform: uppercase;
             margin-top: 2px;
         }
+        .stk-tagline-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 2px;
+        }
+        .stk-tagline-line {
+            width: 24px;
+            height: 1px;
+            background: var(--accent);
+            opacity: 0.45;
+        }
         .stk-tagline {
             font-family: 'Dancing Script', cursive;
-            font-size: 16.5px;
-            font-weight: 600;
+            font-size: 17px;
+            font-weight: 700;
             color: var(--accent);
-            margin-top: 1px;
-        }
-        .stk-heart-deco {
-            font-size: 15px;
-            color: var(--accent);
-            opacity: 0.85;
-            user-select: none;
         }
 
         /* Order Fields */
         .stk-fields {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 7px;
             position: relative;
             z-index: 1;
             margin-top: 4px;
         }
         .stk-field-row {
             display: grid;
-            grid-template-columns: 20px 118px minmax(0, 1fr);
+            grid-template-columns: 24px 120px minmax(0, 1fr);
             align-items: center;
-            gap: 6px;
+            gap: 7px;
         }
         .stk-canvas.is-square .stk-field-row {
-            grid-template-columns: 22px 132px minmax(0, 1fr);
+            grid-template-columns: 26px 136px minmax(0, 1fr);
         }
         .stk-field-ico {
-            width: 18px;
-            height: 18px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--icon-bg);
+            color: var(--icon-fg);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: var(--accent);
             flex-shrink: 0;
         }
         .stk-field-label {
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 700;
             color: var(--ink);
             white-space: nowrap;
         }
         .stk-field-box {
-            min-height: 24px;
-            padding: 3px 9px;
-            border: 1.35px solid var(--field-border);
-            border-radius: 7px;
+            min-height: 27px;
+            padding: 4px 10px;
+            border: 1.5px solid var(--field-border);
+            border-radius: 8px;
             background: var(--field-bg);
-            font-size: 11.5px;
-            font-weight: 600;
+            font-size: 12.5px;
+            font-weight: 700;
             color: var(--ink);
             line-height: 1.3;
             display: flex;
@@ -302,17 +335,18 @@
             word-break: break-word;
         }
         .stk-field-box.is-address {
-            min-height: 40px;
+            min-height: 44px;
             align-items: flex-start;
-            padding-top: 4px;
-            padding-bottom: 4px;
-            font-size: 11px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+            font-size: 12px;
+            font-weight: 600;
         }
         .stk-cod-pill {
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 800;
             letter-spacing: 0.04em;
-            padding: 1px 6px;
+            padding: 2px 8px;
             border-radius: 999px;
             background: var(--pill-bg);
             color: var(--pill-text);
@@ -320,25 +354,35 @@
             flex-shrink: 0;
         }
 
-        /* Contact & Social Strip */
-        .stk-contact {
+        /* Contact & Social Card */
+        .stk-contact-card {
+            background: var(--card-bg);
+            border: 1.25px solid var(--card-border);
+            border-radius: 14px;
+            padding: 8px 14px 7px;
             text-align: center;
             position: relative;
             z-index: 1;
-            margin-top: 2px;
+        }
+        .stk-contact-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px 8px;
         }
         .stk-contact-title {
             font-family: 'Dancing Script', cursive;
             font-size: 18px;
             font-weight: 700;
             color: var(--ink);
-            line-height: 1.1;
+            line-height: 1;
             margin: 0;
         }
         .stk-contact-desc {
-            font-size: 9.8px;
+            font-size: 10px;
             color: var(--muted);
-            margin: 2px 0 5px;
+            margin: 3px 0 0;
             line-height: 1.35;
         }
         .stk-phone-pill {
@@ -360,9 +404,9 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            margin-top: 6px;
-            padding-top: 5px;
-            border-top: 1px dashed rgba(17, 17, 17, 0.16);
+            margin-top: 7px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--card-border);
         }
         .stk-social-icons {
             display: inline-flex;
@@ -372,20 +416,17 @@
         .stk-social-badge {
             width: 22px;
             height: 22px;
-            border-radius: 5px;
+            border-radius: 6px;
             background: var(--ink);
             color: #ffffff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
         }
-        .stk-canvas.is-pink .stk-social-badge {
-            background: #160E4B;
-        }
         .stk-social-sep {
             width: 1px;
             height: 22px;
-            background: rgba(17, 17, 17, 0.25);
+            background: var(--card-border);
         }
         .stk-social-text {
             text-align: left;
@@ -394,7 +435,8 @@
         }
         .stk-social-text strong {
             display: block;
-            font-size: 10.5px;
+            font-size: 11px;
+            font-weight: 700;
             color: var(--ink);
         }
         .stk-social-text span {
@@ -408,11 +450,11 @@
             position: relative;
             z-index: 1;
             line-height: 1.1;
-            margin: 2px 0;
+            margin: 1px 0;
         }
         .stk-thanks-script {
             font-family: 'Dancing Script', cursive;
-            font-size: 25px;
+            font-size: 27px;
             font-weight: 700;
             color: var(--accent);
             margin: 0;
@@ -431,20 +473,17 @@
             grid-template-columns: repeat(4, 1fr);
             align-items: start;
             width: 100%;
-            max-width: 340px;
+            max-width: 460px;
             margin: 2px auto 0;
             position: relative;
             z-index: 1;
-        }
-        .stk-canvas.is-square .stk-handling {
-            max-width: 440px;
         }
         .stk-h-item {
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            padding: 0 5px;
+            padding: 0 6px;
             position: relative;
         }
         .stk-h-item + .stk-h-item::before {
@@ -454,22 +493,23 @@
             top: 4px;
             bottom: 4px;
             width: 1px;
-            background: rgba(17, 17, 17, 0.35);
+            background: rgba(17, 17, 17, 0.3);
         }
         .stk-h-box {
-            width: 34px;
-            height: 34px;
-            border: 1.6px solid var(--ink);
-            border-radius: 6px;
+            width: 38px;
+            height: 38px;
+            border: 1.8px solid var(--ink);
+            border-radius: 7px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 3px;
+            margin-bottom: 4px;
             color: var(--ink);
             background: #ffffff;
         }
         .stk-h-label {
-            font-size: 7.5px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 8px;
             font-weight: 800;
             line-height: 1.15;
             letter-spacing: 0.03em;
@@ -525,21 +565,28 @@
         <div class="stk-canvas {{ $shape === 'square' ? 'is-square' : 'is-circle' }} {{ $theme === 'pink' ? 'is-pink' : '' }}" id="stickerCanvas">
             {{-- Brand Header --}}
             <div class="stk-head">
-                <span class="stk-heart-deco" aria-hidden="true">&#9825;</span>
-                <img src="{{ $logoUrl }}" alt="{{ brand()->siteName() }}" class="stk-logo" crossorigin="anonymous" />
+                <span class="stk-logo-ring">
+                    <img src="{{ $logoUrl }}" alt="{{ brand()->siteName() }}" class="stk-logo" crossorigin="anonymous" />
+                </span>
                 <div class="stk-brand-text">
+                    <div class="stk-crown" aria-hidden="true">
+                        <svg viewBox="0 0 24 14" width="20" height="11" fill="currentColor"><path d="M2 12L0 3l6 4 6-6 6 6 6-4-2 9H2zm0 2h20v-1.2H2V14z"/></svg>
+                    </div>
                     <h1 class="stk-brand-name">{{ $siteName }}</h1>
                     <div class="stk-brand-sub">Beauty &bull; Style &bull; Everyday Luxury</div>
-                    <div class="stk-tagline">You Deserve to Shine. &hearts;</div>
+                    <div class="stk-tagline-wrap">
+                        <span class="stk-tagline-line" aria-hidden="true"></span>
+                        <span class="stk-tagline">You Deserve to Shine. &hearts;</span>
+                        <span class="stk-tagline-line" aria-hidden="true"></span>
+                    </div>
                 </div>
-                <span class="stk-heart-deco" aria-hidden="true">&#9825;</span>
             </div>
 
             {{-- Pre-filled Order Fields --}}
             <div class="stk-fields">
                 <div class="stk-field-row">
                     <span class="stk-field-ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
                     </span>
                     <span class="stk-field-label">Customer Name :</span>
                     <div class="stk-field-box">{{ $customerName }}</div>
@@ -547,7 +594,7 @@
 
                 <div class="stk-field-row">
                     <span class="stk-field-ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l9 4.5v11L12 22l-9-4.5v-11L12 2z"/><path d="M12 11l9-4.5M12 11v11M12 11L3 6.5"/></svg>
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2l9 4.5v11L12 22l-9-4.5v-11L12 2z"/><path d="M12 11l9-4.5M12 11v11M12 11L3 6.5"/></svg>
                     </span>
                     <span class="stk-field-label">Order Number :</span>
                     <div class="stk-field-box">
@@ -562,7 +609,7 @@
 
                 <div class="stk-field-row">
                     <span class="stk-field-ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
                     </span>
                     <span class="stk-field-label">Delivery Address :</span>
                     <div class="stk-field-box is-address">{{ $fullAddress }}</div>
@@ -570,20 +617,23 @@
 
                 <div class="stk-field-row">
                     <span class="stk-field-ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
                     </span>
-                    <span class="stk-field-label">For Delivery Contact :</span>
+                    <span class="stk-field-label">Delivery Contact :</span>
                     <div class="stk-field-box">{{ $customerPhone }}</div>
                 </div>
             </div>
 
-            {{-- Contact & Social Strip --}}
-            <div class="stk-contact">
-                <p class="stk-contact-title">&hearts; Need to contact us?</p>
-                <div class="stk-contact-desc">
-                    If you have any questions about your order or need any help, please contact us on
-                    <span class="stk-phone-pill">{{ $storePhone }}</span>
+            {{-- Contact & Social Card --}}
+            <div class="stk-contact-card">
+                <div class="stk-contact-top">
+                    <p class="stk-contact-title">&hearts; Need to contact us?</p>
+                    <span class="stk-phone-pill">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm4.8 13.7c-.2.6-1.2 1.1-1.7 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.3-.3.5-.1.2-.3.4-.4.5-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.7-.1.3.1 1.7.8 2 .9.3.1.5.2.6.3.1.1.1.7-.1 1.3z"/></svg>
+                        {{ $storePhone }}
+                    </span>
                 </div>
+                <div class="stk-contact-desc">Questions about your order or need any help? Message us anytime.</div>
 
                 <div class="stk-social-bar">
                     <div class="stk-social-icons" aria-hidden="true">
@@ -619,8 +669,8 @@
 
             {{-- Thank You --}}
             <div class="stk-thanks">
-                <p class="stk-thanks-script">&#9825; Thank You! &#9825;</p>
-                <div class="stk-thanks-sub">For choosing {{ $siteName }} &hearts; &bull; Your support means a lot to us!</div>
+                <p class="stk-thanks-script">&hearts; Thank You! &hearts;</p>
+                <div class="stk-thanks-sub">For choosing {{ $siteName }} &bull; Your support means a lot to us!</div>
             </div>
 
             {{-- Mandatory 4 Parcel Handling Icons --}}
@@ -628,9 +678,9 @@
                 {{-- 1. Handle With Care (Fragile Glass) --}}
                 <div class="stk-h-item">
                     <span class="stk-h-box" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                            <path d="M7 3h10l-.8 6.2A4.2 4.2 0 0112 13a4.2 4.2 0 01-4.2-3.8L7 3zm4.1 10.9h1.8V19H16v2H8v-2h3.1v-5.1z"/>
-                            <path d="M12.2 3.2l-1.4 3 1.7 1.3-1.1 2.2" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                            <path d="M6.5 2.5h11l-.9 6.6A4.6 4.6 0 0112 13.3a4.6 4.6 0 01-4.6-4.2l-.9-6.6zm4.5 11.7h2V19h3.5v2.2h-9V19H11v-4.8z"/>
+                            <path d="M12.4 2.8l-1.5 3.2 1.8 1.4-1.2 2.4" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </span>
                     <span class="stk-h-label">Handle<br>With Care</span>
@@ -639,8 +689,8 @@
                 {{-- 2. Keep Dry (Umbrella) --}}
                 <div class="stk-h-item">
                     <span class="stk-h-box" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                            <path d="M12 3a1 1 0 011 1v.1c4.5.5 8 4.2 8 8.9h-8v5.2a2.8 2.8 0 01-5.6 0h1.8a1 1 0 102 0V13H3c0-4.7 3.5-8.4 8-8.9V4a1 1 0 011-1z"/>
+                        <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                            <path d="M12 2.8a1 1 0 011 1v.2c4.7.5 8.3 4.3 8.3 9.2h-8.3v5.2a2.9 2.9 0 01-5.8 0h1.9a1 1 0 102 0v-5.2H2.7c0-4.9 3.6-8.7 8.3-9.2v-.2a1 1 0 011-1z"/>
                         </svg>
                     </span>
                     <span class="stk-h-label">Keep<br>Dry</span>
@@ -649,8 +699,8 @@
                 {{-- 3. This Side Up (Double Up Arrows) --}}
                 <div class="stk-h-item">
                     <span class="stk-h-box" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                            <path d="M8 4l-3.5 4.5H7V15h2V8.5h2.5L8 4zm8 0l-3.5 4.5H15V15h2V8.5h2.5L16 4zM5 17.5h14V20H5v-2.5z"/>
+                        <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                            <path d="M7.8 3.5l-3.8 5h2.6v7h2.4v-7h2.6l-3.8-5zm8.4 0l-3.8 5H15v7h2.4v-7H20l-3.8-5zM4.5 17.6h15v2.6h-15v-2.6z"/>
                         </svg>
                     </span>
                     <span class="stk-h-label">This Side<br>Up</span>
@@ -659,8 +709,8 @@
                 {{-- 4. Do Not Drop (Hands Holding Box) --}}
                 <div class="stk-h-item">
                     <span class="stk-h-box" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                            <path d="M12 3.2l4.2 2.2v4.4L12 12l-4.2-2.2V5.4L12 3.2zm-6.8 6.4c.7-.3 1.5.1 1.7.8l1.2 4.1 2.4 1.6c.5.3.7 1 .4 1.5-.3.5-1 .7-1.5.4l-3.2-2.1a1.4 1.4 0 01-.6-.8l-1.2-4c-.2-.7.1-1.3.8-1.5zm13.6 0c.7.2 1 .8.8 1.5l-1.2 4c-.1.3-.3.6-.6.8L14.6 18c-.5.3-1.2.1-1.5-.4-.3-.5-.1-1.2.4-1.5l2.4-1.6 1.2-4.1c.2-.7 1-1.1 1.7-.8z"/>
+                        <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                            <path d="M12 2.8l4.5 2.4v4.7L12 12.2 7.5 9.9V5.2L12 2.8zm-7 6.8c.7-.3 1.5.1 1.7.8l1.2 4.2 2.5 1.6c.5.3.7 1 .4 1.6-.3.5-1 .7-1.6.4L6 16.1a1.5 1.5 0 01-.6-.8l-1.3-4.1c-.2-.7.2-1.4.9-1.6zm14 0c.7.2 1.1.9.9 1.6l-1.3 4.1c-.1.3-.3.6-.6.8l-3.2 2.1c-.6.3-1.3.1-1.6-.4-.3-.6-.1-1.3.4-1.6l2.5-1.6 1.2-4.2c.2-.7 1-1.1 1.7-.8z"/>
                         </svg>
                     </span>
                     <span class="stk-h-label">Do Not<br>Drop</span>

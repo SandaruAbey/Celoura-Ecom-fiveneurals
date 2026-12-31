@@ -231,6 +231,31 @@
                                             <li>Stock: <span class="text-brand fw-700" data-detail-stock>{{ $stockLeft > 0 ? $stockLeft . ' Items In Stock' : 'Out of Stock' }}</span></li>
                                             <li class="text-muted"><i class="fi-rs-shield-check text-brand mr-5"></i>Secure Checkout &bull; Fast Delivery</li>
                                         </ul>
+
+                                        @php
+                                            $shareUrl = route('product.show', $product->id);
+                                            $shareText = $product->name . ' — ' . brand()->siteName();
+                                        @endphp
+                                        <div class="sf-share-row mt-15 pt-15 border-top" data-share-url="{{ $shareUrl }}" data-share-title="{{ $product->name }}" data-share-text="{{ $shareText }}">
+                                            <span class="sf-share-label"><i class="fa-solid fa-share-nodes me-1" aria-hidden="true"></i>Share:</span>
+                                            <div class="sf-share-btns">
+                                                <a class="sf-share-btn is-whatsapp" href="https://wa.me/?text={{ urlencode($shareText . ' ' . $shareUrl) }}" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp" aria-label="Share on WhatsApp">
+                                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                                </a>
+                                                <a class="sf-share-btn is-facebook" href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($shareUrl) }}" target="_blank" rel="noopener noreferrer" title="Share on Facebook" aria-label="Share on Facebook">
+                                                    <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+                                                </a>
+                                                <a class="sf-share-btn is-twitter" href="https://twitter.com/intent/tweet?text={{ urlencode($shareText) }}&url={{ urlencode($shareUrl) }}" target="_blank" rel="noopener noreferrer" title="Share on X" aria-label="Share on X">
+                                                    <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+                                                </a>
+                                                <button type="button" class="sf-share-btn is-copy" id="sfCopyProductLink" title="Copy product link" aria-label="Copy product link">
+                                                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                                                </button>
+                                                <button type="button" class="sf-share-btn is-native" id="sfNativeShare" title="Share product" aria-label="Share product" hidden>
+                                                    <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -481,6 +506,41 @@
                 };
                 radios.forEach((radio) => radio.addEventListener('change', () => show(true)));
                 show(false);
+            }
+
+            // Product share buttons (Copy link + Native mobile share)
+            const shareRow = document.querySelector('.sf-share-row');
+            const copyBtn = document.getElementById('sfCopyProductLink');
+            const nativeBtn = document.getElementById('sfNativeShare');
+            if (shareRow) {
+                const url = shareRow.dataset.shareUrl || window.location.href;
+                const title = shareRow.dataset.shareTitle || document.title;
+                const text = shareRow.dataset.shareText || title;
+
+                if (nativeBtn && typeof navigator.share === 'function') {
+                    nativeBtn.hidden = false;
+                    nativeBtn.addEventListener('click', () => {
+                        navigator.share({ title: title, text: text, url: url }).catch(() => {});
+                    });
+                }
+
+                copyBtn?.addEventListener('click', async () => {
+                    try {
+                        if (navigator.clipboard && window.isSecureContext) {
+                            await navigator.clipboard.writeText(url);
+                        } else {
+                            const temp = document.createElement('input');
+                            temp.value = url;
+                            document.body.appendChild(temp);
+                            temp.select();
+                            document.execCommand('copy');
+                            temp.remove();
+                        }
+                        if (window.sfCart?.showToast) {
+                            window.sfCart.showToast('Product link copied to clipboard!', true);
+                        }
+                    } catch (e) {}
+                });
             }
 
             // Sticky phone buy bar
