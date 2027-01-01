@@ -7,7 +7,7 @@
     <a href="{{ route('cart') }}">View Cart</a>
 </div>
 @if ($miniCartItems->isEmpty())
-    <div class="p-3 text-center text-muted small">Your shopping bag is empty.</div>
+    <div class="p-3 text-center text-muted small">Your cart is empty.</div>
 @else
     <ul class="dropdown-cart-list">
         @foreach ($miniCartItems->take(4) as $cItem)

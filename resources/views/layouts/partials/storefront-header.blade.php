@@ -96,7 +96,7 @@
                     <div class="mobile-menu-btn d-flex align-items-center gap-2">
                         <a href="#" class="nav-right-link js-open-search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
                         @unless ($isStaff)
-                            <a href="{{ route('cart') }}" class="nav-right-link" aria-label="Shopping Cart">
+                            <a href="{{ route('cart') }}" class="nav-right-link" aria-label="Cart">
                                 <i class="fa-solid fa-bag-shopping"></i>
                                 <span data-cart-count data-cart-badge @if ($cartItemCount < 1) hidden @endif>{{ $cartItemCount }}</span>
                             </a>
@@ -110,19 +110,21 @@
                 <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
                     <div class="offcanvas-header">
                         <a href="{{ url('/') }}" class="celoura-brand-link" id="offcanvasNavbarLabel">
-                            <img src="{{ $logoSrc }}" alt="CelouraOnline" style="height: 62px; width: auto;" />
+                            <img src="{{ $logoSrc }}" alt="CelouraOnline" class="celoura-brand-logo" />
                         </a>
                         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                     </div>
                     <div class="offcanvas-body">
                         <ul class="navbar-nav justify-content-end flex-grow-1 pe-lg-4">
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}">Home</a>
+                                <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}">
+                                    <i class="fa-solid fa-house d-lg-none mobile-nav-icon"></i>Home
+                                </a>
                             </li>
 
                             <li class="nav-item mega-menu dropdown">
                                 <a class="nav-link dropdown-toggle {{ request()->is('category*', 'categories*') ? 'active' : '' }}" href="{{ route('categories.frontend') }}" data-bs-toggle="dropdown">
-                                    All Categories
+                                    <span class="d-inline-flex align-items-center gap-2"><i class="fa-solid fa-table-cells-large d-lg-none mobile-nav-icon"></i>All Categories</span>
                                 </a>
                                 <div class="dropdown-menu fade-down">
                                     <div class="mega-content">
@@ -168,40 +170,97 @@
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->is('search*') && ! request('deals') ? 'active' : '' }}" href="{{ route('search') }}">Shop</a>
+                                <a class="nav-link {{ request()->is('search*') && ! request('deals') ? 'active' : '' }}" href="{{ route('search') }}">
+                                    <i class="fa-solid fa-bag-shopping d-lg-none mobile-nav-icon"></i>Shop
+                                </a>
                             </li>
 
                             @if ($hasActiveDeals)
                                 <li class="nav-item">
                                     <a class="nav-link {{ request('deals') ? 'active' : '' }}" href="{{ route('search', ['deals' => 1]) }}">
-                                        <i class="fa-solid fa-fire me-1" style="color: var(--theme-color);"></i>Hot Deals
+                                        <i class="fa-solid fa-fire mobile-nav-icon me-lg-1" style="color: var(--theme-color);"></i>Hot Deals
                                     </a>
                                 </li>
                             @endif
 
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->is('about') ? 'active' : '' }}" href="{{ route('about') }}">About</a>
+                                <a class="nav-link {{ request()->is('about') ? 'active' : '' }}" href="{{ route('about') }}">
+                                    <i class="fa-regular fa-heart d-lg-none mobile-nav-icon"></i>About
+                                </a>
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->is('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Contact</a>
+                                <a class="nav-link {{ request()->is('contact') ? 'active' : '' }}" href="{{ route('contact') }}">
+                                    <i class="fa-regular fa-envelope d-lg-none mobile-nav-icon"></i>Contact
+                                </a>
                             </li>
 
-                            @if ($isCustomer)
-                                <li class="nav-item dropdown d-lg-none">
-                                    <a class="nav-link dropdown-toggle {{ request()->is('my-*') ? 'active' : '' }}" href="#" data-bs-toggle="dropdown">Account</a>
-                                    <ul class="dropdown-menu fade-down">
-                                        <li><a class="dropdown-item" href="{{ route('my.profile') }}"><i class="fa-regular fa-user me-2"></i>My Profile</a></li>
-                                        <li><a class="dropdown-item" href="{{ route('my.orders') }}"><i class="fa-solid fa-box me-2"></i>My Orders</a></li>
-                                        <li>
+                            <li class="nav-item d-lg-none mobile-drawer-account">
+                                @auth
+                                    @php
+                                        $mobileUser = auth()->user();
+                                        $mobileAvatar = $mobileUser->avatarUrl();
+                                        $mobileInitial = strtoupper(substr(trim($mobileUser->name ?: 'U'), 0, 1));
+                                        $mobileRoleRaw = $mobileUser->getRoleNames()->first() ?: ($isCustomer ? 'Customer' : 'Staff');
+                                        $mobileRoleLower = strtolower(trim($mobileRoleRaw));
+                                        $mobileRoleLabel = match ($mobileRoleLower) {
+                                            'user' => 'Customer',
+                                            'superadmin', 'super-admin', 'super_admin' => 'Super Admin',
+                                            default => ucwords(str_replace(['_', '-'], ' ', $mobileRoleRaw)),
+                                        };
+                                    @endphp
+                                    <div class="mobile-account-card">
+                                        <div class="mobile-account-user">
+                                            @if ($mobileAvatar)
+                                                <img src="{{ $mobileAvatar }}" alt="{{ $mobileUser->name }}" class="mobile-account-avatar">
+                                            @else
+                                                <span class="mobile-account-avatar is-initial">{{ $mobileInitial }}</span>
+                                            @endif
+                                            <div class="mobile-account-meta">
+                                                <div class="mobile-account-name">{{ $mobileUser->name }}</div>
+                                                <div class="mobile-account-role">{{ $mobileRoleLabel }}</div>
+                                                <div class="mobile-account-email">{{ $mobileUser->email }}</div>
+                                            </div>
+                                        </div>
+                                        <div class="mobile-account-links">
+                                            @if ($isCustomer)
+                                                <a class="nav-link {{ request()->is('my-profile*') ? 'active' : '' }}" href="{{ route('my.profile') }}">
+                                                    <i class="fa-regular fa-user mobile-nav-icon"></i>My Profile
+                                                </a>
+                                                <a class="nav-link {{ request()->is('my-orders*') ? 'active' : '' }}" href="{{ route('my.orders') }}">
+                                                    <i class="fa-solid fa-box mobile-nav-icon"></i>My Orders
+                                                </a>
+                                            @else
+                                                <a class="nav-link" href="{{ route('dashboard') }}">
+                                                    <i class="fa-solid fa-gauge-high mobile-nav-icon"></i>Dashboard
+                                                </a>
+                                                <a class="nav-link" href="{{ route('profile.edit') }}">
+                                                    <i class="fa-regular fa-user mobile-nav-icon"></i>My Profile
+                                                </a>
+                                            @endif
                                             <form method="POST" action="{{ route('logout') }}">
                                                 @csrf
-                                                <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button>
+                                                <button type="submit" class="nav-link w-100 border-0 bg-transparent text-danger">
+                                                    <i class="fa-solid fa-right-from-bracket mobile-nav-icon text-danger"></i>Logout
+                                                </button>
                                             </form>
-                                        </li>
-                                    </ul>
-                                </li>
-                            @endif
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="mobile-account-card">
+                                        <div class="mobile-account-links">
+                                            <a class="nav-link" href="{{ route('login') }}">
+                                                <i class="fa-solid fa-right-to-bracket mobile-nav-icon"></i>Login
+                                            </a>
+                                            @if (Route::has('register'))
+                                                <a class="nav-link" href="{{ route('register') }}">
+                                                    <i class="fa-regular fa-user mobile-nav-icon"></i>Create Account
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endauth
+                            </li>
                         </ul>
 
                         <!-- Right Action Icons -->
@@ -287,7 +346,7 @@
                                 </li>
                                 @unless ($isStaff)
                                     <li class="dropdown-cart">
-                                        <a href="{{ route('cart') }}" class="list-link shop-cart" aria-label="Shopping Bag" title="Cart">
+                                        <a href="{{ route('cart') }}" class="list-link shop-cart" aria-label="Cart" title="Cart">
                                             <i class="fa-solid fa-bag-shopping"></i>
                                             <span data-cart-count data-cart-badge @if ($cartItemCount < 1) hidden @endif>{{ $cartItemCount }}</span>
                                         </a>

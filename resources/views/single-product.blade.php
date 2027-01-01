@@ -150,12 +150,6 @@
                                         </div>
                                     </div>
 
-                                    @if ($hasDescription)
-                                        <div class="short-desc mb-25">
-                                            <p class="font-md text-muted">{{ Str::limit($product->description, 200) }}</p>
-                                        </div>
-                                    @endif
-
                                     <form id="sfBuyForm" action="{{ route('cart.add-single-page', $product->id) }}" method="post" data-cart-action>
                                         @csrf
 

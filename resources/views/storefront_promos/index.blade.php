@@ -498,13 +498,32 @@
                                     <label class="form-label">Subtitle / Description</label>
                                     <input type="text" name="subtitle" class="form-control" value="{{ $promo->subtitle }}" maxlength="255">
                                 </div>
-                                <div class="col-md-5">
+                                <div class="col-md-4">
                                     <label class="form-label">Button Text</label>
                                     <input type="text" name="button_text" class="form-control" value="{{ $promo->button_text }}" maxlength="60" placeholder="Shop Now">
                                 </div>
-                                <div class="col-md-7">
+                                <div class="col-md-4">
+                                    <label class="form-label">Category / Quick Target</label>
+                                    <select class="form-select js-promo-target-select" data-link-target="promoLink_{{ $promo->id }}">
+                                        <option value="">Custom Link URL</option>
+                                        <optgroup label="Store Pages">
+                                            <option value="/search" @selected($promo->link_url === '/search')>All Products</option>
+                                            <option value="/search?deals=1" @selected($promo->link_url === '/search?deals=1')>Hot Deals</option>
+                                            <option value="/categories" @selected($promo->link_url === '/categories')>All Categories</option>
+                                        </optgroup>
+                                        @if ($categories->isNotEmpty())
+                                            <optgroup label="Filter by Category">
+                                                @foreach ($categories as $cat)
+                                                    @php $catUrl = route('category.filter', $cat->slug, false); @endphp
+                                                    <option value="{{ $catUrl }}" @selected($promo->link_url === $catUrl)>{{ $cat->name }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                        @endif
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
                                     <label class="form-label">Link URL</label>
-                                    <input type="text" name="link_url" class="form-control" value="{{ $promo->link_url }}" maxlength="255" placeholder="/search or /category/...">
+                                    <input type="text" id="promoLink_{{ $promo->id }}" name="link_url" class="form-control js-promo-link-input" value="{{ $promo->link_url }}" maxlength="255" placeholder="/search or /category/...">
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label">Upload New Image</label>
@@ -572,13 +591,31 @@
                             <input type="text" name="subtitle" class="form-control" maxlength="255">
                         </div>
                         <div class="row g-2 mb-2">
-                            <div class="col-5">
+                            <div class="col-6">
                                 <label class="form-label">Button Text</label>
                                 <input type="text" name="button_text" class="form-control" maxlength="60" value="Shop Now">
                             </div>
-                            <div class="col-7">
+                            <div class="col-6">
+                                <label class="form-label">Category / Quick Target</label>
+                                <select class="form-select js-promo-target-select" data-link-target="addSlideLinkUrl">
+                                    <option value="">Custom Link URL</option>
+                                    <optgroup label="Store Pages">
+                                        <option value="/search" selected>All Products</option>
+                                        <option value="/search?deals=1">Hot Deals</option>
+                                        <option value="/categories">All Categories</option>
+                                    </optgroup>
+                                    @if ($categories->isNotEmpty())
+                                        <optgroup label="Filter by Category">
+                                            @foreach ($categories as $cat)
+                                                <option value="{{ route('category.filter', $cat->slug, false) }}">{{ $cat->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @endif
+                                </select>
+                            </div>
+                            <div class="col-12">
                                 <label class="form-label">Link URL</label>
-                                <input type="text" name="link_url" class="form-control" maxlength="255" value="/search">
+                                <input type="text" id="addSlideLinkUrl" name="link_url" class="form-control js-promo-link-input" maxlength="255" value="/search" placeholder="/search or /category/... or https://...">
                             </div>
                         </div>
                         <div>
@@ -621,6 +658,26 @@
                         URL.revokeObjectURL(img.src);
                     };
                     img.src = URL.createObjectURL(file);
+                });
+            });
+
+            document.querySelectorAll('.js-promo-target-select').forEach(function (select) {
+                const input = document.getElementById(select.dataset.linkTarget);
+                if (!input) return;
+
+                select.addEventListener('change', function () {
+                    if (select.value !== '') {
+                        input.value = select.value;
+                    } else {
+                        input.focus();
+                    }
+                });
+
+                input.addEventListener('input', function () {
+                    const matched = Array.from(select.options).some(function (opt) {
+                        return opt.value !== '' && opt.value === input.value.trim();
+                    });
+                    select.value = matched ? input.value.trim() : '';
                 });
             });
         })();

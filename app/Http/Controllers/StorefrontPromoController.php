@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Category;
 use App\Models\StorefrontPromo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,10 +23,15 @@ class StorefrontPromoController extends Controller
             ->get()
             ->groupBy('group');
 
+        $categories = Category::where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
         return view('storefront_promos.index', [
             'promosByGroup' => $promos,
             'heroSlides' => $slides,
             'groups' => StorefrontPromo::GROUPS,
+            'categories' => $categories,
         ]);
     }
 
