@@ -1,4 +1,5 @@
 @php
+    $isStaff = auth()->check() && ! auth()->user()->hasRole('user');
     $logoSrc = brand()->storefrontLogoUrl();
     $supportEmail = $config?->support_email ?: 'celoura.rc@gmail.com';
     $phoneHref = $config?->support_phone ? 'tel:' . preg_replace('/[^0-9+]/', '', $config->support_phone) : null;
@@ -37,7 +38,6 @@
                             <li><a href="{{ route('categories.frontend') }}">All Categories</a></li>
                             <li><a href="{{ route('about') }}">About CelouraOnline</a></li>
                             <li><a href="{{ route('contact') }}">Contact Us</a></li>
-                            <li><a href="{{ route('seo.sitemap') }}">Sitemap</a></li>
                         </ul>
                     </div>
                 </div>
@@ -61,9 +61,11 @@
                     <div class="footer-widget-box list">
                         <h4 class="footer-widget-title">Customer Care</h4>
                         <ul class="footer-list">
-                            <li><a href="{{ route('cart') }}">Shopping Bag</a></li>
-                            <li><a href="{{ auth()->check() ? route('my.orders') : route('login') }}">Track My Order</a></li>
-                            <li><a href="{{ auth()->check() ? route('my.profile') : route('login') }}">My Account</a></li>
+                            @unless ($isStaff)
+                                <li><a href="{{ route('cart') }}">Cart</a></li>
+                            @endunless
+                            <li><a href="{{ $isStaff ? route('orders') : (auth()->check() ? route('my.orders') : route('login')) }}">{{ $isStaff ? 'Manage Orders' : 'Track My Order' }}</a></li>
+                            <li><a href="{{ $isStaff ? route('dashboard') : (auth()->check() ? route('my.profile') : route('login')) }}">{{ $isStaff ? 'Admin Dashboard' : 'My Account' }}</a></li>
                             <li><a href="{{ route('search', ['deals' => 1]) }}">Hot Deals &amp; Offers</a></li>
                         </ul>
                         {{-- <div class="footer-payment mt-20">

@@ -47,7 +47,7 @@
         </div>
 
         @if ($product->is_stock_available)
-            <x-add-button :product="$product" class="product-cart-btn" title="Add To Bag" aria-label="Add {{ $product->name }} to bag">
+            <x-add-button :product="$product" class="product-cart-btn" title="Add to Cart" aria-label="Add {{ $product->name }} to cart">
                 <i class="fa-solid fa-bag-shopping"></i>
             </x-add-button>
         @else

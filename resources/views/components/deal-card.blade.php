@@ -43,7 +43,7 @@
             <x-price :product="$product" :config="$config" />
         </div>
         @if ($product->is_stock_available)
-            <x-add-button :product="$product" class="product-cart-btn" title="Add To Bag">
+            <x-add-button :product="$product" class="product-cart-btn" title="Add to Cart">
                 <i class="fa-solid fa-bag-shopping"></i>
             </x-add-button>
         @else

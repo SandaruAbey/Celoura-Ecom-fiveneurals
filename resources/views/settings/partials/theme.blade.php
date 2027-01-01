@@ -4,48 +4,14 @@
         <div>
             <div class="content-header mb-4">
                 <h6 class="mb-1">Theme &amp; Brand Colors</h6>
-                <small class="text-muted">Customize colors for the Admin Dashboard, Storefront Website, and all Outgoing Emails.</small>
+                <small class="text-muted">Customize colors for the Storefront Website and all Outgoing Emails.</small>
             </div>
 
-            {{-- Section 1: Admin Dashboard --}}
-            <div class="p-3 rounded-3 mb-4" style="background: #FAFAFA; border: 1px solid #EBEBED;">
-                <div class="fw-semibold text-dark mb-1" style="font-size: 14px;">Admin Dashboard Sidebar &amp; Accent</div>
-                <p class="text-muted mb-3" style="font-size: 12.5px;">Controls the left menu background, navigation text, top brand title, and active highlights.</p>
-
-                <div class="row g-3">
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <label class="form-label" for="hexInput">Side Menu Background</label>
-                        <div class="adm-color-field">
-                            <input type="color" class="adm-color-swatch" data-sync-target="hexInput" value="{{ brand()->navBgColor() }}" aria-label="Pick side menu background color">
-                            <input id="hexInput" type="text" class="form-control adm-color-hex" name="navColor" value="{{ brand()->navBgColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <label class="form-label" for="navTextColor">Side Menu Text</label>
-                        <div class="adm-color-field">
-                            <input type="color" class="adm-color-swatch" data-sync-target="navTextColor" value="{{ brand()->navTextColor() }}" aria-label="Pick side menu text color">
-                            <input id="navTextColor" type="text" class="form-control adm-color-hex" name="navTextColor" value="{{ brand()->navTextColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <label class="form-label" for="navBrandTextColor">Top Brand Title Text</label>
-                        <div class="adm-color-field">
-                            <input type="color" class="adm-color-swatch" data-sync-target="navBrandTextColor" value="{{ brand()->navBrandTextColor() }}" aria-label="Pick top brand title text color">
-                            <input id="navBrandTextColor" type="text" class="form-control adm-color-hex" name="navBrandTextColor" value="{{ brand()->navBrandTextColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <label class="form-label" for="accentColor">Admin Accent Color</label>
-                        <div class="adm-color-field">
-                            <input type="color" class="adm-color-swatch" data-sync-target="accentColor" value="{{ brand()->accentColor() }}" aria-label="Pick admin accent color">
-                            <input id="accentColor" type="text" class="form-control adm-color-hex" name="accentColor" value="{{ brand()->accentColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {{-- Admin Dashboard colors preserved silently --}}
+            <input type="hidden" name="navColor" value="{{ brand()->navBgColor() }}">
+            <input type="hidden" name="navTextColor" value="{{ brand()->navTextColor() }}">
+            <input type="hidden" name="navBrandTextColor" value="{{ brand()->navBrandTextColor() }}">
+            <input type="hidden" name="accentColor" value="{{ brand()->accentColor() }}">
 
             {{-- Section 2: Website (Storefront) --}}
             <div class="p-3 rounded-3 mb-4" style="background: #FAFAFA; border: 1px solid #EBEBED;">
