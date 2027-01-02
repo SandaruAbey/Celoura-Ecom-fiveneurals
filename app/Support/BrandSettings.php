@@ -16,6 +16,7 @@ class BrandSettings
         'site_primary_color' => '#160E4B',
         'site_accent_color' => '#F82BA9',
         'site_navbar_bg' => '#FFFFFF',
+        'site_brand_name_color' => '#F82BA9',
         'email_header_bg' => '#160E4B',
         'email_header_text' => '#FFFFFF',
         'email_accent_color' => '#F82BA9',
@@ -91,6 +92,16 @@ class BrandSettings
         return $this->hexColor($this->setting()?->site_navbar_bg, self::DEFAULTS['site_navbar_bg']);
     }
 
+    public function siteBrandNameColor(): string
+    {
+        $raw = $this->setting()?->site_brand_name_color;
+        if (is_string($raw) && preg_match('/^#[0-9A-Fa-f]{6}$/', trim($raw)) === 1) {
+            return strtoupper(trim($raw));
+        }
+
+        return $this->siteAccentColor();
+    }
+
     public function siteNavbarTextColor(): string
     {
         return $this->isDarkColor($this->siteNavbarBg()) ? '#FFFFFF' : $this->sitePrimaryColor();
@@ -151,12 +162,12 @@ class BrandSettings
 
     public function logoUrl(): string
     {
-        return $this->versionedAsset('assets/img/branding/logo.webp');
+        return $this->versionedBrandAsset('logo.webp');
     }
 
     public function logoWhiteUrl(): string
     {
-        return $this->versionedAsset('assets/img/branding/logo-white.webp');
+        return $this->versionedBrandAsset('logo-white.webp');
     }
 
     /**
@@ -170,8 +181,8 @@ class BrandSettings
             return false;
         }
 
-        $logoPath = public_path('assets/img/branding/logo.webp');
-        $whitePath = public_path('assets/img/branding/logo-white.webp');
+        [$logoPath] = $this->resolveBrandFile('logo.webp');
+        [$whitePath] = $this->resolveBrandFile('logo-white.webp');
 
         if (! file_exists($whitePath)) {
             return false;
@@ -210,15 +221,15 @@ class BrandSettings
     public function emailLogoPath(): ?string
     {
         $useWhite = $this->shouldUseWhiteLogo($this->emailHeaderBg());
-        $webpRel = $useWhite ? 'assets/img/branding/logo-white.webp' : 'assets/img/branding/logo.webp';
-        $pngRel = $useWhite ? 'assets/img/branding/logo-white-email.png' : 'assets/img/branding/logo-email.png';
+        $webpName = $useWhite ? 'logo-white.webp' : 'logo.webp';
+        $pngName = $useWhite ? 'logo-white-email.png' : 'logo-email.png';
 
-        $webpPath = public_path($webpRel);
-        $pngPath = public_path($pngRel);
+        [$webpPath] = $this->resolveBrandFile($webpName);
+        [$pngPath] = $this->resolveBrandFile($pngName);
 
         if (! file_exists($webpPath)) {
-            $webpPath = public_path('assets/img/branding/logo.webp');
-            $pngPath = public_path('assets/img/branding/logo-email.png');
+            [$webpPath] = $this->resolveBrandFile('logo.webp');
+            [$pngPath] = $this->resolveBrandFile('logo-email.png');
         }
 
         if (! file_exists($webpPath)) {
@@ -226,7 +237,9 @@ class BrandSettings
         }
 
         if (! file_exists($pngPath) || filemtime($pngPath) < filemtime($webpPath)) {
-            $this->ensurePngFromWebp($webpPath, $pngPath);
+            $pngTarget = dirname($webpPath) . DIRECTORY_SEPARATOR . basename($pngPath);
+            $this->ensurePngFromWebp($webpPath, $pngTarget);
+            $pngPath = $pngTarget;
         }
 
         return file_exists($pngPath) ? $pngPath : $webpPath;
@@ -235,20 +248,47 @@ class BrandSettings
     public function emailLogoUrl(): string
     {
         $useWhite = $this->shouldUseWhiteLogo($this->emailHeaderBg());
-        $pngRel = $useWhite ? 'assets/img/branding/logo-white-email.png' : 'assets/img/branding/logo-email.png';
-        $webpRel = $useWhite ? 'assets/img/branding/logo-white.webp' : 'assets/img/branding/logo.webp';
+        $pngName = $useWhite ? 'logo-white-email.png' : 'logo-email.png';
+        $webpName = $useWhite ? 'logo-white.webp' : 'logo.webp';
 
-        $pngFull = public_path($pngRel);
-        $webpFull = public_path($webpRel);
+        [$webpFull] = $this->resolveBrandFile($webpName);
+        [$pngFull, $pngRel] = $this->resolveBrandFile($pngName);
+
         if (file_exists($webpFull) && (! file_exists($pngFull) || filemtime($pngFull) < filemtime($webpFull))) {
-            $this->ensurePngFromWebp($webpFull, $pngFull);
+            $pngTarget = dirname($webpFull) . DIRECTORY_SEPARATOR . $pngName;
+            $this->ensurePngFromWebp($webpFull, $pngTarget);
+            [$pngFull, $pngRel] = $this->resolveBrandFile($pngName);
         }
 
         if (file_exists($pngFull)) {
-            return $this->versionedAsset($pngRel);
+            return asset($pngRel) . '?v=' . filemtime($pngFull);
         }
 
         return $useWhite ? $this->logoWhiteUrl() : $this->logoUrl();
+    }
+
+    /**
+     * Prefer uploaded logos in storage/app/public/branding (git-ignored, per-environment)
+     * and fall back to the default tracked assets in public/assets/img/branding.
+     *
+     * @return array{0: string, 1: string}
+     */
+    protected function resolveBrandFile(string $filename): array
+    {
+        $storageFull = storage_path('app/public/branding/' . $filename);
+        if (file_exists($storageFull)) {
+            return [$storageFull, 'storage/branding/' . $filename];
+        }
+
+        return [public_path('assets/img/branding/' . $filename), 'assets/img/branding/' . $filename];
+    }
+
+    protected function versionedBrandAsset(string $filename): string
+    {
+        [$fullPath, $relativePath] = $this->resolveBrandFile($filename);
+        $version = file_exists($fullPath) ? filemtime($fullPath) : 1;
+
+        return asset($relativePath) . '?v=' . $version;
     }
 
     public function isDarkColor(string $hex): bool

@@ -281,7 +281,7 @@
                 </div>
 
                 <!-- Left Sidebar -->
-                <aside class="col-xl-3 col-lg-3 primary-sidebar sticky-sidebar">
+                <aside class="col-xl-3 col-lg-3 primary-sidebar sticky-sidebar mt-4 mt-lg-0">
                     @include('layouts.partials.shop-filters')
                     @include('layouts.partials.shop-side-extras')
                 </aside>

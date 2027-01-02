@@ -102,7 +102,7 @@
                     </label>
                 </fieldset>
 
-                <div class="sf-filter-buttons">
+                <div class="sf-filter-buttons d-none d-lg-flex">
                     <button class="btn btn-sm btn-default" type="submit"><i class="fi-rs-filter mr-5"></i> Filter</button>
                     @if ($hasActiveFilters)
                         <a class="sf-filter-clear" href="{{ route('search') }}">Clear all</a>
@@ -117,3 +117,26 @@
         </form>
     </div>
 </div>
+
+<script>
+    (function () {
+        var btn = document.getElementById('sfCatMore');
+        if (!btn || btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', function () {
+            var widget = btn.closest('.widget-category-2');
+            var list = widget ? widget.querySelector('.sf-cat-rows') : null;
+            if (!list) return;
+            var expanded = list.classList.toggle('is-expanded');
+            btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            var label = btn.querySelector('span');
+            var icon = btn.querySelector('i');
+            if (label) {
+                label.textContent = expanded ? 'Show less' : (btn.dataset.moreLabel || 'Show more');
+            }
+            if (icon) {
+                icon.className = expanded ? 'fi-rs-minus-small' : 'fi-rs-plus-small';
+            }
+        });
+    })();
+</script>

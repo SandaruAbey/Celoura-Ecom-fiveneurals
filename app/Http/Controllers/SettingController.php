@@ -26,32 +26,34 @@ class SettingController extends Controller
 
         $setting = Setting::latest()->first();
 
+        $brandingDir = storage_path('app/public/branding');
+
         if ($req->hasFile('logo')) {
+            File::ensureDirectoryExists($brandingDir);
             $logoFile = $req->file('logo');
-            $logoPath = public_path('assets/img/branding/logo.webp');
-            $logoEmailPngPath = public_path('assets/img/branding/logo-email.png');
+            $logoPath = $brandingDir . DIRECTORY_SEPARATOR . 'logo.webp';
+            $logoEmailPngPath = $brandingDir . DIRECTORY_SEPARATOR . 'logo-email.png';
 
             $this->saveBrandLogo($logoFile, $logoPath, $logoEmailPngPath);
 
             if ($setting) {
                 $setting->update([
-                    'logo' => $logoPath,
+                    'logo' => 'storage/branding/logo.webp',
                 ]);
             }
         }
 
         if ($req->hasFile('logo_white')) {
+            File::ensureDirectoryExists($brandingDir);
             $logoWhiteFile = $req->file('logo_white');
-            $logoWhitePath = public_path('assets/img/branding/logo-white.webp');
-            $logoWhiteOldPath = public_path('assets/img/branding/logo-white-old.webp');
-            $logoWhiteEmailPngPath = public_path('assets/img/branding/logo-white-email.png');
+            $logoWhitePath = $brandingDir . DIRECTORY_SEPARATOR . 'logo-white.webp';
+            $logoWhiteEmailPngPath = $brandingDir . DIRECTORY_SEPARATOR . 'logo-white-email.png';
 
             $this->saveBrandLogo($logoWhiteFile, $logoWhitePath, $logoWhiteEmailPngPath);
-            copy($logoWhitePath, $logoWhiteOldPath);
 
             if ($setting) {
                 $setting->update([
-                    'logo_white' => $logoWhitePath,
+                    'logo_white' => 'storage/branding/logo-white.webp',
                 ]);
             }
         }
@@ -97,6 +99,7 @@ class SettingController extends Controller
                 'sitePrimaryColor' => $hexRule,
                 'siteAccentColor' => $hexRule,
                 'siteNavbarBg' => $hexRule,
+                'siteBrandNameColor' => $hexRule,
                 'emailHeaderBg' => $hexRule,
                 'emailHeaderText' => $hexRule,
                 'emailAccentColor' => $hexRule,
@@ -110,6 +113,7 @@ class SettingController extends Controller
                 'site_primary_color' => strtoupper($validated['sitePrimaryColor'] ?? ($setting?->site_primary_color ?: $defaults['site_primary_color'])),
                 'site_accent_color' => strtoupper($validated['siteAccentColor'] ?? ($setting?->site_accent_color ?: $defaults['site_accent_color'])),
                 'site_navbar_bg' => strtoupper($validated['siteNavbarBg'] ?? ($setting?->site_navbar_bg ?: $defaults['site_navbar_bg'])),
+                'site_brand_name_color' => strtoupper($validated['siteBrandNameColor'] ?? ($setting?->site_brand_name_color ?: $defaults['site_brand_name_color'])),
                 'email_header_bg' => strtoupper($validated['emailHeaderBg'] ?? ($setting?->email_header_bg ?: $defaults['email_header_bg'])),
                 'email_header_text' => strtoupper($validated['emailHeaderText'] ?? ($setting?->email_header_text ?: $defaults['email_header_text'])),
                 'email_accent_color' => strtoupper($validated['emailAccentColor'] ?? ($setting?->email_accent_color ?: $defaults['email_accent_color'])),

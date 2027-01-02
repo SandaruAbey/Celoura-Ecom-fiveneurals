@@ -1,9 +1,9 @@
 @props(['icon', 'label', 'param', 'options', 'current'])
 
 <div class="sf-sort" data-sort-menu>
-    <button class="sf-sort-btn" type="button" aria-expanded="false" aria-haspopup="true">
+    <button class="sf-sort-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="{{ $label }}: {{ $options[$current] }}" title="{{ $label }}: {{ $options[$current] }}">
         <i class="{{ $icon === 'sort' ? 'fi-rs-apps-sort' : 'fi-rs-apps' }}"></i>
-        <span>{{ $label }}:</span>
+        <span class="d-none d-sm-inline">{{ $label }}:</span>
         <span class="sf-sort-value">{{ $options[$current] }}</span>
         <i class="fi-rs-angle-small-down"></i>
     </button>
