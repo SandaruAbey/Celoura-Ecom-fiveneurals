@@ -47,8 +47,14 @@
                         @endforeach
                     </div>
 
+                    @php
+                        $mobileCatLimit = 7;
+                        $hasMoreMobileCats = $categories->count() > ($mobileCatLimit + 1);
+                        $mobileVisibleCategories = $hasMoreMobileCats ? $categories->take($mobileCatLimit) : $categories;
+                        $mobileHiddenCount = max(0, $categories->count() - $mobileVisibleCategories->count());
+                    @endphp
                     <div class="mobile-category-grid d-md-none">
-                        @foreach ($categories as $category)
+                        @foreach ($mobileVisibleCategories as $category)
                             <a href="{{ route('category.filter', $category->slug) }}" class="category-item mobile-cat-tile text-decoration-none">
                                 <div class="category-info">
                                     <div class="icon">
@@ -67,6 +73,20 @@
                                 </div>
                             </a>
                         @endforeach
+
+                        @if ($hasMoreMobileCats)
+                            <a href="{{ route('categories.frontend') }}" class="category-item mobile-cat-tile text-decoration-none" style="background: rgba(248, 43, 169, 0.08); border-color: rgba(248, 43, 169, 0.25);">
+                                <div class="category-info">
+                                    <div class="icon">
+                                        <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                                    </div>
+                                    <div class="content">
+                                        <h4 style="color: var(--theme-color);">See More</h4>
+                                        <p>+{{ $mobileHiddenCount }} more</p>
+                                    </div>
+                                </div>
+                            </a>
+                        @endif
                     </div>
                 </div>
             </section>
