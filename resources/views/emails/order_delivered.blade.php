@@ -1,31 +1,38 @@
 @extends('emails.layouts.brand')
 
-@section('title', 'Order Delivered — ' . $order->orderNumber())
-@section('badge', 'Delivered')
-@section('hero_title', 'Your Order Has Been Delivered')
-@section('hero_subtitle', 'Your package arrived safely. We hope you enjoy your purchase!')
+@section('title', ($order->isStorePickup() ? 'Order Picked Up — ' : 'Order Delivered — ') . $order->orderNumber())
+@section('badge', $order->isStorePickup() ? 'Picked Up' : 'Delivered')
+@section('hero_title', $order->isStorePickup() ? 'Your Order Has Been Picked Up' : 'Your Order Has Been Delivered')
+@section('hero_subtitle', $order->isStorePickup() ? 'Thank you for collecting your order. We hope you love your purchase!' : 'Your package arrived safely. We hope you enjoy your purchase!')
 
 @section('content')
     @php
         $accent = brand()->emailAccentColor();
+        $isPickup = $order->isStorePickup();
     @endphp
 
-    {{-- Delivered Banner --}}
+    {{-- Delivered / Picked Up Banner --}}
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:22px;background-color:#E8F7EE;border:1px solid #BBF7D0;border-radius:12px;">
         <tr>
             <td style="padding:18px 20px;text-align:center;">
-                <div style="font-size:17px;font-weight:600;color:#15803D;margin-bottom:4px;">Order {{ $order->orderNumber() }} — Delivered</div>
-                <div style="font-size:13px;color:#166534;">Delivered on {{ now()->format('F j, Y \a\t g:i A') }}</div>
+                <div style="font-size:17px;font-weight:600;color:#15803D;margin-bottom:4px;">Order {{ $order->orderNumber() }} — {{ $isPickup ? 'Picked Up' : 'Delivered' }}</div>
+                <div style="font-size:13px;color:#166534;">{{ $isPickup ? 'Picked up on ' : 'Delivered on ' }}{{ now()->format('F j, Y \a\t g:i A') }}</div>
             </td>
         </tr>
     </table>
 
-    {{-- Delivery Confirmation --}}
-    <h2 style="margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#71717A;">Delivery Details</h2>
+    {{-- Delivery / Pickup Confirmation --}}
+    <h2 style="margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#71717A;">{{ $isPickup ? 'Pickup Details' : 'Delivery Details' }}</h2>
     <div style="background-color:#FAFAFA;border:1px solid #EBEBED;border-radius:12px;padding:16px;font-size:13.5px;line-height:1.6;color:#3F3F46;margin-bottom:22px;">
-        <div style="font-size:12px;color:#71717A;margin-bottom:2px;">Delivered to</div>
-        <strong style="font-size:15px;color:#17171A;">{{ $customer->first_name }} {{ $customer->last_name }}</strong><br>
-        {{ $customer->address }}, {{ $customer->city }}
+        @if ($isPickup && $order->pickup_store_name)
+            <div style="font-size:12px;color:#71717A;margin-bottom:2px;">Collected from</div>
+            <strong style="font-size:15px;color:#17171A;">{{ $order->pickup_store_name }}</strong><br>
+            {{ $order->pickup_store_address }}
+        @else
+            <div style="font-size:12px;color:#71717A;margin-bottom:2px;">Delivered to</div>
+            <strong style="font-size:15px;color:#17171A;">{{ $customer->first_name }} {{ $customer->last_name }}</strong><br>
+            {{ $customer->address }}, {{ $customer->city }}
+        @endif
     </div>
 
     {{-- Summary --}}
@@ -35,7 +42,7 @@
             <td width="33%" class="em-stack em-stack-gap" style="padding:0 5px 0 0;">
                 <div style="background-color:#FAFAFA;border:1px solid #EBEBED;border-radius:10px;padding:12px 14px;">
                     <div style="font-size:11.5px;color:#71717A;margin-bottom:3px;">Status</div>
-                    <div style="font-size:14px;font-weight:600;color:#15803D;">Delivered</div>
+                    <div style="font-size:14px;font-weight:600;color:#15803D;">{{ $isPickup ? 'Picked Up' : 'Delivered' }}</div>
                 </div>
             </td>
             <td width="33%" class="em-stack em-stack-gap" style="padding:0 5px;">

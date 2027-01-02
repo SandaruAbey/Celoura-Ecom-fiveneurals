@@ -12,22 +12,30 @@
     {{-- Fonts & Working FontAwesome 6 Free --}}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-straight/css/uicons-regular-straight.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Satisfy&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet"
+        href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-straight/css/uicons-regular-straight.css" />
 
     {{-- Bootstrap 5 + Gifoy & Storefront Styles --}}
     <link rel="stylesheet" href="{{ asset('assets/gifoy/css/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/gifoy/css/animate.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/gifoy/css/owl.carousel.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/nest/css/plugins/slider-range.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/css/storefront.css') }}?v={{ filemtime(public_path('assets/css/storefront.css')) }}" />
-    <link rel="stylesheet" href="{{ asset('assets/gifoy/css/style.css') }}?v={{ filemtime(public_path('assets/gifoy/css/style.css')) }}" />
-    <link rel="stylesheet" href="{{ asset('assets/css/toasts.css') }}?v={{ filemtime(public_path('assets/css/toasts.css')) }}" />
-    <link rel="stylesheet" href="{{ asset('assets/css/celoura-gifoy.css') }}?v={{ filemtime(public_path('assets/css/celoura-gifoy.css')) }}" />
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/storefront.css') }}?v={{ filemtime(public_path('assets/css/storefront.css')) }}" />
+    <link rel="stylesheet"
+        href="{{ asset('assets/gifoy/css/style.css') }}?v={{ filemtime(public_path('assets/gifoy/css/style.css')) }}" />
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/toasts.css') }}?v={{ filemtime(public_path('assets/css/toasts.css')) }}" />
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/celoura-gifoy.css') }}?v={{ filemtime(public_path('assets/css/celoura-gifoy.css')) }}" />
 
     @php
-        $sfPrimary = brand()->sitePrimaryColor();
+                $sfPrimary = brand()->sitePrimaryColor();
         $sfAccent = brand()->siteAccentColor();
         $sfAccentDark = brand()->darken($sfAccent, 0.16);
         $mixWithWhite = function (string $hex, float $ratio): string {
@@ -145,6 +153,9 @@
         .text-brand {
             color: {{ $sfAccent }} !important;
         }
+        .main-navigation .celoura-brand-script {
+            color: {{ brand()->siteBrandNameColor() }} !important;
+        }
         .category-area .category-item { background: {{ $sfAccentSoft }}; }
         .category-area .category-item:hover { background: {{ $sfAccentSoftHover }}; }
         .category-area .category-info .icon { background: {{ $sfAccent }}; }
@@ -182,14 +193,20 @@
 
 <body>
     @php
-        $navCategories = App\Models\Category::where('is_active', true)->withCount(['products' => fn ($q) => $q->onStore()])->orderBy('name')->get();
+                $navCategories = App\Models\Category::where('is_active', true)->withCount([
+            'products' => fn($q) =>
+                $q->onStore()
+        ])->orderBy('name')->get();
         $categories = $categories ?? $navCategories;
         $hasActiveDeals = \App\Models\Product::onStore()->activeDeal()->exists();
-        $miniCartItems = \App\Models\Cart::current()->where('status', 'pending')->with(['product', 'variant'])->latest()->get();
-        if (! isset($config)) {
+        $miniCartItems = \App\Models\Cart::current()->where('status', 'pending')->with([
+            'product',
+            'variant'
+        ])->latest()->get();
+        if (!isset($config)) {
             $config = App\Models\Configuration::first();
         }
-        if (! isset($cartItemCount)) {
+        if (!isset($cartItemCount)) {
             $cartItemCount = \App\Models\Cart::current()
                 ->where('status', 'pending')
                 ->count();
@@ -199,8 +216,10 @@
     <x-admin-toasts :storefront="true" />
 
     @if ($config?->whatsapp_number)
-        <a href="https://wa.me/{{ $config->whatsapp_number }}?text=Hello!%20I'm%20interested%20in%20products%20at%20CelouraOnline."
-            class="whatsapp-button no-print" target="_blank" rel="noopener noreferrer" aria-label="Contact us on WhatsApp" title="Chat on WhatsApp">
+        <a
+            href="https://wa.me/{{ $config->whatsapp_number }}?text=Hello!%20I'm%20interested%20in%20products%20at%20CelouraOnline."
+            class="whatsapp-button no-print" target="_blank" rel="noopener noreferrer"
+            aria-label="Contact us on WhatsApp" title="Chat on WhatsApp">
             <i class="fa-brands fa-whatsapp"></i>
         </a>
     @endif
@@ -258,7 +277,7 @@
 
     @if (config('neura.chat_url') && config('neura.chat_key'))
         <script src="{{ rtrim(config('neura.chat_url'), '/') }}/v1/widget/widget.js" async
-                data-neura-key="{{ config('neura.chat_key') }}"></script>
+            data-neura-key="{{ config('neura.chat_key') }}"></script>
     @elseif (config('services.ai_chat.url'))
         @include('layouts.partials.ai-chat')
     @endif

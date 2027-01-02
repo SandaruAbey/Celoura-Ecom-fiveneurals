@@ -19,11 +19,11 @@
     @endphp
 
     <main class="main" id="storeHome">
-        <!-- 1. Category Icon Carousel -->
+        <!-- 1. Category Icon Carousel (Desktop/Tablet) & Compact All-Visible Grid (Mobile) -->
         @if ($categories->isNotEmpty())
             <section class="category-area pt-30" aria-label="Shop by categories">
                 <div class="container">
-                    <div class="category-slider owl-carousel owl-theme" id="celouraCategorySlider">
+                    <div class="category-slider owl-carousel owl-theme d-none d-md-block" id="celouraCategorySlider">
                         @foreach ($categories as $category)
                             <div class="category-item">
                                 <a href="{{ route('category.filter', $category->slug) }}" class="text-decoration-none">
@@ -44,6 +44,28 @@
                                     </div>
                                 </a>
                             </div>
+                        @endforeach
+                    </div>
+
+                    <div class="mobile-category-grid d-md-none">
+                        @foreach ($categories as $category)
+                            <a href="{{ route('category.filter', $category->slug) }}" class="category-item mobile-cat-tile text-decoration-none">
+                                <div class="category-info">
+                                    <div class="icon">
+                                        @if ($category->icon_class)
+                                            <i class="{{ $category->icon_class }}" aria-hidden="true"></i>
+                                        @elseif ($category->icon)
+                                            <img src="{{ asset('storage/icons/' . $category->icon) }}" alt="{{ $category->name }}" loading="lazy" />
+                                        @else
+                                            <i class="{{ \App\Support\CategoryIcons::fallbackForIndex($loop->index) }}" aria-hidden="true"></i>
+                                        @endif
+                                    </div>
+                                    <div class="content">
+                                        <h4>{{ $category->name }}</h4>
+                                        <p>{{ $category->products_count ?? 0 }} {{ \Illuminate\Support\Str::plural('Item', $category->products_count ?? 0) }}</p>
+                                    </div>
+                                </div>
+                            </a>
                         @endforeach
                     </div>
                 </div>
@@ -117,7 +139,7 @@
             <div class="container">
                 <div class="feature-wrap">
                     <div class="row g-0">
-                        <div class="col-12 col-md-6 col-lg-3">
+                        <div class="col-6 col-md-6 col-lg-3">
                             <div class="feature-item">
                                 <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
                                 <div class="feature-content">
@@ -126,7 +148,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-6 col-lg-3">
+                        <div class="col-6 col-md-6 col-lg-3">
                             <div class="feature-item">
                                 <div class="feature-icon"><i class="fa-solid fa-gift"></i></div>
                                 <div class="feature-content">
@@ -135,7 +157,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-6 col-lg-3">
+                        <div class="col-6 col-md-6 col-lg-3">
                             <div class="feature-item">
                                 <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
                                 <div class="feature-content">
@@ -144,7 +166,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-md-6 col-lg-3">
+                        <div class="col-6 col-md-6 col-lg-3">
                             <div class="feature-item">
                                 <div class="feature-icon"><i class="fa-solid fa-headset"></i></div>
                                 <div class="feature-content">
@@ -181,9 +203,9 @@
         @if ($smallBanners->isNotEmpty())
             <section class="small-banner pb-5" aria-label="Promotional collections">
                 <div class="container">
-                    <div class="row g-4">
+                    <div class="row g-2 g-md-4">
                         @foreach ($smallBanners as $banner)
-                            <div class="col-12 col-md-6 col-lg-4">
+                            <div class="{{ $loop->last && ($loop->count % 2 === 1) ? 'col-12' : 'col-6' }} col-md-6 col-lg-4">
                                 <div class="banner-item">
                                     <img src="{{ $banner->imageUrl() }}" alt="{{ $banner->title ?: 'Promotion' }}" loading="lazy">
                                     <div class="banner-content">

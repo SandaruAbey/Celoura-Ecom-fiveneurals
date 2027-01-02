@@ -88,8 +88,11 @@
     <div class="main-navigation" id="celouraMainNav">
         <nav class="navbar navbar-expand-lg">
             <div class="container position-relative">
-                <a class="navbar-brand celoura-brand-link" href="{{ url('/') }}" aria-label="CelouraOnline Home">
-                    <img src="{{ $logoSrc }}" alt="CelouraOnline — Beauty, Style, Everyday Luxury" class="celoura-brand-logo" />
+                <a class="navbar-brand celoura-brand-wrap" href="{{ url('/') }}" aria-label="{{ brand()->siteName() }} Home">
+                    <span class="celoura-brand-medallion">
+                        <img src="{{ $logoSrc }}" alt="{{ brand()->siteName() }}" class="celoura-brand-logo" />
+                    </span>
+                    <span class="celoura-brand-script">{{ brand()->siteName() }}</span>
                 </a>
 
                 <div class="mobile-menu-right d-flex d-lg-none align-items-center gap-2">
@@ -109,8 +112,11 @@
 
                 <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
                     <div class="offcanvas-header">
-                        <a href="{{ url('/') }}" class="celoura-brand-link" id="offcanvasNavbarLabel">
-                            <img src="{{ $logoSrc }}" alt="CelouraOnline" class="celoura-brand-logo" />
+                        <a href="{{ url('/') }}" class="celoura-brand-wrap" id="offcanvasNavbarLabel">
+                            <span class="celoura-brand-medallion">
+                                <img src="{{ $logoSrc }}" alt="{{ brand()->siteName() }}" class="celoura-brand-logo" />
+                            </span>
+                            <span class="celoura-brand-script">{{ brand()->siteName() }}</span>
                         </a>
                         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                     </div>

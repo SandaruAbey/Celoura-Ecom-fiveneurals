@@ -14,51 +14,47 @@
     <main class="main pages sf-account-page">
         @include('layouts.partials.page-crumbs', ['trail' => ['My Account' => null]])
 
-        <div class="page-content pt-50 pb-80">
+        <div class="page-content pt-30 pb-60">
             <div class="container">
-                <div class="row">
-                    <div class="col-lg-10 m-auto">
-                        <div class="row g-4">
-                            <div class="col-md-3">
-                                <div class="dashboard-menu">
-                                    <nav aria-label="My account">
-                                        <ul class="nav flex-column">
-                                            @foreach ($menu as $key => [$label, $icon, $link])
-                                                <li class="nav-item">
-                                                    <a class="sf-account-tab {{ $tab === $key ? 'is-active' : '' }}" href="{{ $link }}" data-sf-tab="{{ $key }}" @if ($tab === $key) aria-current="page" @endif>
-                                                        <i class="{{ $icon }} mr-10"></i>{{ $label }}
-                                                    </a>
-                                                </li>
-                                            @endforeach
-                                            <li class="nav-item">
-                                                <form method="POST" action="{{ route('logout') }}">
-                                                    @csrf
-                                                    <button class="sf-account-tab" type="submit">
-                                                        <i class="fi-rs-sign-out mr-10"></i>Logout
-                                                    </button>
-                                                </form>
-                                            </li>
-                                        </ul>
-                                    </nav>
-                                </div>
-                            </div>
+                <div class="row g-4">
+                    <div class="col-lg-3">
+                        <div class="dashboard-menu">
+                            <nav aria-label="My account">
+                                <ul class="nav flex-column">
+                                    @foreach ($menu as $key => [$label, $icon, $link])
+                                        <li class="nav-item">
+                                            <a class="sf-account-tab {{ $tab === $key ? 'is-active' : '' }}" href="{{ $link }}" data-sf-tab="{{ $key }}" @if ($tab === $key) aria-current="page" @endif>
+                                                <i class="{{ $icon }}"></i><span>{{ $label }}</span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                    <li class="nav-item">
+                                        <form method="POST" action="{{ route('logout') }}">
+                                            @csrf
+                                            <button class="sf-account-tab is-logout" type="submit">
+                                                <i class="fi-rs-sign-out"></i><span>Logout</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
 
-                            <div class="col-md-9">
-                                <div class="tab-content account dashboard-content pl-md-4" id="sfAccountContent">
-                                    <section class="sf-account-pane" data-sf-pane="dashboard" @if ($tab !== 'dashboard') hidden @endif>
-                                        @include('account.dashboard')
-                                    </section>
-                                    <section class="sf-account-pane" data-sf-pane="orders" @if ($tab !== 'orders') hidden @endif>
-                                        @include('account.orders')
-                                    </section>
-                                    <section class="sf-account-pane" data-sf-pane="address" @if ($tab !== 'address') hidden @endif>
-                                        @include('account.address')
-                                    </section>
-                                    <section class="sf-account-pane" data-sf-pane="details" @if ($tab !== 'details') hidden @endif>
-                                        @include('account.details')
-                                    </section>
-                                </div>
-                            </div>
+                    <div class="col-lg-9">
+                        <div class="tab-content account dashboard-content" id="sfAccountContent">
+                            <section class="sf-account-pane" data-sf-pane="dashboard" @if ($tab !== 'dashboard') hidden @endif>
+                                @include('account.dashboard')
+                            </section>
+                            <section class="sf-account-pane" data-sf-pane="orders" @if ($tab !== 'orders') hidden @endif>
+                                @include('account.orders')
+                            </section>
+                            <section class="sf-account-pane" data-sf-pane="address" @if ($tab !== 'address') hidden @endif>
+                                @include('account.address')
+                            </section>
+                            <section class="sf-account-pane" data-sf-pane="details" @if ($tab !== 'details') hidden @endif>
+                                @include('account.details')
+                            </section>
                         </div>
                     </div>
                 </div>

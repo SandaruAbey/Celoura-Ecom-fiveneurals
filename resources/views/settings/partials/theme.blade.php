@@ -19,7 +19,7 @@
                 <p class="text-muted mb-3" style="font-size: 12.5px;">Controls the customer-facing navbar, footer, headings, buttons, and highlights.</p>
 
                 <div class="row g-3">
-                    <div class="col-12 col-sm-4">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label" for="sitePrimaryColor">Website Footer &amp; Headings</label>
                         <div class="adm-color-field">
                             <input type="color" class="adm-color-swatch" data-sync-target="sitePrimaryColor" value="{{ brand()->sitePrimaryColor() }}" aria-label="Pick website primary color">
@@ -27,7 +27,7 @@
                         </div>
                     </div>
 
-                    <div class="col-12 col-sm-4">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label" for="siteAccentColor">Website Buttons &amp; Highlights</label>
                         <div class="adm-color-field">
                             <input type="color" class="adm-color-swatch" data-sync-target="siteAccentColor" value="{{ brand()->siteAccentColor() }}" aria-label="Pick website accent color">
@@ -35,11 +35,19 @@
                         </div>
                     </div>
 
-                    <div class="col-12 col-sm-4">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label" for="siteNavbarBg">Website Navbar Background</label>
                         <div class="adm-color-field">
                             <input type="color" class="adm-color-swatch" data-sync-target="siteNavbarBg" value="{{ brand()->siteNavbarBg() }}" aria-label="Pick website navbar background color">
                             <input id="siteNavbarBg" type="text" class="form-control adm-color-hex" name="siteNavbarBg" value="{{ brand()->siteNavbarBg() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <label class="form-label" for="siteBrandNameColor">Shop Name Color</label>
+                        <div class="adm-color-field">
+                            <input type="color" class="adm-color-swatch" data-sync-target="siteBrandNameColor" value="{{ brand()->siteBrandNameColor() }}" aria-label="Pick shop name color">
+                            <input id="siteBrandNameColor" type="text" class="form-control adm-color-hex" name="siteBrandNameColor" value="{{ brand()->siteBrandNameColor() }}" pattern="^#[0-9A-Fa-f]{6}$" required>
                         </div>
                     </div>
                 </div>

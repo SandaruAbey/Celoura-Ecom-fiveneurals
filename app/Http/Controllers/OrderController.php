@@ -213,6 +213,8 @@ class OrderController extends Controller
         $order = Order::with(['orderItems', 'user'])->where('order_uuid', $id)->firstOrFail();
         $validated = $request->validate([
             'order_status' => ['required', Rule::in(array_keys(Order::STATUS_LABELS))],
+            'payment_status' => ['nullable', Rule::in(['paid', 'pending'])],
+            'payment_remarks' => ['nullable', 'string', 'max:1000'],
             'cancellation_reason' => ['nullable', 'string', 'max:500'],
             'courier_id' => ['nullable', 'integer', 'exists:couriers,id'],
             'courier_name' => ['nullable', 'string', 'max:120'],
@@ -222,26 +224,73 @@ class OrderController extends Controller
             'notify' => ['nullable', 'boolean'],
         ], [
             'order_status.*' => 'Choose a status from the list.',
+            'payment_status.*' => 'Choose paid or not paid.',
+            'payment_remarks.max' => 'Keep remarks under 1,000 characters.',
             'cancellation_reason.max' => 'Keep the reason under 500 characters.',
             'courier_tracking_url.url' => 'Enter a valid courier tracking URL starting with http:// or https://.',
         ]);
 
         $from = $order->statusKey();
         $to = $validated['order_status'];
-        $trackingInputProvided = $request->hasAny(['courier_id', 'courier_name', 'tracking_number', 'courier_tracking_url', 'courier_notes']);
+        $statusLabels = $order->statusLabels();
+        $targetLabel = $statusLabels[$to] ?? (Order::STATUS_LABELS[$to] ?? ucfirst($to));
 
-        if ($from === $to && ! $trackingInputProvided) {
-            return back()->with('info', "Order {$order->orderNumber()} is already {$order->statusLabel()}.");
+        $hasPaymentInput = $request->filled('payment_status');
+        $effectivePaymentStatus = $hasPaymentInput ? $validated['payment_status'] : $order->payment_status;
+        $hasRemarksInput = $request->has('payment_remarks');
+        $newRemarks = $hasRemarksInput ? (trim((string) $request->input('payment_remarks')) ?: null) : $order->payment_remarks;
+
+        // Rule 1: Non-COD orders (Bank Transfer / Card / prepaid) must have verified payment before shipping or delivery.
+        if ($order->requiresPaymentBeforeFulfillment() && in_array($to, ['shipped', 'delivered'], true) && $effectivePaymentStatus !== 'paid') {
+            return back()
+                ->withErrors(['payment_status' => "Verify and mark payment as Paid before changing this order to {$targetLabel}."])
+                ->withInput();
         }
 
-        DB::transaction(function () use ($order, $from, $to, $validated, $request, $trackingInputProvided) {
+        // Rule 2: COD orders moving to Delivered / Picked Up while unpaid must explicitly confirm payment status.
+        if ($order->isCashOnDelivery() && $to === 'delivered' && ! $order->isPaid() && ! $hasPaymentInput) {
+            return back()
+                ->withErrors(['payment_status' => "Please select the payment status (Paid or Not paid) before marking this COD order as {$targetLabel}."])
+                ->withInput();
+        }
+
+        $paymentChanged = $hasPaymentInput && $effectivePaymentStatus !== $order->payment_status;
+        $remarksChanged = $hasRemarksInput && $newRemarks !== $order->payment_remarks;
+        $trackingInputProvided = $request->hasAny(['courier_id', 'courier_name', 'tracking_number', 'courier_tracking_url', 'courier_notes']);
+        $trackingUpdates = $trackingInputProvided ? $this->extractTrackingUpdates($request, $validated) : [];
+        $trackingChanged = $trackingInputProvided && (
+            $trackingUpdates['courier_id'] !== $order->courier_id
+            || $trackingUpdates['courier_name'] !== $order->courier_name
+            || $trackingUpdates['tracking_number'] !== $order->tracking_number
+            || $trackingUpdates['courier_tracking_url'] !== $order->courier_tracking_url
+            || $trackingUpdates['courier_notes'] !== $order->courier_notes
+        );
+
+        if ($from === $to && ! $paymentChanged && ! $remarksChanged && ! $trackingChanged) {
+            return back()->with('info', "Order {$order->orderNumber()} is already up to date.");
+        }
+
+        $wasPaid = $order->isPaid();
+
+        DB::transaction(function () use ($order, $from, $to, $targetLabel, $validated, $trackingChanged, $trackingUpdates, $paymentChanged, $effectivePaymentStatus, $hasRemarksInput, $remarksChanged, $newRemarks) {
             $updates = [
                 'order_status' => $to,
                 'cancellation_reason' => $to === 'cancelled' ? ($validated['cancellation_reason'] ?? null) : null,
             ];
 
-            if ($trackingInputProvided) {
-                $updates += $this->extractTrackingUpdates($request, $validated);
+            if ($paymentChanged) {
+                $paid = $effectivePaymentStatus === 'paid';
+                $updates['payment_status'] = $effectivePaymentStatus;
+                $updates['payment_completed_at'] = $paid ? ($order->payment_completed_at ?? now()) : null;
+                $updates['payment_confirmed_by'] = $paid ? ($order->payment_confirmed_by ?? Auth::id()) : null;
+            }
+
+            if ($hasRemarksInput) {
+                $updates['payment_remarks'] = $newRemarks;
+            }
+
+            if ($trackingChanged) {
+                $updates += $trackingUpdates;
             }
 
             $order->update($updates);
@@ -249,15 +298,30 @@ class OrderController extends Controller
             // Cancelling puts the items back on the shelf, and undoing it takes them again.
             $order->syncStock();
 
+            if ($paymentChanged || $remarksChanged) {
+                $note = "Order {$order->orderNumber()} marked as " . ($effectivePaymentStatus === 'paid' ? 'paid' : 'not paid') . '.';
+                if ($newRemarks) {
+                    $note .= " Remarks: {$newRemarks}";
+                }
+                $this->log($order, 'payment updated', $note);
+            }
+
             if ($from !== $to) {
                 OrderLog::create(['order_id' => $order->id, 'status' => $to, 'user_id' => Auth::id(), 'created_at' => now()]);
-                $this->log($order, 'status updated', "Order {$order->orderNumber()} marked as ".Order::STATUS_LABELS[$to].'.');
-            } else {
+                $this->log($order, 'status updated', "Order {$order->orderNumber()} marked as {$targetLabel}.");
+            }
+            if ($trackingChanged) {
                 $this->log($order, 'tracking updated', "Order {$order->orderNumber()} courier/tracking details updated.");
             }
         });
 
         $freshOrder = $order->fresh(['user', 'customerInfo.user', 'orderItems.product']);
+
+        $receiptQueued = false;
+        if (! $wasPaid && $effectivePaymentStatus === 'paid') {
+            $this->notifyCustomerPaymentConfirmed($freshOrder);
+            $receiptQueued = $this->emailPaymentReceipt($freshOrder);
+        }
 
         if ($from !== $to) {
             $this->notifyCustomerStatusChange($freshOrder, $to);
@@ -265,15 +329,31 @@ class OrderController extends Controller
 
         $emailQueued = $from !== $to && $request->boolean('notify') && $this->emailCustomer($freshOrder, $to);
 
-        $message = "Order {$order->orderNumber()} is now ".Order::STATUS_LABELS[$to].'.';
-        if ($to === 'cancelled' && $order->isPlaced()) {
-            $message .= ' Its items are back in stock.';
+        $parts = [];
+        if ($from !== $to) {
+            $parts[] = "Order {$order->orderNumber()} is now {$targetLabel}.";
+            if ($to === 'cancelled' && $order->isPlaced()) {
+                $parts[] = 'Its items are back in stock.';
+            }
+        }
+        if ($paymentChanged) {
+            $parts[] = $effectivePaymentStatus === 'paid'
+                ? 'Payment marked as Paid.'
+                : 'Payment marked as Not paid.';
+        } elseif ($remarksChanged && $from === $to) {
+            $parts[] = 'Payment remarks saved.';
+        }
+        if ($trackingChanged) {
+            $parts[] = 'Courier & tracking details saved.';
+        }
+        if ($receiptQueued) {
+            $parts[] = 'Receipt email queued.';
         }
         if ($emailQueued) {
-            $message .= ' Customer email queued.';
+            $parts[] = 'Customer status email queued.';
         }
 
-        return back()->with('success', $message);
+        return back()->with('success', implode(' ', $parts) ?: "Order {$order->orderNumber()} updated.");
     }
 
     public function updateTracking(Request $request, $id)

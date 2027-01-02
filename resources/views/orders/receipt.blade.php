@@ -167,11 +167,34 @@
             font-size: 12px;
             color: #6B7280;
         }
-        @page { size: A4; margin: 12mm; }
+        @page {
+            size: A4 portrait;
+            margin: 12mm 12mm 18mm 12mm;
+            @bottom-left {
+                content: "© {{ now()->year }} {{ addslashes($siteName) }} · Powered by {{ addslashes(brand()->productName()) }} · Developed by {{ addslashes(brand()->developerName()) }}";
+                font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 8pt;
+                color: #6B7280;
+                border-top: 1px solid #F6D8EC;
+                padding-top: 6px;
+                vertical-align: top;
+            }
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-size: 8.5pt;
+                font-weight: 600;
+                color: #160E4B;
+                border-top: 1px solid #F6D8EC;
+                padding-top: 6px;
+                vertical-align: top;
+            }
+        }
         @media print {
             body { display: block; min-height: 0; background: #FFFFFF; padding: 0; }
             .rcp-toolbar { display: none !important; }
-            .rcp-card { min-height: 272mm; overflow: visible; box-shadow: none; max-width: 100%; }
+            .rcp-card { min-height: 0; overflow: visible; box-shadow: none; max-width: 100%; border-radius: 12px; }
+            .rcp-table thead { display: table-header-group; }
             .rcp-grid, .rcp-box, .rcp-totals, .rcp-table tr { break-inside: avoid; }
         }
         @media screen and (max-width: 600px) {
@@ -210,7 +233,7 @@
         <div class="rcp-body">
             <div class="rcp-grid">
                 <div class="rcp-box">
-                    <h4>Billed &amp; Shipped To</h4>
+                    <h4>{{ $order->isGift() ? 'Recipient Delivery Info' : 'Billed & Shipped To' }}</h4>
                     <strong>{{ $order->customerName() }}</strong><br>
                     @if ($order->customerInfo)
                         {{ $order->customerInfo->address }}<br>
@@ -224,6 +247,7 @@
                     <h4>Payment &amp; Order Info</h4>
                     <div><strong>Invoice #:</strong> {{ $order->invoiceNumber() }}</div>
                     @if ($isReceipt)<div><strong>Receipt #:</strong> {{ $order->receiptNumber() }}</div>@endif
+                    <div><strong>Order Type:</strong> {{ $order->orderTypeLabel() }}</div>
                     <div><strong>Order Date:</strong> {{ $order->created_at->format('j M Y, g:i A') }}</div>
                     <div><strong>Order Status:</strong> {{ $order->statusLabel() }}</div>
                     <div><strong>Payment Method:</strong> {{ $order->isDirectPayment() ? 'Direct Bank Transfer' : $order->paymentLabel() }}</div>
@@ -236,6 +260,24 @@
                     @endif
                 </div>
             </div>
+
+            @if ($order->isGift())
+                <div class="rcp-box" style="margin-bottom: 20px; background: #FFF7FB; border-color: #F6D8EC;">
+                    <h4 style="color: {{ $accent }};">Gift &amp; Sender Details @if ($order->gift_anonymous) &bull; Anonymous Sender @endif</h4>
+                    <div><strong>Sender:</strong> {{ $order->giftSenderName() ?: 'N/A' }}@if ($order->gift_sender_phone) &middot; {{ $order->gift_sender_phone }}@endif @if ($order->gift_sender_email) &middot; {{ $order->gift_sender_email }}@endif</div>
+                    @if ($order->gift_message)
+                        <div style="margin-top: 4px;"><strong>Gift Note:</strong> "{{ $order->gift_message }}"</div>
+                    @endif
+                </div>
+            @endif
+
+            @if ($order->isStorePickup() && $order->pickup_store_name)
+                <div class="rcp-box" style="margin-bottom: 20px; background: #FFF7FB; border-color: #F6D8EC;">
+                    <h4 style="color: {{ $accent }};">Store Pickup Location</h4>
+                    <div><strong>{{ $order->pickup_store_name }}</strong></div>
+                    @if ($order->pickup_store_address)<div>{{ $order->pickup_store_address }}</div>@endif
+                </div>
+            @endif
 
             @if ($order->hasTracking())
                 <div class="rcp-box" style="margin-bottom: 22px; background: #FFF5FB; border-color: #F6D8EC;">

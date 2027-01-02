@@ -120,10 +120,24 @@ class OrderTrackingReceiptAndReviewsTest extends TestCase
 
         $courier = Courier::where('name', 'Koombiyo Delivery')->firstOrFail();
 
-        // Admin marks order as shipped selecting courier + tracking number (auto-resolves name, url, notes)
+        // Unpaid direct bank transfer cannot be shipped before payment is verified
+        $this->actingAs($this->admin)
+            ->from(route('orders.show', $this->order->order_uuid))
+            ->post(route('orders.status', $this->order->order_uuid), [
+                'order_status' => 'shipped',
+                'courier_id' => $courier->id,
+                'tracking_number' => 'KMB-998877',
+                'notify' => 1,
+            ])
+            ->assertSessionHasErrors('payment_status');
+
+        $this->assertSame('pending', $this->order->fresh()->order_status);
+
+        // Admin verifies payment + marks order as shipped together in unified status form
         $this->actingAs($this->admin)
             ->post(route('orders.status', $this->order->order_uuid), [
                 'order_status' => 'shipped',
+                'payment_status' => 'paid',
                 'courier_id' => $courier->id,
                 'tracking_number' => 'KMB-998877',
                 'notify' => 1,
@@ -131,6 +145,7 @@ class OrderTrackingReceiptAndReviewsTest extends TestCase
             ->assertRedirect();
 
         $this->order->refresh();
+        $this->assertSame('paid', $this->order->payment_status);
         $this->assertSame('shipped', $this->order->order_status);
         $this->assertSame('Koombiyo Delivery', $this->order->courier_name);
         $this->assertSame('KMB-998877', $this->order->tracking_number);
@@ -270,5 +285,54 @@ class OrderTrackingReceiptAndReviewsTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame(0, Review::count());
+    }
+
+    public function test_cod_order_can_ship_unpaid_but_requires_payment_status_when_marking_delivered(): void
+    {
+        Mail::fake();
+
+        $codOrder = Order::forceCreate([
+            'user_id' => $this->customer->id,
+            'customer_info_id' => $this->order->customer_info_id,
+            'order_status' => 'pending',
+            'payment_status' => 'pending',
+            'payment_option' => 'cash_on_delivery',
+            'sub_total_amount' => 7200,
+            'delivery_fee' => 0,
+            'total_amount' => 7200,
+            'currency' => 'LKR',
+            'exchange_rate' => 1,
+        ]);
+
+        // COD order CAN be marked shipped while unpaid
+        $this->actingAs($this->admin)
+            ->post(route('orders.status', $codOrder->order_uuid), [
+                'order_status' => 'shipped',
+            ])
+            ->assertRedirect();
+        $this->assertSame('shipped', $codOrder->fresh()->order_status);
+        $this->assertSame('pending', $codOrder->fresh()->payment_status);
+
+        // COD order CANNOT be marked delivered without explicitly providing payment_status
+        $this->actingAs($this->admin)
+            ->from(route('orders.show', $codOrder->order_uuid))
+            ->post(route('orders.status', $codOrder->order_uuid), [
+                'order_status' => 'delivered',
+            ])
+            ->assertSessionHasErrors('payment_status');
+        $this->assertSame('shipped', $codOrder->fresh()->order_status);
+
+        // Providing payment_status = paid with delivered updates both in one action
+        $this->actingAs($this->admin)
+            ->post(route('orders.status', $codOrder->order_uuid), [
+                'order_status' => 'delivered',
+                'payment_status' => 'paid',
+            ])
+            ->assertRedirect();
+
+        $codOrder->refresh();
+        $this->assertSame('delivered', $codOrder->order_status);
+        $this->assertSame('paid', $codOrder->payment_status);
+        $this->assertNotNull($codOrder->payment_completed_at);
     }
 }

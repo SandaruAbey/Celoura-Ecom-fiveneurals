@@ -17,6 +17,13 @@ class Order extends Model
         'cancelled' => 'Cancelled',
     ];
 
+    public const PICKUP_STATUS_LABELS = [
+        'pending' => 'Processing',
+        'shipped' => 'Ready for Pickup',
+        'delivered' => 'Picked Up',
+        'cancelled' => 'Cancelled',
+    ];
+
     /**
      * Stored values behind each status. The admin order filter has both spellings of cancelled.
      */
@@ -63,6 +70,17 @@ class Order extends Model
         'stock_reserved',
         'cancellation_reason',
         'order_number',
+        'order_type',
+        'pickup_store_id',
+        'pickup_store_name',
+        'pickup_store_address',
+        'pickup_store_map_url',
+        'gift_sender_first_name',
+        'gift_sender_last_name',
+        'gift_sender_phone',
+        'gift_sender_email',
+        'gift_anonymous',
+        'gift_message',
     ];
 
 
@@ -71,7 +89,34 @@ class Order extends Model
         'direct_payment_date' => 'date',
         'direct_payment_amount' => 'decimal:2',
         'stock_reserved' => 'boolean',
+        'gift_anonymous' => 'boolean',
     ];
+
+    public const ORDER_TYPE_LABELS = [
+        'gift' => 'Send as a Gift',
+        'self' => 'Buy for Myself',
+        'pickup' => 'Store Pickup',
+    ];
+
+    public function isGift(): bool
+    {
+        return $this->order_type === 'gift';
+    }
+
+    public function isStorePickup(): bool
+    {
+        return $this->order_type === 'pickup';
+    }
+
+    public function orderTypeLabel(): string
+    {
+        return self::ORDER_TYPE_LABELS[$this->order_type ?? 'self'] ?? 'Buy for Myself';
+    }
+
+    public function giftSenderName(): string
+    {
+        return trim(($this->gift_sender_first_name ?? '') . ' ' . ($this->gift_sender_last_name ?? ''));
+    }
 
     public function paymentConfirmedBy()
     {
@@ -83,6 +128,22 @@ class Order extends Model
         return $this->belongsTo(Courier::class);
     }
 
+    public function pickupStore()
+    {
+        return $this->belongsTo(PickupStore::class);
+    }
+
+    public function pickupMapUrl(): ?string
+    {
+        $raw = trim((string) ($this->pickup_store_map_url ?? ''));
+        if ($raw !== '') {
+            return $raw;
+        }
+        $query = trim(($this->pickup_store_name ?? '') . ' ' . ($this->pickup_store_address ?? ''));
+
+        return $query !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query) : null;
+    }
+
     public function hasTracking(): bool
     {
         return filled($this->courier_name) || filled($this->tracking_number) || filled($this->courier_tracking_url) || filled($this->courier_notes);
@@ -91,6 +152,19 @@ class Order extends Model
     public function isDirectPayment(): bool
     {
         return $this->payment_option === 'direct_payment';
+    }
+
+    public function isCashOnDelivery(): bool
+    {
+        return $this->payment_option === 'cash_on_delivery';
+    }
+
+    /**
+     * Prepaid orders (bank transfer, card, etc.) require verified payment before shipping or pickup.
+     */
+    public function requiresPaymentBeforeFulfillment(): bool
+    {
+        return ! $this->isCashOnDelivery();
     }
 
     public function customerInfo()
@@ -371,9 +445,17 @@ class Order extends Model
         return round((float) $amount * (float) ($this->exchange_rate ?: 1), 2);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function statusLabels(): array
+    {
+        return $this->isStorePickup() ? self::PICKUP_STATUS_LABELS : self::STATUS_LABELS;
+    }
+
     public function statusLabel(): string
     {
-        return self::STATUS_LABELS[$this->statusKey()];
+        return $this->statusLabels()[$this->statusKey()];
     }
 
     public function paymentLabel(): string
@@ -401,11 +483,12 @@ class Order extends Model
         }
 
         $delivered = $this->statusKey() === 'delivered';
+        $isPickup = $this->isStorePickup();
 
         return [
             $placed,
-            ['label' => 'Shipped', 'done' => $delivered || $this->statusKey() === 'shipped', 'date' => $dateOf('shipped')],
-            ['label' => 'Delivered', 'done' => $delivered, 'date' => $dateOf('delivered')],
+            ['label' => $isPickup ? 'Ready for Pickup' : 'Shipped', 'done' => $delivered || $this->statusKey() === 'shipped', 'date' => $dateOf('shipped')],
+            ['label' => $isPickup ? 'Picked Up' : 'Delivered', 'done' => $delivered, 'date' => $dateOf('delivered')],
         ];
     }
 
