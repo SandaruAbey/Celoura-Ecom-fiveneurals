@@ -49,7 +49,12 @@
                                         <a href="{{ route('login') }}"><i class="fa-solid fa-right-to-bracket me-1"></i>Login</a>
                                     @endif
                                 </li>
-                                <li>@include('layouts.partials.currency-switcher', ['place' => 'bar'])</li>
+                                @php
+                                    $currencyBarHtml = trim((string) view('layouts.partials.currency-switcher', ['place' => 'bar'])->render());
+                                @endphp
+                                @if ($currencyBarHtml !== '')
+                                    <li>{!! $currencyBarHtml !!}</li>
+                                @endif
                                 <li class="social d-none d-md-inline-block">
                                     <div class="header-top-social">
                                         <span>Follow Us:</span>

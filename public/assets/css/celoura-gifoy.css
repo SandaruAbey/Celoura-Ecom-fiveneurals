@@ -301,6 +301,63 @@ h1, h2, h3, h4, h5, h6 {
   color: #ffffff !important;
 }
 
+/* Official social media brand colors on hover (header & footer) */
+.header-top-social a:has(i.fa-facebook-f):hover,
+.footer-social a:has(i.fa-facebook-f):hover {
+  background: #1877F2 !important;
+  border-color: #1877F2 !important;
+  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.35) !important;
+}
+
+.header-top-social a:has(i.fa-instagram):hover,
+.footer-social a:has(i.fa-instagram):hover {
+  background: linear-gradient(45deg, #F58529 0%, #DD2A7B 45%, #8134AF 78%, #515BD4 100%) !important;
+  border-color: #DD2A7B !important;
+  box-shadow: 0 4px 12px rgba(221, 42, 123, 0.35) !important;
+}
+
+.header-top-social a:has(i.fa-tiktok):hover,
+.footer-social a:has(i.fa-tiktok):hover {
+  background: #010101 !important;
+  border-color: #010101 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+}
+
+.header-top-social a:has(i.fa-whatsapp):hover,
+.footer-social a:has(i.fa-whatsapp):hover {
+  background: #25D366 !important;
+  border-color: #25D366 !important;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35) !important;
+}
+
+.header-top-social a:has(i.fa-youtube):hover,
+.footer-social a:has(i.fa-youtube):hover {
+  background: #FF0000 !important;
+  border-color: #FF0000 !important;
+  box-shadow: 0 4px 12px rgba(255, 0, 0, 0.32) !important;
+}
+
+.header-top-social a:has(i.fa-x-twitter):hover,
+.header-top-social a:has(i.fa-twitter):hover,
+.footer-social a:has(i.fa-x-twitter):hover,
+.footer-social a:has(i.fa-twitter):hover {
+  background: #0F1419 !important;
+  border-color: #0F1419 !important;
+  box-shadow: 0 4px 12px rgba(15, 20, 25, 0.3) !important;
+}
+
+.header-top-social a:has(i.fa-linkedin-in):hover,
+.footer-social a:has(i.fa-linkedin-in):hover {
+  background: #0A66C2 !important;
+  border-color: #0A66C2 !important;
+  box-shadow: 0 4px 12px rgba(10, 102, 194, 0.35) !important;
+}
+
+.header-top-social a:hover i,
+.footer-social a:hover i {
+  color: #ffffff !important;
+}
+
 .main-navigation {
   position: relative;
   z-index: 1020;
