@@ -23,6 +23,22 @@
         ];
         $firstPayment = old('payment_method', $paymentOptions->first()?->slug);
         $homeCountry = config('shop.home_country', 'LK');
+        $enabledOrderTypes = $config ? $config->enabledOrderTypes() : ['self'];
+        $defaultOrderType = in_array('self', $enabledOrderTypes, true) ? 'self' : $enabledOrderTypes[0];
+        $selectedOrderType = old('order_type', $defaultOrderType);
+        if (! in_array($selectedOrderType, $enabledOrderTypes, true)) {
+            $selectedOrderType = $defaultOrderType;
+        }
+        $userNameParts = preg_split('/\s+/', trim((string) auth()->user()->name), 2) ?: ['', ''];
+        $senderDefaultFirst = $info->first_name ?? ($userNameParts[0] ?? '');
+        $senderDefaultLast = $info->last_name ?? ($userNameParts[1] ?? '');
+        $senderDefaultPhone = $info->phone ?? '';
+        $senderDefaultEmail = auth()->user()->email;
+        $orderTypeMeta = [
+            'gift' => ['label' => 'Send as a Gift', 'icon' => 'fa-solid fa-gift'],
+            'self' => ['label' => 'Buy for Myself', 'icon' => 'fa-solid fa-bag-shopping'],
+            'pickup' => ['label' => 'Store Pickup', 'icon' => 'fa-solid fa-store'],
+        ];
     @endphp
 
     <main class="main">
@@ -45,8 +61,32 @@
                 @endif
                 <div class="row g-4">
                     <div class="col-lg-7">
-                        <div class="border p-md-4 p-3 border-radius-15 mb-30">
-                            <h4 class="mb-25">Billing Details</h4>
+                        @if (count($enabledOrderTypes) > 1)
+                            <div class="border p-md-4 p-3 border-radius-15 mb-30 bg-white">
+                                <h4 class="mb-15">How would you like to order?</h4>
+                                <div class="sf-order-types">
+                                    @foreach ($enabledOrderTypes as $typeKey)
+                                        @php $meta = $orderTypeMeta[$typeKey] ?? null; @endphp
+                                        @if ($meta)
+                                            <label class="sf-order-type-card {{ $selectedOrderType === $typeKey ? 'is-selected' : '' }}">
+                                                <input type="radio" name="order_type" value="{{ $typeKey }}" @checked($selectedOrderType === $typeKey) required>
+                                                <span class="sf-ot-radio" aria-hidden="true"></span>
+                                                <i class="{{ $meta['icon'] }} sf-ot-icon" aria-hidden="true"></i>
+                                                <span class="sf-ot-label">{{ $meta['label'] }}</span>
+                                            </label>
+                                        @endif
+                                    @endforeach
+                                </div>
+                                @error('order_type')<p class="sf-field-error mt-2 mb-0">{{ $message }}</p>@enderror
+                            </div>
+                        @else
+                            <input type="hidden" name="order_type" value="{{ $selectedOrderType }}">
+                        @endif
+
+                        <div class="border p-md-4 p-3 border-radius-15 mb-30 bg-white">
+                            <h4 class="mb-25" id="sfAddressHeading">
+                                {{ $selectedOrderType === 'gift' ? "Recipient's Delivery Details" : ($selectedOrderType === 'pickup' ? 'Pickup Contact Details' : 'Billing & Delivery Details') }}
+                            </h4>
                             <div class="sf-field-grid">
                                 @include('layouts.partials.address-fields', ['info' => $info, 'labels' => true])
 
@@ -57,6 +97,114 @@
                                 </div>
                             </div>
                         </div>
+
+                        @if (in_array('gift', $enabledOrderTypes, true))
+                            @php $isGiftSelected = $selectedOrderType === 'gift'; @endphp
+                            <div class="border p-md-4 p-3 border-radius-15 mb-30 bg-white sf-gift-box" id="sfGiftSenderBox" @unless ($isGiftSelected) hidden @endunless>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-20">
+                                    <h4 class="mb-0" style="color: var(--sf-primary, #F82BA9);">
+                                        <i class="fa-solid fa-gift me-2" aria-hidden="true"></i>Sender's Information
+                                    </h4>
+                                    <label class="sf-gift-anon d-inline-flex align-items-center gap-2 mb-0">
+                                        <input type="hidden" name="gift_anonymous" value="0" @unless ($isGiftSelected) disabled @endunless>
+                                        <input type="checkbox" class="form-check-input m-0" id="gift_anonymous" name="gift_anonymous" value="1"
+                                            @checked(old('gift_anonymous')) @unless ($isGiftSelected) disabled @endunless>
+                                        <span>Keep sender anonymous</span>
+                                    </label>
+                                </div>
+
+                                <div class="sf-field-grid">
+                                    <div class="sf-field">
+                                        <label class="sf-label" for="gift_sender_first_name">Sender's first name *</label>
+                                        <input class="sf-input" type="text" id="gift_sender_first_name" name="gift_sender_first_name"
+                                            value="{{ old('gift_sender_first_name', $senderDefaultFirst) }}" placeholder="Sender's first name"
+                                            maxlength="100" @if ($isGiftSelected) required @else disabled @endif>
+                                        @error('gift_sender_first_name')<p class="sf-field-error">{{ $message }}</p>@enderror
+                                    </div>
+
+                                    <div class="sf-field">
+                                        <label class="sf-label" for="gift_sender_last_name">Sender's last name *</label>
+                                        <input class="sf-input" type="text" id="gift_sender_last_name" name="gift_sender_last_name"
+                                            value="{{ old('gift_sender_last_name', $senderDefaultLast) }}" placeholder="Sender's last name"
+                                            maxlength="100" @if ($isGiftSelected) required @else disabled @endif>
+                                        @error('gift_sender_last_name')<p class="sf-field-error">{{ $message }}</p>@enderror
+                                    </div>
+
+                                    <div class="sf-field">
+                                        <label class="sf-label" for="gift_sender_phone">Sender's phone *</label>
+                                        <input class="sf-input" type="tel" id="gift_sender_phone" name="gift_sender_phone"
+                                            value="{{ old('gift_sender_phone', $senderDefaultPhone) }}" placeholder="e.g., +94 77 123 4567"
+                                            maxlength="40" @if ($isGiftSelected) required @else disabled @endif>
+                                        @error('gift_sender_phone')<p class="sf-field-error">{{ $message }}</p>@enderror
+                                    </div>
+
+                                    <div class="sf-field">
+                                        <label class="sf-label" for="gift_sender_email">Sender's email *</label>
+                                        <input class="sf-input" type="email" id="gift_sender_email" name="gift_sender_email"
+                                            value="{{ old('gift_sender_email', $senderDefaultEmail) }}" placeholder="Sender's email"
+                                            maxlength="150" @if ($isGiftSelected) required @else disabled @endif>
+                                        @error('gift_sender_email')<p class="sf-field-error">{{ $message }}</p>@enderror
+                                    </div>
+
+                                    <div class="sf-field is-wide">
+                                        <label class="sf-label" for="gift_message">Gift message / card note (optional)</label>
+                                        <textarea class="sf-input" id="gift_message" name="gift_message" rows="2" maxlength="500"
+                                            placeholder="Write a personal note to include with your gift..."
+                                            @unless ($isGiftSelected) disabled @endunless>{{ old('gift_message') }}</textarea>
+                                        @error('gift_message')<p class="sf-field-error">{{ $message }}</p>@enderror
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if (in_array('pickup', $enabledOrderTypes, true))
+                            @php
+                                $isPickupSelected = $selectedOrderType === 'pickup';
+                                $pickupStores = $pickupStores ?? collect();
+                                $selectedPickupStore = old('pickup_store_id', $pickupStores->first()?->id);
+                            @endphp
+                            <div class="border p-md-4 p-3 border-radius-15 mb-30 bg-white" id="sfPickupStoreBox" @unless ($isPickupSelected) hidden @endunless>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-15">
+                                    <h4 class="mb-0" style="color: var(--sf-primary, #F82BA9);">
+                                        <i class="fa-solid fa-store me-2" aria-hidden="true"></i>Select Pickup Store
+                                    </h4>
+                                    <span class="badge" style="background: #DCFCE7; color: #15803D;">Free Pickup</span>
+                                </div>
+
+                                @if ($pickupStores->isNotEmpty())
+                                    <div class="d-flex flex-column gap-2">
+                                        @foreach ($pickupStores as $pStore)
+                                            @php $isCheckedStore = (string) $selectedPickupStore === (string) $pStore->id; @endphp
+                                            <label class="sf-pickup-store-card {{ $isCheckedStore ? 'is-selected' : '' }}">
+                                                <input type="radio" name="pickup_store_id" value="{{ $pStore->id }}"
+                                                    @checked($isCheckedStore) @if ($isPickupSelected) required @else disabled @endif>
+                                                <span class="sf-ot-radio mt-1" aria-hidden="true"></span>
+                                                <div class="flex-grow-1 min-w-0">
+                                                    <div class="fw-bold" style="color: var(--sf-dark, #160E4B); font-size: 14px;">{{ $pStore->name }}</div>
+                                                    <div class="small text-muted mt-1">{{ $pStore->address }}</div>
+                                                    <div class="d-flex flex-wrap align-items-center gap-3 mt-1 small">
+                                                        @if ($pStore->phone)
+                                                            <span class="text-muted"><i class="fa-solid fa-phone me-1" style="color: var(--sf-primary, #F82BA9);"></i>{{ $pStore->phone }}</span>
+                                                        @endif
+                                                        @if ($pStore->hours)
+                                                            <span class="text-muted"><i class="fa-regular fa-clock me-1" style="color: var(--sf-primary, #F82BA9);"></i>{{ $pStore->hours }}</span>
+                                                        @endif
+                                                        @if ($pStore->resolvedMapUrl())
+                                                            <a href="{{ $pStore->resolvedMapUrl() }}" target="_blank" rel="noopener" class="fw-semibold text-decoration-none" style="color: var(--sf-primary, #F82BA9);" onclick="event.stopPropagation();">
+                                                                <i class="fa-solid fa-location-dot me-1"></i>View on Map
+                                                            </a>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="small text-muted mb-0">Collect your order directly from our main store. We will notify you as soon as it is ready for pickup.</p>
+                                @endif
+                                @error('pickup_store_id')<p class="sf-field-error mt-2 mb-0">{{ $message }}</p>@enderror
+                            </div>
+                        @endif
 
                         @if ($storeHasDelivery)
                             <div class="border p-md-4 p-3 border-radius-15 mb-30" id="sfDelivery">
@@ -259,34 +407,102 @@
             const delivery = document.getElementById('sfDelivery');
             const countrySelect = document.getElementById('country');
             const placeButton = document.getElementById('placeOrderBtn');
+            const currentOrderType = function () {
+                const checked = document.querySelector('input[name=order_type]:checked');
+                if (checked) return checked.value;
+                const hidden = document.querySelector('input[name=order_type][type=hidden]');
+                return hidden ? hidden.value : 'self';
+            };
+            const syncDelivery = function () {
+                if (!delivery || !countrySelect) return;
+                if (currentOrderType() === 'pickup') {
+                    delivery.hidden = true;
+                    delivery.querySelectorAll('input[name=delivery_fee]').forEach(function (radio) {
+                        radio.disabled = true;
+                        radio.required = false;
+                    });
+                    document.getElementById('sfDeliveryAmount').textContent = format(0);
+                    document.getElementById('totalPrice').textContent = format(subtotal);
+                    const cod = document.getElementById('sfCodAmount');
+                    if (cod) cod.textContent = baseSymbol + ' ' + format(baseSubtotal);
+                    if (directAmount && !amountTouched) directAmount.value = subtotal.toFixed(2);
+                    if (placeButton) placeButton.disabled = false;
+                    return;
+                }
+                delivery.hidden = false;
+                const zone = String(zoneMap.countries[countrySelect.value] ?? zoneMap.rest ?? '');
+                let firstVisible = null;
+                delivery.querySelectorAll('[data-zone]').forEach(function (item) {
+                    const show = item.dataset.zone === zone;
+                    item.hidden = !show;
+                    const radio = item.querySelector('input');
+                    if (radio) {
+                        radio.disabled = !show;
+                        radio.required = show;
+                        if (!show) radio.checked = false;
+                        if (show && !firstVisible) firstVisible = radio;
+                    }
+                });
+                const pick = delivery.querySelector('input[name=delivery_fee]:checked') || firstVisible;
+                if (pick) {
+                    pick.checked = true;
+                    pick.dispatchEvent(new Event('change'));
+                } else {
+                    document.getElementById('sfDeliveryAmount').textContent = format(0);
+                    document.getElementById('totalPrice').textContent = format(subtotal);
+                }
+                document.getElementById('sfNoDelivery').hidden = Boolean(firstVisible);
+                if (placeButton) placeButton.disabled = !firstVisible;
+            };
             if (delivery && countrySelect) {
-                const syncDelivery = function () {
-                    const zone = String(zoneMap.countries[countrySelect.value] ?? zoneMap.rest ?? '');
-                    let firstVisible = null;
-                    delivery.querySelectorAll('[data-zone]').forEach(function (item) {
-                        const show = item.dataset.zone === zone;
-                        item.hidden = !show;
-                        const radio = item.querySelector('input');
-                        if (radio) {
-                            radio.disabled = !show;
-                            if (!show) radio.checked = false;
-                            if (show && !firstVisible) firstVisible = radio;
+                countrySelect.addEventListener('change', syncDelivery);
+            }
+
+            const giftBox = document.getElementById('sfGiftSenderBox');
+            const pickupBox = document.getElementById('sfPickupStoreBox');
+            const addressHeading = document.getElementById('sfAddressHeading');
+            const syncOrderType = function () {
+                const type = currentOrderType();
+                document.querySelectorAll('.sf-order-type-card').forEach(function (card) {
+                    const radio = card.querySelector('input[name=order_type]');
+                    card.classList.toggle('is-selected', Boolean(radio && radio.checked));
+                });
+                if (addressHeading) {
+                    addressHeading.textContent = type === 'gift'
+                        ? "Recipient's Delivery Details"
+                        : (type === 'pickup' ? 'Pickup Contact Details' : 'Billing & Delivery Details');
+                }
+                if (giftBox) {
+                    const isGift = type === 'gift';
+                    giftBox.hidden = !isGift;
+                    giftBox.querySelectorAll('input, textarea').forEach(function (el) {
+                        el.disabled = !isGift;
+                        if (['gift_sender_first_name', 'gift_sender_last_name', 'gift_sender_phone', 'gift_sender_email'].includes(el.name)) {
+                            el.required = isGift;
                         }
                     });
-                    const pick = delivery.querySelector('input[name=delivery_fee]:checked') || firstVisible;
-                    if (pick) {
-                        pick.checked = true;
-                        pick.dispatchEvent(new Event('change'));
-                    } else {
-                        document.getElementById('sfDeliveryAmount').textContent = format(0);
-                        document.getElementById('totalPrice').textContent = format(subtotal);
-                    }
-                    document.getElementById('sfNoDelivery').hidden = Boolean(firstVisible);
-                    if (placeButton) placeButton.disabled = !firstVisible;
-                };
-                countrySelect.addEventListener('change', syncDelivery);
+                }
+                if (pickupBox) {
+                    const isPickup = type === 'pickup';
+                    pickupBox.hidden = !isPickup;
+                    pickupBox.querySelectorAll('input[name=pickup_store_id]').forEach(function (el) {
+                        el.disabled = !isPickup;
+                        el.required = isPickup;
+                    });
+                }
                 syncDelivery();
-            }
+            };
+            document.querySelectorAll('input[name=order_type]').forEach(function (radio) {
+                radio.addEventListener('change', syncOrderType);
+            });
+            document.querySelectorAll('input[name=pickup_store_id]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    document.querySelectorAll('.sf-pickup-store-card').forEach(function (card) {
+                        const r = card.querySelector('input[name=pickup_store_id]');
+                        card.classList.toggle('is-selected', Boolean(r && r.checked));
+                    });
+                });
+            });
 
             const country = document.getElementById('country');
             const homeOnly = document.querySelector('[data-home-only]');
@@ -330,6 +546,7 @@
                 });
             });
             syncDirectPayment();
+            syncOrderType();
 
             document.getElementById('checkoutForm').addEventListener('submit', function () {
                 const button = document.getElementById('placeOrderBtn');

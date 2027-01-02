@@ -63,14 +63,33 @@
         </tr>
     </table>
 
-    {{-- Customer Details --}}
-    <h2 style="margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#71717A;">Customer Information</h2>
+    {{-- Customer / Recipient Details --}}
+    <h2 style="margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#71717A;">
+        {{ $order->isGift() ? 'Recipient Information (Gift Order)' : 'Customer Information' }}
+    </h2>
     <div style="background-color:#FAFAFA;border:1px solid #EBEBED;border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.65;color:#3F3F46;margin-bottom:22px;">
-        <strong style="color:#17171A;">{{ $customer->first_name }} {{ $customer->last_name }}</strong><br>
+        <strong style="color:#17171A;">{{ $customer->first_name }} {{ $customer->last_name }}</strong>
+        <span style="display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background-color:{{ $accentSoft }};color:{{ $accent }};font-size:11px;font-weight:600;">{{ $order->orderTypeLabel() }}</span><br>
         Email: {{ $customer->user->email ?? 'N/A' }}<br>
         Phone: {{ $customer->phone }}<br>
         Address: {{ $customer->address }}, {{ $customer->city }}, {{ $customer->state }} {{ $customer->zip }}, {{ $customer->country }}
     </div>
+
+    @if ($order->isGift())
+        <h2 style="margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:{{ $accent }};">Gift Sender Information</h2>
+        <div style="background-color:{{ $accentSoft }};border:1px solid {{ brand()->rgba($accent, 0.25) }};border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.65;color:#3F3F46;margin-bottom:22px;">
+            <strong style="color:#17171A;">{{ $order->giftSenderName() }}</strong>
+            @if ($order->gift_anonymous)
+                <span style="display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background-color:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;">Keep Sender Anonymous</span>
+            @endif
+            <br>
+            Phone: {{ $order->gift_sender_phone ?? 'N/A' }}<br>
+            Email: {{ $order->gift_sender_email ?? 'N/A' }}
+            @if ($order->gift_message)
+                <br>Gift Note: <em>"{{ $order->gift_message }}"</em>
+            @endif
+        </div>
+    @endif
 
     {{-- Order Items --}}
     <h2 style="margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#71717A;">Order Items</h2>

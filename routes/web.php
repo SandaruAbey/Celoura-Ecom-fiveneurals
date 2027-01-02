@@ -287,6 +287,10 @@ Route::middleware('auth')->group(function () {
             Route::put('/social', [ConfigController::class, 'updateSocial'])->middleware('permission:update_configuration_management')->name('configurations.social');
             Route::put('/payments', [ConfigController::class, 'updatePayments'])->middleware('permission:update_configuration_management')->name('configurations.payments');
             Route::put('/orders', [ConfigController::class, 'updateThreshold'])->middleware('permission:update_configuration_management')->name('configurations.threshold.update');
+            Route::post('/pickup-stores', [ConfigController::class, 'storePickupStore'])->middleware('permission:update_configuration_management')->name('configurations.pickup-stores.store');
+            Route::put('/pickup-stores/{id}', [ConfigController::class, 'updatePickupStore'])->middleware('permission:update_configuration_management')->name('configurations.pickup-stores.update');
+            Route::patch('/pickup-stores/{id}/toggle', [ConfigController::class, 'togglePickupStore'])->middleware('permission:update_configuration_management')->name('configurations.pickup-stores.toggle');
+            Route::delete('/pickup-stores/{id}', [ConfigController::class, 'deletePickupStore'])->middleware('permission:update_configuration_management')->name('configurations.pickup-stores.delete');
             Route::post('/homepage', [ConfigController::class, 'heroUpdate'])->middleware('permission:update_configuration_management')->name('configurations.hero.update');
             Route::post('/homepage/slides', [ConfigController::class, 'bannerUpdate'])->middleware('permission:create_configuration_management')->name('configurations.banner.update');
             Route::delete('/homepage/slides/{id}', [ConfigController::class, 'bannerRemove'])->middleware('permission:delete_configuration_management')->name('configurations.banner.remove');

@@ -793,8 +793,9 @@ class WelcomeController extends Controller
 
         // Every zone's options. The page shows those for the chosen country, and the server checks the choice.
         $deliveryZones = \App\Models\DeliveryZone::with(['options' => fn ($query) => $query->where('is_active', true)])->orderBy('position')->orderBy('id')->get();
+        $pickupStores = \App\Models\PickupStore::where('is_active', true)->orderBy('id')->get();
 
-        return view('checkout', compact(['cartItems', 'config', 'cartItemCount', 'paymentOptions', 'deliveryZones', 'isSelectedCheckout']));
+        return view('checkout', compact(['cartItems', 'config', 'cartItemCount', 'paymentOptions', 'deliveryZones', 'isSelectedCheckout', 'pickupStores']));
     }
 
     public function checkoutProcess(Request $request)
@@ -816,23 +817,42 @@ class WelcomeController extends Controller
             return redirect()->route('cart')->with('danger', 'Minimum order amount is ' . money()->format(money()->fee($config->minimum_spent)));
         }
 
+        $enabledOrderTypes = $config ? $config->enabledOrderTypes() : ['self'];
+        $defaultOrderType = in_array('self', $enabledOrderTypes, true) ? 'self' : $enabledOrderTypes[0];
+        $orderType = $request->filled('order_type') ? (string) $request->input('order_type') : $defaultOrderType;
+        $isGiftOrder = $orderType === 'gift';
+        $isStorePickup = $orderType === 'pickup';
+
         // Outside the try below, so a mistake in the form returns to it with the typed values and field messages.
-        // Only the options for the delivery country. A country with none cannot be delivered to yet.
+        // Only the options for the delivery country. A country with none cannot be delivered to yet (unless Store Pickup).
         $zone = \App\Models\DeliveryZone::forCountry($request->input('country'));
-        $deliveryIds = $zone ? $zone->options()->where('is_active', true)->pluck('id')->all() : [];
+        $deliveryIds = (! $isStorePickup && $zone) ? $zone->options()->where('is_active', true)->pluck('id')->all() : [];
         $storeHasDelivery = DeliveryOption::where('is_active', true)->exists();
-        if ($storeHasDelivery && ! $deliveryIds && is_string($request->input('country')) && isset(config('shop.countries')[$request->input('country')])) {
+        if (! $isStorePickup && $storeHasDelivery && ! $deliveryIds && is_string($request->input('country')) && isset(config('shop.countries')[$request->input('country')])) {
             return back()->withInput()->withErrors(['country' => 'Sorry, we do not deliver to '.config('shop.countries')[$request->input('country')].' yet. Please contact us.']);
         }
 
         $isDirectPayment = $request->input('payment_method') === 'direct_payment';
+        $activePickupStoreIds = $isStorePickup
+            ? \App\Models\PickupStore::where('is_active', true)->pluck('id')->all()
+            : [];
 
         $request->validate([
             ...$this->addressRules($request),
+            'order_type' => ['nullable', 'string', Rule::in($enabledOrderTypes)],
+            'pickup_store_id' => ($isStorePickup && $activePickupStoreIds !== [])
+                ? ['required', Rule::in($activePickupStoreIds)]
+                : ['nullable'],
+            'gift_sender_first_name' => [Rule::requiredIf($isGiftOrder), 'nullable', 'string', 'max:100'],
+            'gift_sender_last_name' => [Rule::requiredIf($isGiftOrder), 'nullable', 'string', 'max:100'],
+            'gift_sender_phone' => [Rule::requiredIf($isGiftOrder), 'nullable', 'string', 'max:40'],
+            'gift_sender_email' => [Rule::requiredIf($isGiftOrder), 'nullable', 'email', 'max:150'],
+            'gift_anonymous' => ['nullable', 'boolean'],
+            'gift_message' => ['nullable', 'string', 'max:500'],
             'payment_method' => ['required', Rule::in(PaymentOption::where('is_active', true)->pluck('slug')->all()),
                 // The courier collects cash in Sri Lanka only. Orders abroad are paid by card or direct transfer.
                 Rule::when($request->input('country') !== config('shop.home_country', 'LK'), [Rule::notIn(['cash_on_delivery'])])],
-            'delivery_fee' => $deliveryIds ? ['required', Rule::in($deliveryIds)] : ['nullable'],
+            'delivery_fee' => (! $isStorePickup && $deliveryIds) ? ['required', Rule::in($deliveryIds)] : ['nullable'],
             'direct_payment_bank' => [Rule::requiredIf($isDirectPayment), 'nullable', 'string', 'max:150'],
             'direct_payment_date' => [Rule::requiredIf($isDirectPayment), 'nullable', 'date'],
             'direct_payment_amount' => [Rule::requiredIf($isDirectPayment), 'nullable', 'numeric', 'min:0.01', 'max:99999999.99'],
@@ -849,6 +869,14 @@ class WelcomeController extends Controller
             'direct_payment_slip.required' => 'Please upload your bank transfer slip (JPG, PNG, WebP, or PDF).',
             'direct_payment_slip.mimes' => 'Payment slip must be a JPG, PNG, WebP, or PDF file.',
             'direct_payment_slip.max' => 'Payment slip must be 5 MB or smaller.',
+            'order_type.in' => 'The selected order option is not available right now.',
+            'pickup_store_id.required' => 'Please select a store for pickup.',
+            'pickup_store_id.in' => 'The selected pickup store is no longer available.',
+            'gift_sender_first_name.required' => "Please enter the sender's first name.",
+            'gift_sender_last_name.required' => "Please enter the sender's last name.",
+            'gift_sender_phone.required' => "Please enter the sender's phone number.",
+            'gift_sender_email.required' => "Please enter the sender's email address.",
+            'gift_sender_email.email' => "Please enter a valid sender email address.",
             ...self::ADDRESS_MESSAGES,
         ]);
 
@@ -863,15 +891,27 @@ class WelcomeController extends Controller
                 return redirect()->route('cart')->with('info', 'Your cart has changed. Review it before checking out.');
             }
 
-            // Saved for next time, and the order keeps its own copy of what it was sent to.
-            $customerInfo = CustomerInfo::updateOrCreate(
-                ['user_id' => Auth::id(), 'is_order_copy' => false],
-                $this->addressValues($request)
-            )->copyForOrder();
+            // For personal/pickup orders, save the customer's address for next time and snapshot an order copy.
+            // For gift orders, create an order-only recipient snapshot without overwriting the customer's saved address.
+            if ($isGiftOrder) {
+                $customerInfo = CustomerInfo::create(array_merge(
+                    $this->addressValues($request),
+                    ['user_id' => Auth::id(), 'is_order_copy' => true]
+                ));
+            } else {
+                $customerInfo = CustomerInfo::updateOrCreate(
+                    ['user_id' => Auth::id(), 'is_order_copy' => false],
+                    $this->addressValues($request)
+                )->copyForOrder();
+            }
 
-            $deliveryOption = $deliveryIds ? DeliveryOption::whereKey($request->delivery_fee)->whereIn('id', $deliveryIds)->first() : null;
+            $deliveryOption = (! $isStorePickup && $deliveryIds)
+                ? DeliveryOption::whereKey($request->delivery_fee)->whereIn('id', $deliveryIds)->first()
+                : null;
             // Free over an amount is judged on the order before delivery, in the base currency.
-            $delivery_fee = $deliveryOption ? $deliveryOption->feeFor(round($cartItems->sum(fn ($line) => (float) $line->price * (int) $line->quantity), 2)) : 0;
+            $delivery_fee = $isStorePickup
+                ? 0
+                : ($deliveryOption ? $deliveryOption->feeFor(round($cartItems->sum(fn ($line) => (float) $line->price * (int) $line->quantity), 2)) : 0);
 
 
             // The order is kept in the currency it is paid in, at today's rate. Cash on delivery is
@@ -888,13 +928,30 @@ class WelcomeController extends Controller
                 $slipPath = $request->file('direct_payment_slip')->store('direct_payments', 'local');
             }
 
+            $pickupStore = ($isStorePickup && $request->filled('pickup_store_id'))
+                ? \App\Models\PickupStore::where('is_active', true)->find($request->input('pickup_store_id'))
+                : null;
+
             $order = Order::create([
                 'user_id' => Auth::id(),
                 'customer_info_id' => $customerInfo->id,
                 'sub_total_amount' => $subTotal,
                 'delivery_fee' => $deliveryAmount,
                 'delivery_option_id' => $deliveryOption->id ?? 0,
-                'delivery_option_name' => $deliveryOption->name ?? '',
+                'delivery_option_name' => $isStorePickup
+                    ? ($pickupStore ? 'Store Pickup — ' . $pickupStore->name : 'Store Pickup')
+                    : ($deliveryOption->name ?? ''),
+                'order_type' => $orderType,
+                'pickup_store_id' => $pickupStore?->id,
+                'pickup_store_name' => $pickupStore?->name,
+                'pickup_store_address' => $pickupStore?->address,
+                'pickup_store_map_url' => $pickupStore?->resolvedMapUrl(),
+                'gift_sender_first_name' => $isGiftOrder ? trim((string) $request->input('gift_sender_first_name')) : null,
+                'gift_sender_last_name' => $isGiftOrder ? trim((string) $request->input('gift_sender_last_name')) : null,
+                'gift_sender_phone' => $isGiftOrder ? trim((string) $request->input('gift_sender_phone')) : null,
+                'gift_sender_email' => $isGiftOrder ? trim((string) $request->input('gift_sender_email')) : null,
+                'gift_anonymous' => $isGiftOrder && $request->boolean('gift_anonymous'),
+                'gift_message' => $isGiftOrder ? (trim((string) $request->input('gift_message')) ?: null) : null,
                 'total_amount' => round($subTotal + $deliveryAmount, 2),
                 'currency' => $orderCurrency->code,
                 'exchange_rate' => $orderCurrency->is_base ? 1 : $orderCurrency->base_per_unit,
@@ -1068,15 +1125,30 @@ class WelcomeController extends Controller
         $user = Auth::user();
         $placed = Order::where('user_id', $user->id)->placed();
         $status = array_key_exists($request->query('status'), Order::STATUS_LABELS) ? $request->query('status') : null;
+        $orderSearch = trim((string) $request->query('q', ''));
 
         $orders = (clone $placed)
             ->when($status, fn ($query) => $query->whereIn('order_status', Order::STATUS_VALUES[$status]))
+            ->when($orderSearch !== '', function ($query) use ($orderSearch) {
+                $like = '%' . addcslashes($orderSearch, '%_\\') . '%';
+                $stripped = preg_replace('/^(ORD|INV|RCP)-/i', '', $orderSearch);
+                $strippedLike = '%' . addcslashes((string) $stripped, '%_\\') . '%';
+                $query->where(function ($sub) use ($like, $strippedLike) {
+                    $sub->where('order_number', 'like', $like)
+                        ->orWhere('reference_code', 'like', $like)
+                        ->orWhere('reference_code', 'like', $strippedLike)
+                        ->orWhere('tracking_number', 'like', $like)
+                        ->orWhere('courier_name', 'like', $like)
+                        ->orWhere('pickup_store_name', 'like', $like)
+                        ->orWhereHas('orderItems.product', fn ($p) => $p->where('name', 'like', $like));
+                });
+            })
             ->with(['orderItems.product', 'customerInfo', 'logs'])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(10)
             ->withPath(route('my.orders'))
-            ->appends(array_filter(['status' => $status]));
+            ->appends(array_filter(['status' => $status, 'q' => $orderSearch !== '' ? $orderSearch : null]));
 
         return view('account', [
             'tab' => $tab,
@@ -1084,6 +1156,7 @@ class WelcomeController extends Controller
             'info' => $user->customerInfo,
             'orders' => $orders,
             'status' => $status,
+            'orderSearch' => $orderSearch,
             'orderCount' => (clone $placed)->count(),
             // Orders can be in different currencies: each is counted in the base at its own rate, then shown in the customer's.
             'totalSpent' => money()->fee((clone $placed)->whereNotIn('order_status', Order::STATUS_VALUES['cancelled'])->sum(DB::raw('total_amount * exchange_rate'))),

@@ -55,6 +55,20 @@
         </tr>
     </table>
 
+    @if ($order->isGift())
+        <div style="background-color:{{ $accentSoft }};border:1px solid {{ brand()->rgba($accent, 0.25) }};border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.6;color:#3F3F46;margin-bottom:22px;">
+            <strong style="color:{{ $accent }};">Gift Order Details</strong>@if ($order->gift_anonymous) &middot; <em>Anonymous Sender</em>@endif<br>
+            Sender: {{ $order->giftSenderName() }} ({{ $order->gift_sender_phone }})
+            @if ($order->gift_message)
+                <br>Gift Note: <em>"{{ $order->gift_message }}"</em>
+            @endif
+        </div>
+    @elseif ($order->isStorePickup())
+        <div style="background-color:#FAFAFA;border:1px solid #EBEBED;border-radius:12px;padding:12px 16px;font-size:13px;color:#3F3F46;margin-bottom:22px;">
+            <strong style="color:#17171A;">Order Type:</strong> Store Pickup
+        </div>
+    @endif
+
     {{-- Order Items --}}
     <h2 style="margin:0 0 12px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#71717A;">Order Items</h2>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #EBEBED;border-radius:12px;overflow:hidden;margin-bottom:18px;">

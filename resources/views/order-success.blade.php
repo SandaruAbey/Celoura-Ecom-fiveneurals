@@ -38,17 +38,49 @@
                                 <span class="font-xs text-muted d-block">Status</span>
                                 <strong class="text-brand">{{ $order->statusLabel() }}</strong>
                             </div>
-                            <div class="col-12">
+                            <div class="col-sm-6">
                                 <span class="font-xs text-muted d-block">Email</span>
                                 <strong class="text-heading">{{ auth()->user()->email }}</strong>
                             </div>
+                            <div class="col-sm-6">
+                                <span class="font-xs text-muted d-block">Order Type</span>
+                                <strong class="text-heading">{{ $order->orderTypeLabel() }}</strong>
+                                @if ($order->isGift() && $order->gift_anonymous)
+                                    <span class="badge bg-warning text-dark ms-1">Anonymous</span>
+                                @endif
+                            </div>
+                            @if ($order->isGift())
+                                <div class="col-12 pt-2 border-top">
+                                    <span class="font-xs text-muted d-block">Sender's Information</span>
+                                    <strong class="text-heading">{{ $order->giftSenderName() }}</strong>
+                                    @if ($order->gift_sender_phone)<span class="text-muted"> · {{ $order->gift_sender_phone }}</span>@endif
+                                    @if ($order->gift_sender_email)<span class="text-muted"> · {{ $order->gift_sender_email }}</span>@endif
+                                    @if ($order->gift_message)
+                                        <div class="font-sm text-muted fst-italic mt-1">"{{ $order->gift_message }}"</div>
+                                    @endif
+                                </div>
+                            @endif
+                            @if ($order->isStorePickup() && $order->pickup_store_name)
+                                <div class="col-12 pt-2 border-top">
+                                    <span class="font-xs text-muted d-block">Pickup Store</span>
+                                    <strong class="text-heading">{{ $order->pickup_store_name }}</strong>
+                                    @if ($order->pickup_store_address)
+                                        <div class="font-sm text-muted mt-1">{{ $order->pickup_store_address }}</div>
+                                    @endif
+                                    @if ($order->pickupMapUrl())
+                                        <a href="{{ $order->pickupMapUrl() }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none d-inline-block mt-1" style="color: var(--sf-primary, #F82BA9);">
+                                            <i class="fa-solid fa-location-dot me-1"></i>View Store Location on Map
+                                        </a>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                     </div>
 
                     <div class="row g-4">
                         <div class="col-md-6">
                             <div class="border p-md-4 p-3 border-radius-15 h-100">
-                                <h5 class="mb-15">Delivery Address</h5>
+                                <h5 class="mb-15">{{ $order->isGift() ? 'Recipient Delivery Address' : ($order->isStorePickup() ? 'Pickup Contact' : 'Delivery Address') }}</h5>
                                 @include('layouts.partials.order-address', ['order' => $order])
                             </div>
                         </div>

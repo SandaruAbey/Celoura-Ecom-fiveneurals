@@ -6,19 +6,25 @@
     // Each order shows in the currency it was paid in.
     $money = fn ($value) => $order->money($value);
     $status = $order->statusKey();
-    $statusLabel = $status === 'pending' ? 'To ship' : $order->statusLabel();
+    $isPickup = $order->isStorePickup();
+    $statusLabel = $status === 'pending' ? ($isPickup ? 'To prepare' : 'To ship') : $order->statusLabel();
     $badge = ['pending' => 'bg-warning', 'shipped' => 'bg-info', 'delivered' => 'bg-success', 'cancelled' => 'bg-secondary'][$status];
     $canUpdate = auth()->user()->can('update_order_management');
     $canDelete = auth()->user()->can('delete_order_management') && ! $order->isPlaced();
     $placed = $order->isPlaced();
     // The next step for an order on its way, as one clear button.
-    $next = $placed ? ['pending' => ['shipped', 'Mark as shipped', 'bx-package'], 'shipped' => ['delivered', 'Mark as delivered', 'bx-check-circle']][$status] ?? null : null;
+    $next = $placed
+        ? ($isPickup
+            ? ['pending' => ['shipped', 'Mark as ready for pickup', 'bx-store'], 'shipped' => ['delivered', 'Mark as picked up', 'bx-check-circle']][$status] ?? null
+            : ['pending' => ['shipped', 'Mark as shipped', 'bx-package'], 'shipped' => ['delivered', 'Mark as delivered', 'bx-check-circle']][$status] ?? null)
+        : null;
     $info = $order->customerInfo;
     $email = $order->customerEmail();
+    $orderStatusLabels = $order->statusLabels();
     $history = collect([['label' => 'Order placed', 'by' => null, 'at' => $order->created_at]])
         ->when($order->payment_completed_at, fn ($items) => $items->push(['label' => 'Payment received', 'by' => null, 'at' => $order->payment_completed_at]))
         ->merge($order->logs->map(fn ($log) => [
-            'label' => 'Marked as '.(\App\Models\Order::STATUS_LABELS[collect(\App\Models\Order::STATUS_VALUES)->search(fn ($values) => in_array(strtolower((string) $log->status), $values, true)) ?: 'pending'] ?? $log->status),
+            'label' => 'Marked as '.($orderStatusLabels[collect(\App\Models\Order::STATUS_VALUES)->search(fn ($values) => in_array(strtolower((string) $log->status), $values, true)) ?: 'pending'] ?? $log->status),
             'by' => $log->user?->name,
             'at' => $log->created_at,
         ]))
@@ -29,64 +35,385 @@
 <x-app-layout>
 
     <div class="adm-page adm-order-page">
-        {{-- Print-only Invoice Brand Header (Uses Email Template Branding Colors) --}}
+        {{-- Print-only Professional Order Details Document (Matches Branded Invoice Style) --}}
         @php
             $invHeaderBg = brand()->emailHeaderBg();
             $invHeaderText = brand()->emailHeaderText();
             $invAccent = brand()->emailAccentColor();
+            $printLogoSrc = brand()->storefrontLogoUrl() ?: brand()->logoUrl();
         @endphp
         <style>
+            .adm-screen-only {
+                display: grid;
+                gap: 20px;
+            }
+            .adm-order-meta-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 20px;
+            }
+            .adm-order-meta-col + .adm-order-meta-col {
+                border-left: 1px solid #EBEBED;
+                padding-left: 20px;
+            }
+            .adm-gift-inline-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 10px 16px;
+            }
+            @media (max-width: 767.98px) {
+                .adm-order-meta-grid,
+                .adm-gift-inline-grid {
+                    grid-template-columns: 1fr;
+                    gap: 14px;
+                }
+                .adm-order-meta-col + .adm-order-meta-col {
+                    border-left: 0;
+                    border-top: 1px solid #EBEBED;
+                    padding-left: 0;
+                    padding-top: 14px;
+                }
+            }
+            .adm-print-sheet {
+                display: none;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 12mm 12mm 18mm 12mm;
+                @bottom-left {
+                    content: "© {{ now()->year }} {{ addslashes(brand()->siteName()) }} · Powered by {{ addslashes(brand()->productName()) }} · Developed by {{ addslashes(brand()->developerName()) }}";
+                    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                    font-size: 8pt;
+                    color: #71717A;
+                    border-top: 1px solid #D4D4D8;
+                    padding-top: 6px;
+                    vertical-align: top;
+                }
+                @bottom-right {
+                    content: "Page " counter(page) " of " counter(pages);
+                    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                    font-size: 8.5pt;
+                    font-weight: 600;
+                    color: #17171A;
+                    border-top: 1px solid #D4D4D8;
+                    padding-top: 6px;
+                    vertical-align: top;
+                }
+            }
             @media print {
-                .adm-print-header {
-                    background: {{ $invHeaderBg }} !important;
-                    color: {{ $invHeaderText }} !important;
-                    border-top: 0 !important;
-                    border-radius: 12px !important;
-                    padding: 18px 22px !important;
+                .adm-screen-only,
+                .adm-print-header,
+                .adm-print-footer {
+                    display: none !important;
+                }
+                .adm-print-sheet {
+                    display: block !important;
+                    width: 100% !important;
+                    color: #160E4B;
+                    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
                     -webkit-print-color-adjust: exact !important;
                     print-color-adjust: exact !important;
                 }
-                .adm-print-site-name,
-                .adm-print-contact,
-                .adm-print-doc-meta {
+                .adm-ps-head {
+                    background: {{ $invHeaderBg }} !important;
                     color: {{ $invHeaderText }} !important;
+                    border: 1px solid #F6D8EC;
+                    border-bottom: 2px solid {{ $invAccent }} !important;
+                    border-radius: 14px;
+                    padding: 20px 24px;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 16px;
+                    margin-bottom: 18px;
                 }
-                .adm-print-doc-label {
+                .adm-ps-brand {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                }
+                .adm-ps-brand img {
+                    height: 46px;
+                    width: auto;
+                    object-fit: contain;
+                }
+                .adm-ps-site {
+                    font-size: 18px;
+                    font-weight: 700;
+                    color: {{ $invHeaderText }} !important;
+                    line-height: 1.2;
+                }
+                .adm-ps-sub {
+                    font-size: 11px;
+                    color: {{ $invHeaderText }} !important;
+                    opacity: 0.85;
+                    margin-top: 2px;
+                }
+                .adm-ps-badge {
                     background: {{ $invAccent }} !important;
                     color: #FFFFFF !important;
-                    padding: 4px 12px !important;
-                    border-radius: 999px !important;
-                    display: inline-block !important;
+                    padding: 5px 14px;
+                    border-radius: 999px;
+                    font-size: 11px;
+                    font-weight: 700;
+                    letter-spacing: 0.06em;
+                    text-transform: uppercase;
+                    display: inline-block;
                 }
-                .adm-order-sum .is-total dd,
-                .adm-order-item-num {
+                .adm-ps-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 14px;
+                    margin-bottom: 16px;
+                    break-inside: avoid;
+                }
+                .adm-ps-box {
+                    background: #FAFAFC !important;
+                    border: 1px solid #E4E4E7;
+                    border-radius: 10px;
+                    padding: 13px 15px;
+                    font-size: 12.5px;
+                    line-height: 1.55;
+                    break-inside: avoid;
+                }
+                .adm-ps-box h4 {
+                    margin: 0 0 7px;
+                    font-size: 10.5px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.06em;
+                    color: #71717A;
+                }
+                .adm-ps-box-gift {
+                    background: #FFF7FB !important;
+                    border-color: #F6D8EC !important;
+                    margin-bottom: 16px;
+                }
+                .adm-ps-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-bottom: 16px;
+                }
+                .adm-ps-table thead {
+                    display: table-header-group;
+                }
+                .adm-ps-table th {
+                    background: #FEEDF7 !important;
+                    color: #160E4B !important;
+                    text-align: left;
+                    font-size: 11px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
+                    padding: 10px 12px;
+                }
+                .adm-ps-table td {
+                    padding: 10px 12px;
+                    border-bottom: 1px solid #ECECF0;
+                    font-size: 12.5px;
+                    vertical-align: top;
+                }
+                .adm-ps-table tr {
+                    break-inside: avoid;
+                }
+                .adm-ps-totals {
+                    margin-left: auto;
+                    max-width: 280px;
+                    font-size: 13px;
+                    break-inside: avoid;
+                    margin-bottom: 18px;
+                }
+                .adm-ps-totals > div {
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 5px 0;
+                }
+                .adm-ps-totals .is-grand {
+                    border-top: 2px solid #F6D8EC;
+                    margin-top: 6px;
+                    padding-top: 9px;
+                    font-size: 15px;
+                    font-weight: 700;
                     color: {{ $invAccent }} !important;
                 }
-                .adm-print-footer {
-                    border-top: 2px solid {{ $invAccent }} !important;
+                .adm-ps-history {
+                    margin: 0;
+                    padding: 0;
+                    list-style: none;
+                    font-size: 12px;
+                }
+                .adm-ps-history li {
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 12px;
+                    padding: 4px 0;
+                    border-bottom: 1px dashed #E4E4E7;
+                }
+                .adm-ps-history li:last-child {
+                    border-bottom: 0;
                 }
             }
         </style>
-        <div class="adm-print-header">
-            <div class="adm-print-brand">
-                @if (brand()->logoUrl())
-                    <img src="{{ brand()->logoUrl() }}" alt="{{ brand()->siteName() }}" class="adm-print-logo">
-                @endif
-                <div>
-                    <div class="adm-print-site-name">{{ brand()->siteName() }}</div>
-                    @if ($config && ($config->support_email || $config->support_phone))
-                        <div class="adm-print-contact">
-                            {{ collect([$config->support_email, $config->support_phone])->filter()->implode(' · ') }}
+
+        {{-- Dedicated Print-Only Professional Order Details Sheet --}}
+        <div class="adm-print-sheet" aria-hidden="true">
+            <div class="adm-ps-head">
+                <div class="adm-ps-brand">
+                    @if ($printLogoSrc)
+                        <img src="{{ $printLogoSrc }}" alt="{{ brand()->siteName() }}">
+                    @endif
+                    <div>
+                        <div class="adm-ps-site">{{ brand()->siteName() }}</div>
+                        <div class="adm-ps-sub">
+                            @if ($config && ($config->support_email || $config->support_phone))
+                                {{ collect([$config->support_email, $config->support_phone])->filter()->implode(' · ') }}
+                            @else
+                                Order {{ $order->orderNumber() }} &bull; {{ $order->invoiceNumber() }}
+                            @endif
                         </div>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <span class="adm-ps-badge">ORDER DETAILS</span>
+                    <div class="adm-ps-sub" style="margin-top: 5px;">{{ $order->orderNumber() }} &bull; {{ $order->created_at->format('j M Y') }}</div>
+                </div>
+            </div>
+
+            <div class="adm-ps-grid">
+                <div class="adm-ps-box">
+                    <h4>{{ $order->isGift() ? 'Recipient Delivery Info' : ($isPickup ? 'Pickup Contact' : 'Customer & Shipping Address') }}</h4>
+                    <strong>{{ $order->customerName() }}</strong><br>
+                    @if ($info)
+                        {{ $info->address }}<br>
+                        {{ collect([$info->city, $info->state, $info->zip])->filter()->implode(', ') }}<br>
+                        {{ $info->countryName() }}<br>
+                        @if ($info->phone)Phone: {{ $info->phone }}<br>@endif
+                    @endif
+                    @if ($email)Email: {{ $email }}@endif
+                </div>
+                <div class="adm-ps-box">
+                    <h4>Order &amp; Payment Summary</h4>
+                    <div><strong>Order #:</strong> {{ $order->orderNumber() }}</div>
+                    <div><strong>Invoice #:</strong> {{ $order->invoiceNumber() }}</div>
+                    <div><strong>Order Type:</strong> {{ $order->orderTypeLabel() }}</div>
+                    <div><strong>Placed On:</strong> {{ $order->created_at->format('j M Y, g:i A') }}</div>
+                    <div><strong>Order Status:</strong> {{ $order->statusLabel() }}</div>
+                    <div><strong>Payment Method:</strong> {{ $order->isDirectPayment() ? 'Direct Bank Transfer' : ($order->paymentLabel() ?: 'Not recorded') }}</div>
+                    <div><strong>Payment Status:</strong>
+                        <span style="font-weight: 700; color: {{ $order->isPaid() ? '#15803D' : '#D97706' }};">
+                            {{ $order->isPaid() ? 'Paid' : ($order->isCashOnDelivery() ? 'Collect on delivery' : 'Pending') }}
+                        </span>
+                    </div>
+                    @if ($order->payment_completed_at)
+                        <div><strong>Paid On:</strong> {{ $order->payment_completed_at->format('j M Y, g:i A') }}</div>
+                    @endif
+                    @if ($order->direct_payment_reference || $order->payhere_payment_id || $order->payment_id)
+                        <div><strong>Reference:</strong> {{ $order->direct_payment_reference ?: ($order->payhere_payment_id ?: $order->payment_id) }}</div>
                     @endif
                 </div>
             </div>
-            <div class="adm-print-doc">
-                <div class="adm-print-doc-label">INVOICE</div>
-                <div class="adm-print-doc-meta">{{ $order->invoiceNumber() }} &bull; Order {{ $order->orderNumber() }} · {{ $order->created_at->format('j M Y') }}</div>
+
+            @if ($order->isGift())
+                <div class="adm-ps-box adm-ps-box-gift">
+                    <h4 style="color: {{ $invAccent }};">Gift &amp; Sender Details @if ($order->gift_anonymous) &bull; Anonymous Sender @endif</h4>
+                    <div>
+                        <strong>Sender:</strong> {{ $order->giftSenderName() ?: 'N/A' }}
+                        @if ($order->gift_sender_phone) &middot; {{ $order->gift_sender_phone }}@endif
+                        @if ($order->gift_sender_email) &middot; {{ $order->gift_sender_email }}@endif
+                    </div>
+                    @if ($order->gift_message)
+                        <div style="margin-top: 4px;"><strong>Gift Message:</strong> "{{ $order->gift_message }}"</div>
+                    @endif
+                    @if ($order->gift_anonymous)
+                        <div style="margin-top: 4px; color: #9A3412; font-weight: 600;">Note: Sender requested anonymity — do not reveal sender details to recipient.</div>
+                    @endif
+                </div>
+            @endif
+
+            @if ($isPickup && $order->pickup_store_name)
+                <div class="adm-ps-box" style="margin-bottom: 16px;">
+                    <h4>Pickup Store Location</h4>
+                    <strong>{{ $order->pickup_store_name }}</strong>
+                    @if ($order->pickup_store_address) — {{ $order->pickup_store_address }}@endif
+                </div>
+            @elseif ($order->hasTracking())
+                <div class="adm-ps-box" style="margin-bottom: 16px;">
+                    <h4>Courier &amp; Tracking</h4>
+                    @if ($order->courier_name)<div><strong>Courier:</strong> {{ $order->courier_name }}</div>@endif
+                    @if ($order->tracking_number)<div><strong>Tracking #:</strong> {{ $order->tracking_number }}</div>@endif
+                    @if ($order->courier_notes)<div><strong>Notes:</strong> {{ $order->courier_notes }}</div>@endif
+                </div>
+            @endif
+
+            <table class="adm-ps-table">
+                <thead>
+                    <tr>
+                        <th style="width: 36px;">#</th>
+                        <th>Item</th>
+                        <th style="text-align: right;">Unit Price</th>
+                        <th style="text-align: center; width: 64px;">Qty</th>
+                        <th style="text-align: right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($order->orderItems as $item)
+                        @php
+                            $options = collect(json_decode($item->variation ?: '[]', true) ?: [])->pluck('name')->filter()->implode(' · ');
+                        @endphp
+                        <tr>
+                            <td style="color: {{ $invAccent }}; font-weight: 700;">{{ $loop->iteration }}</td>
+                            <td>
+                                <div style="font-weight: 600; color: #160E4B;">{{ $item->product?->name ?? 'Product no longer in store' }}</div>
+                                @if ($options !== '')
+                                    <div style="font-size: 11px; color: #71717A; margin-top: 2px;">{{ $options }}</div>
+                                @endif
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">{{ $money($item->price) }}</td>
+                            <td style="text-align: center;">{{ $item->quantity }}</td>
+                            <td style="text-align: right; font-weight: 600; white-space: nowrap;">{{ $money($item->total) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+
+            <div class="adm-ps-totals">
+                <div><span>Subtotal</span><span>{{ $money($order->sub_total_amount) }}</span></div>
+                <div>
+                    <span>Delivery @if ($order->delivery_option_name)({{ $order->delivery_option_name }})@endif</span>
+                    <span>{{ (float) $order->delivery_fee > 0 ? $money($order->delivery_fee) : 'Free' }}</span>
+                </div>
+                <div class="is-grand"><span>Total</span><span>{{ $money($order->total_amount) }}</span></div>
+                @unless ($order->currencyModel()->is_base)
+                    <div style="font-size: 11.5px; color: #71717A;">
+                        <span>In {{ \App\Models\Currency::base()->code }}</span>
+                        <span>{{ \App\Models\Currency::base()->format($order->inBase($order->total_amount)) }}</span>
+                    </div>
+                @endunless
             </div>
+
+            @if ($order->payment_remarks)
+                <div class="adm-ps-box" style="margin-bottom: 14px;">
+                    <h4>Payment Remarks</h4>
+                    <div>{{ $order->payment_remarks }}</div>
+                </div>
+            @endif
+
+            @if ($history->isNotEmpty())
+                <div class="adm-ps-box">
+                    <h4>Order History</h4>
+                    <ul class="adm-ps-history">
+                        @foreach ($history as $event)
+                            <li>
+                                <span><strong>{{ $event['label'] }}</strong>@if ($event['by']) · by {{ $event['by'] }}@endif</span>
+                                <span style="color: #71717A; white-space: nowrap;">{{ $event['at']?->format('j M Y, g:i A') }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         </div>
 
+        <div class="adm-screen-only">
         <header class="adm-page-head">
             <div>
                 <a class="adm-back adm-no-print" href="{{ route('orders') }}"><i class="bx bx-chevron-left" aria-hidden="true"></i>Orders</a>
@@ -95,6 +422,11 @@
                     <div class="text-muted">Invoice {{ $order->invoiceNumber() }}</div>
                     <span class="badge {{ $badge }}">{{ $statusLabel }}</span>
                     <span class="badge {{ $order->isPaid() ? 'bg-success' : 'bg-warning' }}">{{ $order->isPaid() ? 'Paid' : 'Not paid' }}</span>
+                    @if ($order->isGift())
+                        <span class="badge" style="background: #F82BA9; color: #FFFFFF;"><i class="bx bx-gift me-1" aria-hidden="true"></i>Gift Order</span>
+                    @elseif ($order->isStorePickup())
+                        <span class="badge bg-info"><i class="bx bx-store me-1" aria-hidden="true"></i>Store Pickup</span>
+                    @endif
                 </div>
                 <p class="adm-page-sub">Placed {{ $order->created_at->format('j M Y \a\t g:i A') }}@unless ($placed) · card payment not finished @endunless</p>
             </div>
@@ -140,7 +472,95 @@
 
         <div class="adm-form-grid">
             <div class="adm-form-main">
-                <section class="card adm-panel" aria-labelledby="orderItemsTitle">
+                <section class="card adm-panel" aria-labelledby="orderCustomerTitle">
+                    <div class="adm-order-meta-grid">
+                        <div class="adm-order-meta-col">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <h2 class="adm-panel-title mb-0" id="orderCustomerTitle" style="font-size: 14px;">Customer</h2>
+                                @if ($order->user?->hasRole('user'))
+                                    @can('view_customer_management')
+                                        <a class="small fw-medium adm-no-print" href="{{ route('customers.show', $order->user_id) }}" style="color: #52525B; font-size: 12px;">View profile →</a>
+                                    @endcan
+                                @endif
+                            </div>
+                            <div class="fw-semibold text-dark" style="font-size: 14px;">{{ $order->customerName() }}</div>
+                            @if ($customerOrders > 0)
+                                <div class="text-muted mb-2" style="font-size: 12px;">{{ $customerOrders }} {{ Str::plural('order', $customerOrders) }} placed</div>
+                            @endif
+                            <ul class="adm-order-contact mb-0" style="font-size: 13px;">
+                                @if ($email)
+                                    <li><i class="bx bx-envelope" aria-hidden="true"></i><a href="mailto:{{ $email }}">{{ $email }}</a></li>
+                                @endif
+                                @if ($info?->phone)
+                                    <li><i class="bx bx-phone" aria-hidden="true"></i><a href="tel:{{ preg_replace('/[^0-9+]/', '', $info->phone) }}">{{ $info->phone }}</a></li>
+                                @endif
+                            </ul>
+                        </div>
+
+                        <div class="adm-order-meta-col">
+                            <h2 class="adm-panel-title mb-2" id="orderAddressTitle" style="font-size: 14px;">{{ $order->isGift() ? 'Recipient delivery address' : ($order->isStorePickup() ? 'Pickup contact' : 'Shipping address') }}</h2>
+                            @if ($info)
+                                <address class="adm-order-address mb-0" style="font-size: 13px; line-height: 1.55;">
+                                    <span class="fw-semibold text-dark">{{ $order->customerName() }}</span><br>
+                                    {{ $info->address }}<br>
+                                    {{ collect([$info->city, $info->state, $info->zip])->filter()->implode(' ') }}<br>
+                                    {{ $info->countryName() }}
+                                </address>
+                            @else
+                                <p class="adm-panel-note mb-0">No address was saved with this order.</p>
+                            @endif
+                        </div>
+                    </div>
+
+                    @if ($order->isGift())
+                        <div class="mt-3 pt-3" style="border-top: 1px solid #EBEBED;">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                <h2 class="adm-panel-title mb-0 d-flex align-items-center gap-1" id="orderGiftTitle" style="font-size: 13.5px;">
+                                    <i class="bx bx-gift" style="color: #FF7424; font-size: 16px;" aria-hidden="true"></i>
+                                    <span>Gift &amp; Sender Details</span>
+                                </h2>
+                                @if ($order->gift_anonymous)
+                                    <span class="badge bg-warning" style="font-size: 11px;">Anonymous Sender</span>
+                                @endif
+                            </div>
+
+                            @if ($order->gift_anonymous)
+                                <div class="p-2 px-3 small mb-2" style="background: #FAFAFA; border: 1px solid #E4E4E7; border-left: 3px solid #FF7424; border-radius: 8px; color: #17171A; font-size: 12.5px;">
+                                    <i class="bx bx-hide me-1" style="color: #FF7424;" aria-hidden="true"></i>Sender requested to remain <strong>anonymous</strong> — do not reveal sender details to the recipient.
+                                </div>
+                            @endif
+
+                            <div class="adm-gift-inline-grid" style="font-size: 13px;">
+                                @if ($order->giftSenderName() !== '')
+                                    <div>
+                                        <div class="text-muted" style="font-size: 11.5px;">Sender Name</div>
+                                        <div class="fw-medium text-dark">{{ $order->giftSenderName() }}</div>
+                                    </div>
+                                @endif
+                                @if ($order->gift_sender_phone)
+                                    <div>
+                                        <div class="text-muted" style="font-size: 11.5px;">Sender Phone</div>
+                                        <div><a href="tel:{{ preg_replace('/[^0-9+]/', '', $order->gift_sender_phone) }}" class="text-dark">{{ $order->gift_sender_phone }}</a></div>
+                                    </div>
+                                @endif
+                                @if ($order->gift_sender_email)
+                                    <div>
+                                        <div class="text-muted" style="font-size: 11.5px;">Sender Email</div>
+                                        <div class="text-break"><a href="mailto:{{ $order->gift_sender_email }}" class="text-dark">{{ $order->gift_sender_email }}</a></div>
+                                    </div>
+                                @endif
+                            </div>
+
+                            @if ($order->gift_message)
+                                <div class="mt-2 p-2 px-3 small fst-italic" style="background: #FAFAFA; border: 1px solid #EBEBED; border-radius: 8px; color: #17171A; font-size: 12.5px;">
+                                    <span class="fst-normal text-muted me-1">Gift Note:</span>"{{ $order->gift_message }}"
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+                </section>
+
+                <section class="card adm-panel adm-order-items-card" aria-labelledby="orderItemsTitle">
                     <h2 class="adm-panel-title mb-3" id="orderItemsTitle">
                         {{ $order->orderItems->sum('quantity') }} {{ Str::plural('item', $order->orderItems->sum('quantity')) }}
                     </h2>
@@ -186,16 +606,10 @@
 
                 <section class="card adm-panel" aria-labelledby="orderPaymentTitle">
                     <div class="adm-panel-head mb-3">
-                        <h2 class="adm-panel-title" id="orderPaymentTitle">Payment</h2>
-                        @if ($canUpdate && $placed && ! $order->isDirectPayment())
-                            <form class="adm-no-print" method="POST" action="{{ route('orders.payment', $order->order_uuid) }}">
-                                @csrf
-                                <input type="hidden" name="payment_status" value="{{ $order->isPaid() ? 'pending' : 'paid' }}">
-                                <button class="btn btn-sm {{ $order->isPaid() ? 'btn-danger' : 'btn-primary' }}" type="submit">
-                                    {{ $order->isPaid() ? 'Mark as not paid' : 'Mark as paid' }}
-                                </button>
-                            </form>
-                        @endif
+                        <h2 class="adm-panel-title" id="orderPaymentTitle">Payment Details</h2>
+                        <span class="badge {{ $order->isPaid() ? 'bg-success' : 'bg-warning' }}">
+                            {{ $order->isPaid() ? 'Paid' : ($order->isDirectPayment() ? 'Awaiting verification' : ($order->isCashOnDelivery() ? 'Collect on delivery' : 'Not paid')) }}
+                        </span>
                     </div>
                     <dl class="adm-order-facts">
                         <div><dt>Method</dt><dd>{{ $order->isDirectPayment() ? 'Direct Bank Transfer' : ($order->paymentLabel() ?: 'Not recorded') }}</dd></div>
@@ -265,35 +679,11 @@
                         </div>
                     @endif
 
-                    @if ($order->isDirectPayment() && $canUpdate && $placed)
-                        <form class="adm-no-print mt-3 pt-3 border-top" method="POST" action="{{ route('orders.payment', $order->order_uuid) }}">
-                            @csrf
-                            <div class="mb-3">
-                                <label class="form-label" for="paymentRemarksField">Admin Remarks</label>
-                                <textarea class="form-control @error('payment_remarks') is-invalid @enderror" id="paymentRemarksField" name="payment_remarks"
-                                    rows="2" maxlength="1000" placeholder="Add verification note, bank statement match, or remarks...">{{ old('payment_remarks', $order->payment_remarks) }}</textarea>
-                                @error('payment_remarks')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="d-flex flex-wrap gap-2 justify-content-end">
-                                @if ($order->isPaid())
-                                    <button class="btn btn-sm btn-danger" type="submit" name="payment_status" value="pending">
-                                        Mark as not paid
-                                    </button>
-                                    <button class="btn btn-sm btn-primary" type="submit" name="payment_status" value="paid">
-                                        <i class="bx bx-save me-1" aria-hidden="true"></i>Update remarks
-                                    </button>
-                                @else
-                                    <button class="btn btn-sm btn-secondary" type="submit" name="payment_status" value="pending">
-                                        Save remarks
-                                    </button>
-                                    <button class="btn btn-sm btn-primary" type="submit" name="payment_status" value="paid">
-                                        <i class="bx bx-check-circle me-1" aria-hidden="true"></i>Confirm payment
-                                    </button>
-                                @endif
-                            </div>
-                        </form>
+                    @if ($canUpdate && $placed && ! $order->isPaid() && $order->requiresPaymentBeforeFulfillment())
+                        <div class="p-3 mt-3 mb-0 adm-no-print d-flex align-items-center justify-content-between gap-2" style="background: #FAFAFA; border: 1px solid #E4E4E7; border-left: 3px solid #FF7424; border-radius: 10px; font-size: 13px; color: #17171A;">
+                            <span><i class="bx bx-shield-quarter me-1" style="color: #FF7424;" aria-hidden="true"></i>Verify payment in <strong>Order &amp; Payment Status</strong> before shipping.</span>
+                            <a href="#orderStatusPanel" class="fw-semibold text-dark text-nowrap" onclick="document.getElementById('orderPaymentField')?.focus();">Go to status →</a>
+                        </div>
                     @endif
                 </section>
 
@@ -316,133 +706,207 @@
             </div>
 
             <div class="adm-form-side">
-                <section class="card adm-panel" aria-labelledby="orderCustomerTitle">
-                    <h2 class="adm-panel-title mb-3" id="orderCustomerTitle">Customer</h2>
-                    <p class="adm-order-name mb-1">{{ $order->customerName() }}</p>
-                    @if ($customerOrders > 0)
-                        <p class="adm-product-meta mb-3">{{ $customerOrders }} {{ Str::plural('order', $customerOrders) }} placed</p>
-                    @endif
-                    <ul class="adm-order-contact">
-                        @if ($email)
-                            <li><i class="bx bx-envelope" aria-hidden="true"></i><a href="mailto:{{ $email }}">{{ $email }}</a></li>
-                        @endif
-                        @if ($info?->phone)
-                            <li><i class="bx bx-phone" aria-hidden="true"></i><a href="tel:{{ preg_replace('/[^0-9+]/', '', $info->phone) }}">{{ $info->phone }}</a></li>
-                        @endif
-                    </ul>
-                    @if ($order->user?->hasRole('user'))
-                        @can('view_customer_management')
-                            <a class="adm-panel-link adm-no-print" href="{{ route('customers.show', $order->user_id) }}">View customer</a>
-                        @endcan
-                    @endif
-                </section>
+                @if ($canUpdate && $placed)
+                    @php
+                        $isCod = $order->isCashOnDelivery();
+                        $requiresPrepay = $order->requiresPaymentBeforeFulfillment();
+                        $selectedPaymentStatus = old('payment_status', $order->isPaid() ? 'paid' : 'pending');
+                        $selectedOrderStatus = old('order_status', $status);
+                    @endphp
+                    <section class="card adm-panel adm-no-print" id="orderStatusPanel" aria-labelledby="orderStatusTitle">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                            <h2 class="adm-panel-title mb-0" id="orderStatusTitle">Order &amp; Payment Status</h2>
+                            <span class="badge {{ $order->isPaid() ? 'bg-success' : 'bg-warning' }}" style="font-size: 11px;">
+                                {{ $order->isPaid() ? 'Paid' : 'Not paid' }}
+                            </span>
+                        </div>
+                        <p class="adm-panel-note mt-0 mb-3">
+                            Manage payment verification and order status together.
+                            @if ($requiresPrepay)
+                                Verify payment before marking as {{ $isPickup ? 'Ready for Pickup or Picked Up' : 'Shipped or Delivered' }}.
+                            @else
+                                Cash on Delivery: confirm payment status when marking as {{ $isPickup ? 'Picked Up' : 'Delivered' }}.
+                            @endif
+                        </p>
 
-                <section class="card adm-panel" aria-labelledby="orderAddressTitle">
-                    <h2 class="adm-panel-title mb-3" id="orderAddressTitle">Shipping address</h2>
-                    @if ($info)
-                        <address class="adm-order-address mb-0">
-                            {{ $order->customerName() }}<br>
-                            {{ $info->address }}<br>
-                            {{ collect([$info->city, $info->state, $info->zip])->filter()->implode(' ') }}<br>
-                            {{ $info->countryName() }}
-                        </address>
-                    @else
-                        <p class="adm-panel-note mb-0">No address was saved with this order.</p>
-                    @endif
-                </section>
+                        @error('payment_status')
+                            <div class="alert alert-danger py-2 px-3 small mb-3" role="alert">
+                                <i class="bx bx-error-circle me-1" aria-hidden="true"></i>{{ $message }}
+                            </div>
+                        @enderror
 
-                {{-- Optional Courier & Tracking Section --}}
-                <section class="card adm-panel" aria-labelledby="orderTrackingTitle">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h2 class="adm-panel-title mb-0" id="orderTrackingTitle">Courier &amp; Tracking</h2>
-                        @can('view_courier_management')
-                            <a href="{{ route('couriers.index') }}" class="small adm-no-print">Manage couriers</a>
-                        @endcan
-                    </div>
-                    <p class="adm-panel-note mt-0 mb-3 adm-no-print">Optional. Shown to the customer on their order profile &amp; status emails when filled.</p>
-
-                    @if ($canUpdate && $placed)
-                        <form method="POST" action="{{ route('orders.tracking', $order->order_uuid) }}" class="adm-no-print js-courier-form">
+                        <form method="POST" action="{{ route('orders.status', $order->order_uuid) }}" id="unifiedStatusForm" class="js-courier-form"
+                              data-ad-unsaved="{{ $errors->any() ? 'dirty' : '' }}"
+                              data-ad-save-label="Save changes"
+                              data-is-cod="{{ $isCod ? '1' : '0' }}"
+                              data-is-pickup="{{ $isPickup ? '1' : '0' }}">
                             @csrf
-                            <div class="mb-2">
-                                <label class="form-label small mb-1">Select Configured Courier</label>
-                                <select name="courier_id" class="form-select form-select-sm js-courier-select">
-                                    <option value="">— Custom / None —</option>
-                                    @foreach ($couriers as $c)
-                                        <option value="{{ $c->id }}"
-                                            data-name="{{ $c->name }}"
-                                            data-url="{{ $c->tracking_url }}"
-                                            data-notes="{{ trim($c->notes . ($c->phone ? ' · Tel: ' . $c->phone : '')) }}"
-                                            @selected((int) $order->courier_id === (int) $c->id)>
-                                            {{ $c->name }}
-                                        </option>
-                                    @endforeach
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold mb-1" for="orderPaymentField">
+                                    Payment status
+                                    <span class="text-muted fw-normal">({{ $order->isDirectPayment() ? 'Bank Transfer' : ($order->paymentLabel() ?: 'Payment') }})</span>
+                                </label>
+                                <select class="form-select @error('payment_status') is-invalid @enderror" id="orderPaymentField" name="payment_status">
+                                    <option value="pending" @selected($selectedPaymentStatus === 'pending')>
+                                        {{ $order->isDirectPayment() ? 'Not paid — Awaiting verification' : ($isCod ? 'Not paid — Collect on delivery' : 'Not paid') }}
+                                    </option>
+                                    <option value="paid" @selected($selectedPaymentStatus === 'paid')>
+                                        {{ $order->isDirectPayment() ? 'Paid — Verified' : ($isCod ? 'Paid — Cash collected' : 'Paid') }}
+                                    </option>
                                 </select>
                             </div>
-                            <div class="mb-2">
-                                <label class="form-label small mb-1">Courier Name</label>
-                                <input type="text" name="courier_name" class="form-control form-control-sm js-courier-name" value="{{ old('courier_name', $order->courier_name) }}" maxlength="120" placeholder="e.g., Domex Courier">
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label small mb-1">Tracking Number</label>
-                                <input type="text" name="tracking_number" class="form-control form-control-sm" value="{{ old('tracking_number', $order->tracking_number) }}" maxlength="120" placeholder="Waybill / Tracking #">
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label small mb-1">Courier Tracking Page URL</label>
-                                <input type="url" name="courier_tracking_url" class="form-control form-control-sm js-courier-url" value="{{ old('courier_tracking_url', $order->courier_tracking_url) }}" maxlength="255" placeholder="https://...">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label small mb-1">Relevant Details / Notes</label>
-                                <textarea name="courier_notes" class="form-control form-control-sm js-courier-notes" rows="2" maxlength="500" placeholder="Delivery notes or courier phone">{{ old('courier_notes', $order->courier_notes) }}</textarea>
-                            </div>
-                            <button type="submit" class="btn btn-secondary w-100">Save Courier Details</button>
-                        </form>
-                    @elseif ($order->hasTracking())
-                        <dl class="adm-order-facts mb-0">
-                            @if ($order->courier_name)<div><dt>Courier</dt><dd>{{ $order->courier_name }}</dd></div>@endif
-                            @if ($order->tracking_number)<div><dt>Tracking #</dt><dd>{{ $order->tracking_number }}</dd></div>@endif
-                            @if ($order->courier_tracking_url)<div><dt>Track URL</dt><dd><a href="{{ $order->courier_tracking_url }}" target="_blank" rel="noopener">Open tracking</a></dd></div>@endif
-                            @if ($order->courier_notes)<div><dt>Details</dt><dd>{{ $order->courier_notes }}</dd></div>@endif
-                        </dl>
-                    @else
-                        <p class="adm-panel-note mb-0">No courier tracking details recorded.</p>
-                    @endif
-                </section>
 
-                @if ($canUpdate && $placed)
-                    <section class="card adm-panel adm-no-print" aria-labelledby="orderStatusTitle">
-                        <h2 class="adm-panel-title mb-1" id="orderStatusTitle">Change status</h2>
-                        <p class="adm-panel-note mt-0 mb-3">To correct a mistake. Cancelling puts the items back in stock.</p>
-                        <form method="POST" action="{{ route('orders.status', $order->order_uuid) }}">
-                            @csrf
-                            <label class="visually-hidden" for="orderStatusField">Status</label>
-                            <select class="form-select mb-3 @error('order_status') is-invalid @enderror" id="orderStatusField" name="order_status">
-                                @foreach ($statuses as $key => $label)
-                                    <option value="{{ $key }}" @selected($status === $key)>{{ $key === 'pending' ? 'To ship (processing)' : $label }}</option>
-                                @endforeach
-                            </select>
-                            @error('order_status')
-                                <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
-                            @enderror
+                            @if ($order->isDirectPayment())
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold mb-1" for="paymentRemarksField">Payment Verification Remarks</label>
+                                    <textarea class="form-control form-control-sm @error('payment_remarks') is-invalid @enderror" id="paymentRemarksField" name="payment_remarks"
+                                        rows="2" maxlength="1000" placeholder="Bank statement match, slip verification note...">{{ old('payment_remarks', $order->payment_remarks) }}</textarea>
+                                    @error('payment_remarks')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            @endif
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold mb-1" for="orderStatusField">Order status</label>
+                                <select class="form-select @error('order_status') is-invalid @enderror" id="orderStatusField" name="order_status">
+                                    @foreach ($orderStatusLabels as $key => $label)
+                                        <option value="{{ $key }}" @selected($selectedOrderStatus === $key)>{{ $key === 'pending' ? ($isPickup ? 'To prepare (processing)' : 'To ship (processing)') : $label }}</option>
+                                    @endforeach
+                                </select>
+                                @error('order_status')
+                                    <div class="invalid-feedback d-block mt-1">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div id="prepayVerifyWarning" class="p-3 mb-3 d-none" role="alert" style="background: #FAFAFA; border: 1px solid #E4E4E7; border-left: 3px solid #FF7424; border-radius: 10px;">
+                                <div class="fw-semibold small d-flex align-items-center gap-1 mb-1" style="color: #17171A;">
+                                    <i class="bx bx-shield-quarter" style="color: #FF7424; font-size: 16px;" aria-hidden="true"></i>
+                                    <span>Payment verification required</span>
+                                </div>
+                                <div class="small" style="color: #52525B;">Verify payment and switch <strong>Payment status</strong> to <strong>Paid</strong> before advancing this order.</div>
+                                <button type="button" class="btn btn-sm btn-primary mt-2" id="quickMarkPaidBtn">
+                                    <i class="bx bx-check-circle me-1" aria-hidden="true"></i>Mark Payment as Paid
+                                </button>
+                            </div>
+
+                            <div id="codDeliveryNotice" class="p-3 mb-3 d-none" role="alert" style="background: #FAFAFA; border: 1px solid #E4E4E7; border-left: 3px solid #FF7424; border-radius: 10px;">
+                                <div class="fw-semibold small d-flex align-items-center gap-1 mb-1" style="color: #17171A;">
+                                    <i class="bx bx-money" style="color: #FF7424; font-size: 16px;" aria-hidden="true"></i>
+                                    <span>COD Payment Check</span>
+                                </div>
+                                <div class="small" style="color: #52525B;">Cash on Delivery is still marked <strong>Not paid</strong>. Did you collect payment on {{ $isPickup ? 'pickup' : 'delivery' }}?</div>
+                                <button type="button" class="btn btn-sm btn-primary mt-2" id="quickCodPaidBtn">
+                                    <i class="bx bx-check-circle me-1" aria-hidden="true"></i>Yes, Mark as Paid
+                                </button>
+                            </div>
+
+                            @unless ($isPickup)
+                                <div class="mt-3 pt-3 mb-3" style="border-top: 1px solid #EBEBED;">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-semibold text-dark" style="font-size: 13.5px;">Courier &amp; Tracking</span>
+                                        @can('view_courier_management')
+                                            <a href="{{ route('couriers.index') }}" class="small" style="font-size: 12px; color: #52525B;">Manage couriers</a>
+                                        @endcan
+                                    </div>
+                                    <div class="text-muted mb-2" style="font-size: 12px;">Optional. Shown to the customer on their order profile &amp; emails.</div>
+
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1" for="unifiedCourierId">Select Configured Courier</label>
+                                        <select id="unifiedCourierId" name="courier_id" class="form-select form-select-sm js-courier-select">
+                                            <option value="">— Custom / None —</option>
+                                            @foreach ($couriers as $c)
+                                                <option value="{{ $c->id }}"
+                                                    data-name="{{ $c->name }}"
+                                                    data-url="{{ $c->tracking_url }}"
+                                                    data-notes="{{ trim($c->notes . ($c->phone ? ' · Tel: ' . $c->phone : '')) }}"
+                                                    @selected((int) old('courier_id', $order->courier_id) === (int) $c->id)>
+                                                    {{ $c->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1" for="unifiedCourierName">Courier Name</label>
+                                        <input type="text" id="unifiedCourierName" name="courier_name" class="form-control form-control-sm js-courier-name" value="{{ old('courier_name', $order->courier_name) }}" maxlength="120" placeholder="e.g., Domex Courier">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1" for="unifiedTrackingNo">Tracking Number</label>
+                                        <input type="text" id="unifiedTrackingNo" name="tracking_number" class="form-control form-control-sm" value="{{ old('tracking_number', $order->tracking_number) }}" maxlength="120" placeholder="Waybill / Tracking #">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1" for="unifiedTrackingUrl">Courier Tracking Page URL</label>
+                                        <input type="url" id="unifiedTrackingUrl" name="courier_tracking_url" class="form-control form-control-sm js-courier-url @error('courier_tracking_url') is-invalid @enderror" value="{{ old('courier_tracking_url', $order->courier_tracking_url) }}" maxlength="255" placeholder="https://...">
+                                        @error('courier_tracking_url')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div>
+                                        <label class="form-label small mb-1" for="unifiedCourierNotes">Relevant Details / Notes</label>
+                                        <textarea id="unifiedCourierNotes" name="courier_notes" class="form-control form-control-sm js-courier-notes" rows="2" maxlength="500" placeholder="Delivery notes or courier phone">{{ old('courier_notes', $order->courier_notes) }}</textarea>
+                                    </div>
+                                </div>
+                            @endunless
+
                             <div class="form-check mb-3">
                                 <input class="form-check-input" type="checkbox" id="orderStatusNotify" name="notify" value="1" checked>
-                                <label class="form-check-label" for="orderStatusNotify">Email the customer</label>
+                                <label class="form-check-label small" for="orderStatusNotify">Email the customer on status change</label>
                             </div>
-                            <button class="btn btn-secondary w-100" type="submit">Save status</button>
+
+                            <button class="btn btn-primary w-100" type="submit" id="saveUnifiedStatusBtn">
+                                <i class="bx bx-save me-1" aria-hidden="true"></i>Save Changes
+                            </button>
+                            <div class="form-text mt-2">Cancelling puts the items back in stock.</div>
                         </form>
+                    </section>
+                @endif
+
+                @if ($isPickup)
+                    <section class="card adm-panel" aria-labelledby="orderPickupTitle">
+                        <h2 class="adm-panel-title mb-2 d-flex align-items-center gap-1" id="orderPickupTitle">
+                            <i class="bx bx-store" style="color: #FF7424;" aria-hidden="true"></i><span>Pickup Store Location</span>
+                        </h2>
+                        @if ($order->pickup_store_name)
+                            <div class="fw-semibold text-dark mb-1">{{ $order->pickup_store_name }}</div>
+                            @if ($order->pickup_store_address)
+                                <div class="small text-muted mb-2">{{ $order->pickup_store_address }}</div>
+                            @endif
+                            @if ($order->pickupMapUrl())
+                                <a href="{{ $order->pickupMapUrl() }}" target="_blank" rel="noopener" class="btn btn-sm btn-secondary adm-no-print">
+                                    <i class="bx bx-map-pin me-1" aria-hidden="true"></i>Open in Google Maps
+                                </a>
+                            @endif
+                        @else
+                            <p class="adm-panel-note mb-0">Customer will collect this order from your store.</p>
+                        @endif
+                    </section>
+                @elseif (! ($canUpdate && $placed))
+                    <section class="card adm-panel" aria-labelledby="orderTrackingTitle">
+                        <h2 class="adm-panel-title mb-2" id="orderTrackingTitle">Courier &amp; Tracking</h2>
+                        @if ($order->hasTracking())
+                            <dl class="adm-order-facts mb-0">
+                                @if ($order->courier_name)<div><dt>Courier</dt><dd>{{ $order->courier_name }}</dd></div>@endif
+                                @if ($order->tracking_number)<div><dt>Tracking #</dt><dd>{{ $order->tracking_number }}</dd></div>@endif
+                                @if ($order->courier_tracking_url)<div><dt>Track URL</dt><dd><a href="{{ $order->courier_tracking_url }}" target="_blank" rel="noopener">Open tracking</a></dd></div>@endif
+                                @if ($order->courier_notes)<div><dt>Details</dt><dd>{{ $order->courier_notes }}</dd></div>@endif
+                            </dl>
+                        @else
+                            <p class="adm-panel-note mb-0">No courier tracking details recorded.</p>
+                        @endif
                     </section>
                 @endif
             </div>
         </div>
-
-        {{-- Print-only Invoice Footer --}}
-        <footer class="adm-print-footer">
-            <span>© {{ now()->year }} {{ brand()->siteName() }}. All rights reserved.</span>
-            @include('layouts.partials.credit')
-        </footer>
+        </div>{{-- /.adm-screen-only --}}
     </div>
 
     @if ($canUpdate && $next)
+        @php
+            $nextTargetLabel = $orderStatusLabels[$next[0]] ?? (\App\Models\Order::STATUS_LABELS[$next[0]] ?? $next[0]);
+            $needsPrepayVerification = $order->requiresPaymentBeforeFulfillment() && ! $order->isPaid();
+            $needsCodPaymentPrompt = $order->isCashOnDelivery() && $next[0] === 'delivered' && ! $order->isPaid();
+        @endphp
         <div class="modal fade" id="nextStep" tabindex="-1" aria-labelledby="nextStepTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <form class="modal-content js-courier-form" method="POST" action="{{ route('orders.status', $order->order_uuid) }}">
@@ -453,39 +917,81 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <p class="mb-3">Order {{ $order->orderNumber() }} for {{ $order->customerName() }} will show as <strong>{{ strtolower(\App\Models\Order::STATUS_LABELS[$next[0]]) }}</strong> on their account.</p>
+                        <p class="mb-3">Order {{ $order->orderNumber() }} for {{ $order->customerName() }} will show as <strong>{{ strtolower($nextTargetLabel) }}</strong> on their account.</p>
 
-                        <div class="p-3 rounded border bg-light mb-3">
-                            <div class="fw-semibold small mb-2">Courier &amp; Tracking Details (Optional)</div>
-                            <div class="mb-2">
-                                <select name="courier_id" class="form-select form-select-sm js-courier-select">
-                                    <option value="">— Select Courier (auto-fills details) —</option>
-                                    @foreach ($couriers as $c)
-                                        <option value="{{ $c->id }}"
-                                            data-name="{{ $c->name }}"
-                                            data-url="{{ $c->tracking_url }}"
-                                            data-notes="{{ trim($c->notes . ($c->phone ? ' · Tel: ' . $c->phone : '')) }}"
-                                            @selected((int) $order->courier_id === (int) $c->id)>
-                                            {{ $c->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="row g-2 mb-2">
-                                <div class="col-6">
-                                    <input type="text" name="courier_name" class="form-control form-control-sm js-courier-name" value="{{ $order->courier_name }}" maxlength="120" placeholder="Courier name">
+                        @if ($needsPrepayVerification)
+                            <div class="p-3 mb-3" style="background: #FAFAFA; border: 1px solid #E4E4E7; border-left: 3px solid #FF7424; border-radius: 10px;">
+                                <div class="fw-semibold small d-flex align-items-center gap-1 mb-1" style="color: #17171A;">
+                                    <i class="bx bx-shield-quarter" style="color: #FF7424; font-size: 16px;" aria-hidden="true"></i>
+                                    <span>Payment Verification Required</span>
                                 </div>
-                                <div class="col-6">
-                                    <input type="text" name="tracking_number" class="form-control form-control-sm" value="{{ $order->tracking_number }}" maxlength="120" placeholder="Tracking number">
+                                <p class="small mb-2" style="color: #52525B;">
+                                    This {{ $order->isDirectPayment() ? 'Direct Bank Transfer' : ($order->paymentLabel() ?: 'prepaid') }} order is not marked as Paid yet. Confirm payment before proceeding.
+                                </p>
+                                <label class="d-flex align-items-center gap-2 p-2 bg-white mb-0" style="border: 1px solid #E4E4E7; border-radius: 8px; cursor: pointer;">
+                                    <input class="form-check-input m-0" type="checkbox" id="nextStepConfirmPaid" name="payment_status" value="paid" required>
+                                    <span class="small fw-semibold" style="color: #17171A;">I have verified the payment — mark as Paid</span>
+                                </label>
+                            </div>
+                        @elseif ($needsCodPaymentPrompt)
+                            <div class="p-3 mb-3" style="background: #FAFAFA; border: 1px solid #E4E4E7; border-left: 3px solid #FF7424; border-radius: 10px;">
+                                <div class="fw-semibold small d-flex align-items-center gap-1 mb-1" style="color: #17171A;">
+                                    <i class="bx bx-money" style="color: #FF7424; font-size: 16px;" aria-hidden="true"></i>
+                                    <span>COD Payment Status (Required)</span>
+                                </div>
+                                <p class="small mb-2" style="color: #52525B;">
+                                    Confirm whether cash payment was collected on {{ $isPickup ? 'pickup' : 'delivery' }}:
+                                </p>
+                                <div class="d-flex flex-column gap-2">
+                                    <label class="d-flex align-items-center gap-2 p-2 bg-white mb-0" style="border: 1px solid #E4E4E7; border-radius: 8px; cursor: pointer;">
+                                        <input class="form-check-input m-0" type="radio" name="payment_status" value="paid" required>
+                                        <span class="small fw-semibold" style="color: #17171A;">Paid — Cash collected</span>
+                                    </label>
+                                    <label class="d-flex align-items-center gap-2 p-2 bg-white mb-0" style="border: 1px solid #E4E4E7; border-radius: 8px; cursor: pointer;">
+                                        <input class="form-check-input m-0" type="radio" name="payment_status" value="pending" required>
+                                        <span class="small" style="color: #52525B;">Not paid yet</span>
+                                    </label>
                                 </div>
                             </div>
-                            <div class="mb-2">
-                                <input type="url" name="courier_tracking_url" class="form-control form-control-sm js-courier-url" value="{{ $order->courier_tracking_url }}" maxlength="255" placeholder="Tracking page URL (https://...)">
+                        @endif
+
+                        @unless ($isPickup)
+                            <div class="p-3 mb-3" style="background: #FAFAFA; border: 1px solid #E4E4E7; border-radius: 10px;">
+                                <div class="fw-semibold small d-flex align-items-center gap-1 mb-2" style="color: #17171A;">
+                                    <i class="bx bx-package" style="color: #52525B; font-size: 16px;" aria-hidden="true"></i>
+                                    <span>Courier &amp; Tracking Details</span>
+                                    <span class="fw-normal text-muted">(Optional)</span>
+                                </div>
+                                <div class="mb-2">
+                                    <select name="courier_id" class="form-select form-select-sm bg-white js-courier-select" style="border-color: #E4E4E7;">
+                                        <option value="">Select Courier</option>
+                                        @foreach ($couriers as $c)
+                                            <option value="{{ $c->id }}"
+                                                data-name="{{ $c->name }}"
+                                                data-url="{{ $c->tracking_url }}"
+                                                data-notes="{{ trim($c->notes . ($c->phone ? ' · Tel: ' . $c->phone : '')) }}"
+                                                @selected((int) $order->courier_id === (int) $c->id)>
+                                                {{ $c->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <input type="text" name="courier_name" class="form-control form-control-sm bg-white js-courier-name" style="border-color: #E4E4E7;" value="{{ $order->courier_name }}" maxlength="120" placeholder="Courier name">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="text" name="tracking_number" class="form-control form-control-sm bg-white" style="border-color: #E4E4E7;" value="{{ $order->tracking_number }}" maxlength="120" placeholder="Tracking number">
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <input type="url" name="courier_tracking_url" class="form-control form-control-sm bg-white js-courier-url" style="border-color: #E4E4E7;" value="{{ $order->courier_tracking_url }}" maxlength="255" placeholder="Tracking page URL (https://...)">
+                                </div>
+                                <div>
+                                    <input type="text" name="courier_notes" class="form-control form-control-sm bg-white js-courier-notes" style="border-color: #E4E4E7;" value="{{ $order->courier_notes }}" maxlength="500" placeholder="Optional delivery details / courier contact">
+                                </div>
                             </div>
-                            <div>
-                                <input type="text" name="courier_notes" class="form-control form-control-sm js-courier-notes" value="{{ $order->courier_notes }}" maxlength="500" placeholder="Optional delivery details / courier contact">
-                            </div>
-                        </div>
+                        @endunless
 
                         <div class="form-check mb-0">
                             <input class="form-check-input" type="checkbox" id="nextStepNotify" name="notify" value="1" @checked($email) @disabled(! $email)>
@@ -518,6 +1024,50 @@
                     }
                 });
             });
+
+            // Unified Order & Payment Status live guard
+            const unifiedForm = document.getElementById('unifiedStatusForm');
+            const paySel = document.getElementById('orderPaymentField');
+            const statusSel = document.getElementById('orderStatusField');
+            const prepayWarn = document.getElementById('prepayVerifyWarning');
+            const codNotice = document.getElementById('codDeliveryNotice');
+            const saveBtn = document.getElementById('saveUnifiedStatusBtn');
+            const quickPaidBtn = document.getElementById('quickMarkPaidBtn');
+            const quickCodPaidBtn = document.getElementById('quickCodPaidBtn');
+
+            if (unifiedForm && paySel && statusSel) {
+                const isCod = unifiedForm.dataset.isCod === '1';
+
+                const syncGuard = () => {
+                    const payVal = paySel.value;
+                    const statusVal = statusSel.value;
+                    const isFulfilling = statusVal === 'shipped' || statusVal === 'delivered';
+
+                    const blockPrepay = !isCod && isFulfilling && payVal !== 'paid';
+                    const showCodCheck = isCod && statusVal === 'delivered' && payVal !== 'paid';
+
+                    if (prepayWarn) prepayWarn.classList.toggle('d-none', !blockPrepay);
+                    if (codNotice) codNotice.classList.toggle('d-none', !showCodCheck);
+                    if (saveBtn) saveBtn.disabled = blockPrepay;
+                    const floatingSave = document.querySelector('.adm-unsaved button[form="unifiedStatusForm"]');
+                    if (floatingSave) floatingSave.disabled = blockPrepay;
+                };
+
+                paySel.addEventListener('change', syncGuard);
+                statusSel.addEventListener('change', syncGuard);
+
+                quickPaidBtn?.addEventListener('click', () => {
+                    paySel.value = 'paid';
+                    paySel.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                quickCodPaidBtn?.addEventListener('click', () => {
+                    paySel.value = 'paid';
+                    paySel.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+
+                syncGuard();
+                setTimeout(syncGuard, 50);
+            }
         })();
     </script>
 
@@ -567,5 +1117,10 @@
                 </form>
             </div>
         </div>
+    @endif
+    @if ($canUpdate && $placed)
+        @push('scripts')
+            <script src="{{ asset('assets/js/admin-forms.js') }}?v={{ filemtime(public_path('assets/js/admin-forms.js')) }}"></script>
+        @endpush
     @endif
 </x-app-layout>

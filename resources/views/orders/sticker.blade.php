@@ -15,6 +15,8 @@
     if ($config?->instagram_url && preg_match('~instagram\.com/([^/?#]+)~i', $config->instagram_url, $m)) {
         $socialHandle = '@' . ltrim($m[1], '@');
     }
+    $websiteUrl = trim((string) ($config?->website_url ?? '')) ?: url('/');
+    $websiteHost = preg_replace('~^https?://(www\.)?~i', '', rtrim($websiteUrl, '/'));
     $isCod = $order->payment_option === 'cash_on_delivery' && ! $order->isPaid();
 @endphp
 <!DOCTYPE html>
@@ -443,6 +445,54 @@
             color: var(--muted);
             font-size: 9px;
         }
+        .stk-contact-layout {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .stk-contact-main {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .stk-qr-card {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1.4px solid var(--card-border);
+            text-align: center;
+        }
+        .stk-qr-box {
+            width: 54px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stk-qr-box img,
+        .stk-qr-box canvas {
+            width: 54px !important;
+            height: 54px !important;
+            display: block;
+        }
+        .stk-qr-label {
+            font-size: 7.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--ink);
+            margin-top: 3px;
+            line-height: 1.1;
+            max-width: 68px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
 
         /* Thank You */
         .stk-thanks {
@@ -588,9 +638,26 @@
                     <span class="stk-field-ico" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
                     </span>
-                    <span class="stk-field-label">Customer Name :</span>
-                    <div class="stk-field-box">{{ $customerName }}</div>
+                    <span class="stk-field-label">{{ $order->isGift() ? 'Recipient Name :' : 'Customer Name :' }}</span>
+                    <div class="stk-field-box">
+                        <span>{{ $customerName }}</span>
+                        @if ($order->isGift())
+                            <span class="stk-cod-pill">{{ $order->gift_anonymous ? 'GIFT · ANONYMOUS' : 'GIFT' }}</span>
+                        @elseif ($order->isStorePickup())
+                            <span class="stk-cod-pill">PICKUP</span>
+                        @endif
+                    </div>
                 </div>
+
+                @if ($order->isGift() && ! $order->gift_anonymous && $order->giftSenderName() !== '')
+                    <div class="stk-field-row">
+                        <span class="stk-field-ico" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M20 7h-2.2A3 3 0 0015 3c-1.3 0-2.4.8-3 2-.6-1.2-1.7-2-3-2a3 3 0 00-2.8 4H4a2 2 0 00-2 2v3h9V9h2v3h9V9a2 2 0 00-2-2zM3 14v6a2 2 0 002 2h6v-8H3zm10 8h6a2 2 0 002-2v-6h-8v8z"/></svg>
+                        </span>
+                        <span class="stk-field-label">Gift From :</span>
+                        <div class="stk-field-box">{{ $order->giftSenderName() }}</div>
+                    </div>
+                @endif
 
                 <div class="stk-field-row">
                     <span class="stk-field-ico" aria-hidden="true">
@@ -624,45 +691,54 @@
                 </div>
             </div>
 
-            {{-- Contact & Social Card --}}
+            {{-- Contact, Social & Website QR Card --}}
             <div class="stk-contact-card">
-                <div class="stk-contact-top">
-                    <p class="stk-contact-title">&hearts; Need to contact us?</p>
-                    <span class="stk-phone-pill">
-                        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm4.8 13.7c-.2.6-1.2 1.1-1.7 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.3-.3.5-.1.2-.3.4-.4.5-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.7-.1.3.1 1.7.8 2 .9.3.1.5.2.6.3.1.1.1.7-.1 1.3z"/></svg>
-                        {{ $storePhone }}
-                    </span>
-                </div>
-                <div class="stk-contact-desc">Questions about your order or need any help? Message us anytime.</div>
+                <div class="stk-contact-layout">
+                    <div class="stk-contact-main">
+                        <div class="stk-contact-top">
+                            <p class="stk-contact-title">&hearts; Need to contact us?</p>
+                            <span class="stk-phone-pill">
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm4.8 13.7c-.2.6-1.2 1.1-1.7 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.3-.3.5-.1.2-.3.4-.4.5-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.7-.1.3.1 1.7.8 2 .9.3.1.5.2.6.3.1.1.1.7-.1 1.3z"/></svg>
+                                {{ $storePhone }}
+                            </span>
+                        </div>
+                        <div class="stk-contact-desc">Questions about your order or need any help? Message us anytime.</div>
 
-                <div class="stk-social-bar">
-                    <div class="stk-social-icons" aria-hidden="true">
-                        {{-- Instagram --}}
-                        <span class="stk-social-badge">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-                        </span>
-                        {{-- Facebook --}}
-                        <span class="stk-social-badge">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
-                        </span>
-                        {{-- TikTok --}}
-                        <span class="stk-social-badge">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64c.3 0 .59.04.88.13V9.4a6.33 6.33 0 00-1-.08A6.34 6.34 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1.04-.1z"/></svg>
-                        </span>
-                        {{-- WhatsApp --}}
-                        <span class="stk-social-badge">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm4.8 13.7c-.2.6-1.2 1.1-1.7 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.3-.3.5-.1.2-.3.4-.4.5-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.7-.1.3.1 1.7.8 2 .9.3.1.5.2.6.3.1.1.1.7-.1 1.3z"/></svg>
-                        </span>
+                        <div class="stk-social-bar">
+                            <div class="stk-social-icons" aria-hidden="true">
+                                {{-- Instagram --}}
+                                <span class="stk-social-badge">
+                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                                </span>
+                                {{-- Facebook --}}
+                                <span class="stk-social-badge">
+                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+                                </span>
+                                {{-- TikTok --}}
+                                <span class="stk-social-badge">
+                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64c.3 0 .59.04.88.13V9.4a6.33 6.33 0 00-1-.08A6.34 6.34 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1.04-.1z"/></svg>
+                                </span>
+                                {{-- WhatsApp --}}
+                                <span class="stk-social-badge">
+                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm4.8 13.7c-.2.6-1.2 1.1-1.7 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.3-.3.5-.1.2-.3.4-.4.5-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.7-.1.3.1 1.7.8 2 .9.3.1.5.2.6.3.1.1.1.7-.1 1.3z"/></svg>
+                                </span>
+                            </div>
+                            <span class="stk-social-sep" aria-hidden="true"></span>
+                            <div class="stk-social-text">
+                                <span>Follow us on &hearts;</span>
+                                <strong>{{ $socialHandle }}</strong>
+                            </div>
+                            <span class="stk-social-sep" aria-hidden="true"></span>
+                            <div class="stk-social-text">
+                                <strong>{{ $storePhone }}</strong>
+                                <span>WhatsApp</span>
+                            </div>
+                        </div>
                     </div>
-                    <span class="stk-social-sep" aria-hidden="true"></span>
-                    <div class="stk-social-text">
-                        <span>Follow us on &hearts;</span>
-                        <strong>{{ $socialHandle }}</strong>
-                    </div>
-                    <span class="stk-social-sep" aria-hidden="true"></span>
-                    <div class="stk-social-text">
-                        <strong>{{ $storePhone }}</strong>
-                        <span>WhatsApp Business</span>
+
+                    <div class="stk-qr-card" title="{{ $websiteUrl }}">
+                        <div class="stk-qr-box" id="stkWebsiteQr" data-url="{{ $websiteUrl }}" aria-label="QR code for {{ $websiteHost }}"></div>
+                        <span class="stk-qr-label">Scan to Shop</span>
                     </div>
                 </div>
             </div>
@@ -719,10 +795,25 @@
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script>
         (function () {
             const canvas = document.getElementById('stickerCanvas');
+            const qrTarget = document.getElementById('stkWebsiteQr');
+            const renderQr = (isPink) => {
+                if (!qrTarget || typeof window.QRCode !== 'function') return;
+                qrTarget.innerHTML = '';
+                new window.QRCode(qrTarget, {
+                    text: qrTarget.dataset.url || window.location.origin,
+                    width: 162,
+                    height: 162,
+                    colorDark: isPink ? '#160E4B' : '#111111',
+                    colorLight: '#ffffff',
+                    correctLevel: window.QRCode.CorrectLevel.M,
+                });
+            };
+            renderQr(canvas.classList.contains('is-pink'));
             const shapeBtns = document.querySelectorAll('[data-shape]');
             const themeBtns = document.querySelectorAll('[data-theme]');
             const sizeSelect = document.getElementById('stkSizeSelect');
@@ -755,6 +846,7 @@
                     const isPink = btn.dataset.theme === 'pink';
                     canvas.classList.toggle('is-pink', isPink);
                     themeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+                    renderQr(isPink);
                 });
             });
 

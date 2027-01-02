@@ -7,6 +7,8 @@
 
         @include('configurations.sections._field', ['name' => 'support_email', 'type' => 'email', 'label' => 'Support email', 'value' => $config->support_email, 'placeholder' => 'hello@yourstore.com'])
         @include('configurations.sections._field', ['name' => 'support_phone', 'type' => 'tel', 'label' => 'Support phone', 'value' => $config->support_phone, 'placeholder' => '+94 77 123 4567', 'help' => 'Include the country code, as customers call from abroad.'])
+        @include('configurations.sections._field', ['name' => 'website_url', 'type' => 'url', 'label' => 'Website URL (for sticker QR code)', 'value' => $config->website_url, 'placeholder' => 'https://fiveneurals.com',
+            'help' => 'Shown as a scannable QR code on parcel shipping stickers. Leave empty to use the store\'s main URL.'])
         @include('configurations.sections._field', ['name' => 'support_help_center', 'type' => 'url', 'label' => 'Help page link', 'value' => $config->support_help_center, 'placeholder' => 'https://', 'class' => 'mb-0',
             'help' => 'Optional. The "Need help?" link in order emails. Leave empty to use the store\'s Contact page.'])
         @if ($config->support_help_center && preg_match('#^https?://(127\.0\.0\.1|localhost)#', $config->support_help_center))

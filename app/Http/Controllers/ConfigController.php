@@ -9,6 +9,7 @@ use App\Models\Currency;
 use App\Models\DeliveryOption;
 use App\Models\DeliveryZone;
 use App\Models\PaymentOption;
+use App\Models\PickupStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ class ConfigController extends Controller
         'social' => ['Social links', 'bx-share-alt', 'Shown in the store footer'],
         'payments' => ['Payments', 'bx-credit-card', 'Which ways to pay are offered'],
         'delivery' => ['Delivery', 'bx-package', 'Delivery choices and their fees'],
-        'orders' => ['Order', 'bx-cart', 'Smallestr and order number sequenn place'],
+        'orders' => ['Order', 'bx-cart', 'Order options, minimum spent and numbering'],
         'homepage' => ['Home page', 'bx-home', 'Main banner text, photo and slides'],
         'whatsapp' => ['WhatsApp', 'bx-message-rounded-dots', 'Chat button on the store'],
     ];
@@ -49,6 +50,7 @@ class ConfigController extends Controller
             'base' => Currency::base(),
             'currencies' => Currency::offered(),
             'paymentOptions' => PaymentOption::orderBy('id')->get(),
+            'pickupStores' => PickupStore::orderBy('id')->get(),
             'deliveryZones' => DeliveryZone::with('options')->orderBy('position')->orderBy('id')->paginate(15, ['*'], 'zones_page')->withQueryString(),
             'banners' => Banner::latest('id')->paginate(15, ['*'], 'banners_page')->withQueryString(),
         ]);
@@ -60,9 +62,11 @@ class ConfigController extends Controller
             'support_email' => ['nullable', 'email', 'max:255'],
             'support_phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\s-]+$/'],
             'support_help_center' => ['nullable', 'url:http,https', 'max:255'],
+            'website_url' => ['nullable', 'url:http,https', 'max:255'],
         ], [
             'support_phone.regex' => 'Use numbers, spaces and + only, such as +94 77 123 4567.',
             'support_help_center.url' => 'Enter a full web address, starting with https://.',
+            'website_url.url' => 'Enter a full website address, starting with https://.',
         ]);
 
         return $this->save($data, 'contact', 'Store contact details were saved.');
@@ -221,6 +225,9 @@ class ConfigController extends Controller
             'order_number_next' => ['nullable', 'integer', 'min:1', 'max:999999999'],
             'order_number_padding' => ['nullable', 'integer', 'min:1', 'max:10'],
             'order_number_pattern' => ['nullable', 'string', 'max:60', 'regex:/^[A-Za-z0-9{}\/_-]*$/'],
+            'enable_gift_order' => ['nullable', 'boolean'],
+            'enable_self_order' => ['nullable', 'boolean'],
+            'enable_store_pickup' => ['nullable', 'boolean'],
         ], [
             'minimum_spent.numeric' => 'Enter the amount as a number, or leave it empty for no minimum.',
             'order_number_prefix.regex' => 'Prefix may only contain letters, numbers, hyphens, or underscores.',
@@ -248,14 +255,110 @@ class ConfigController extends Controller
             $pattern .= '-{SEQ}';
         }
 
-        return $this->save([
+        $orderTypeFields = [];
+        if ($request->hasAny(['enable_gift_order', 'enable_self_order', 'enable_store_pickup'])) {
+            $enableGift = $request->boolean('enable_gift_order');
+            $enableSelf = $request->boolean('enable_self_order');
+            $enablePickup = $request->boolean('enable_store_pickup');
+
+            if (! $enableGift && ! $enableSelf && ! $enablePickup) {
+                return back()->withInput()->withErrors([
+                    'order_types' => 'Leave at least one checkout order option switched on, or customers cannot place orders.',
+                ]);
+            }
+
+            $orderTypeFields = [
+                'enable_gift_order' => $enableGift,
+                'enable_self_order' => $enableSelf,
+                'enable_store_pickup' => $enablePickup,
+            ];
+        }
+
+        return $this->save(array_merge([
             'minimum_spent' => $minimum > 0 ? $minimum : null,
             'order_number_mode' => $mode,
             'order_number_prefix' => $prefix,
             'order_number_next' => max(1, $next),
             'order_number_padding' => max(1, min(10, $padding)),
             'order_number_pattern' => strtoupper($pattern),
-        ], 'orders', 'Order settings were saved.');
+        ], $orderTypeFields), 'orders', 'Order settings were saved.');
+    }
+
+    public function storePickupStore(Request $request)
+    {
+        $data = $request->validateWithBag('pickupStore', [
+            'name' => ['required', 'string', 'max:120'],
+            'address' => ['required', 'string', 'max:500'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'hours' => ['nullable', 'string', 'max:120'],
+            'map_url' => ['nullable', 'url:http,https', 'max:500'],
+        ], [
+            'name.required' => 'Enter the pickup store name.',
+            'address.required' => 'Enter the store address.',
+            'map_url.url' => 'Enter a valid Google Maps URL starting with https://.',
+        ]);
+
+        $store = PickupStore::create([
+            'name' => trim($data['name']),
+            'address' => trim($data['address']),
+            'phone' => trim((string) ($data['phone'] ?? '')) ?: null,
+            'hours' => trim((string) ($data['hours'] ?? '')) ?: null,
+            'map_url' => trim((string) ($data['map_url'] ?? '')) ?: null,
+            'is_active' => true,
+        ]);
+
+        $this->log("Pickup store '{$store->name}' added.", 'created', 'PickupStore', $store->id);
+
+        return $this->back('orders', "Pickup store \"{$store->name}\" was added.");
+    }
+
+    public function updatePickupStore(Request $request, $id)
+    {
+        $store = PickupStore::findOrFail($id);
+
+        $data = $request->validateWithBag('editPickupStore', [
+            'name' => ['required', 'string', 'max:120'],
+            'address' => ['required', 'string', 'max:500'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'hours' => ['nullable', 'string', 'max:120'],
+            'map_url' => ['nullable', 'url:http,https', 'max:500'],
+        ], [
+            'name.required' => 'Enter the pickup store name.',
+            'address.required' => 'Enter the store address.',
+            'map_url.url' => 'Enter a valid Google Maps URL starting with https://.',
+        ]);
+
+        $store->update([
+            'name' => trim($data['name']),
+            'address' => trim($data['address']),
+            'phone' => trim((string) ($data['phone'] ?? '')) ?: null,
+            'hours' => trim((string) ($data['hours'] ?? '')) ?: null,
+            'map_url' => trim((string) ($data['map_url'] ?? '')) ?: null,
+        ]);
+
+        $this->log("Pickup store '{$store->name}' updated.", 'updated', 'PickupStore', $store->id);
+
+        return $this->back('orders', "Pickup store \"{$store->name}\" was updated.");
+    }
+
+    public function togglePickupStore($id)
+    {
+        $store = PickupStore::findOrFail($id);
+        $store->update(['is_active' => ! $store->is_active]);
+        $state = $store->is_active ? 'shown on the website' : 'hidden from the website';
+        $this->log("Pickup store '{$store->name}' {$state}.", 'updated', 'PickupStore', $store->id);
+
+        return $this->back('orders', "Pickup store \"{$store->name}\" is now {$state}.");
+    }
+
+    public function deletePickupStore($id)
+    {
+        $store = PickupStore::findOrFail($id);
+        $name = $store->name;
+        $store->delete();
+        $this->log("Pickup store '{$name}' deleted.", 'deleted', 'PickupStore', (int) $id);
+
+        return $this->back('orders', "Pickup store \"{$name}\" was removed.");
     }
 
     public function heroUpdate(Request $request)
