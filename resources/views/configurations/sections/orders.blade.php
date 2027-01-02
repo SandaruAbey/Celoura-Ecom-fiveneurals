@@ -28,7 +28,7 @@
                     'id' => 'cfgOrderGift',
                     'icon' => 'bx-gift',
                     'title' => 'Send as a Gift',
-                    'desc' => 'Asks for recipient delivery details plus Sender\'s Information (name, phone, email, optional gift note, and "Keep sender anonymous").',
+                    'desc' => 'Asks for recipient delivery details plus Sender\'s Information',
                     'checked' => (bool) old('enable_gift_order', $config->enable_gift_order ?? true),
                 ],
                 [
